@@ -15,6 +15,22 @@ Optional: set `GITHUB_TOKEN` in your environment to increase GitHub API limits. 
 
 The current MVP shows repository creation through last push in UTC, not first commit or continuous development. Public, non-fork, non-empty repositories only. Archived repositories are gray. Release markers and scheduled image updates are planned.
 
+## Configuration
+
+Copy `config.example.json` to `config.json`, edit the repository names, then run:
+
+```sh
+python timeline.py YOUR_USERNAME --config config.json
+```
+
+- `include`: optional allowlist (empty means all eligible repositories).
+- `exclude`: denylist, takes precedence over include.
+- `theme`: dark or light; CLI --theme overrides this setting.
+- `projects`: per-repository display name, status and optional #RRGGBB color.
+- Status values: development, pre-release, released, paused, archived. These are manually configured, not inferred from releases. Custom colors override status colors.
+
+Private repositories remain excluded.
+
 ## Tests
 
 ```sh
