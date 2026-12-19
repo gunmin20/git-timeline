@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 from xml.etree import ElementTree
 from unittest.mock import patch
-from timeline import render, collect, configure
+from timeline import render, collect, configure, add_releases
 
 class TimelineTests(unittest.TestCase):
     def test_empty(self):
@@ -34,6 +34,21 @@ class TimelineTests(unittest.TestCase):
         for config in ({"include": "demo"}, {"projects": {"demo": {"color": 'red"'}}}, {"projects": {"demo": {"status": "unknown"}}}):
             with self.assertRaises(ValueError):
                 configure([{"name": "demo"}], config)
+
+    @patch("timeline.api")
+    def test_releases(self, api):
+        api.return_value = [
+            {"draft": False, "published_at": "2026-02-01", "tag_name": "v1&2", "prerelease": False},
+            {"draft": True, "published_at": None, "tag_name": "draft", "prerelease": True},
+        ]
+        projects = configure([{"name": "demo", "start": date(2026,1,1), "end": date(2026,2,1)}], {"projects": {"demo": {"name": "Display"}}})
+        add_releases("owner", projects)
+        self.assertIn("/demo/releases", api.call_args.args[0])
+        self.assertEqual(projects[0]["status"], "released")
+        self.assertEqual(len(projects[0]["releases"]), 1)
+        svg = render(projects)
+        self.assertIn("v1&amp;2", svg)
+        ElementTree.fromstring(svg)
 
 if __name__ == "__main__":
     unittest.main()
