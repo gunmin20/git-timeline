@@ -65,15 +65,36 @@ def configure(projects, config):
         color = settings.get("color", STATUS_COLORS[status])
         if not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
             raise ValueError("Color must be #RRGGBB")
-        result.append(dict(p, name=name, status=status, color=color))
+        result.append(dict(p, repository=p["name"], name=name, status=status, color=color, manual_status="status" in settings, manual_color="color" in settings))
     return result
+
+def add_releases(owner, projects):
+    for p in projects:
+        releases = []
+        repo = quote(p.get("repository", p["name"]), safe="")
+        for page in range(1, 101):
+            batch = api(f"repos/{quote(owner, safe='')}/{repo}/releases?per_page=100&page={page}")
+            for release in batch:
+                if not release["draft"] and release.get("published_at"):
+                    releases.append({"date": day(release["published_at"]), "tag": release["tag_name"], "prerelease": release["prerelease"]})
+            if len(batch) < 100:
+                break
+        else:
+            raise RuntimeError("Release pagination limit exceeded")
+        p["releases"] = releases
+        if releases and not p.get("manual_status") and not p.get("archived"):
+            latest = max(releases, key=lambda r: r["date"])
+            p["status"] = "pre-release" if latest["prerelease"] else "released"
+            if not p.get("manual_color"):
+                p["color"] = STATUS_COLORS[p["status"]]
+    return projects
 
 def render(projects, theme="dark"):
     bg, fg, muted, grid = ("#0d1117", "#e6edf3", "#8b949e", "#30363d") if theme == "dark" else ("#ffffff", "#24292f", "#57606a", "#d0d7de")
     projects = sorted(projects, key=lambda p: (p["start"], p["name"]))
     today = datetime.now(timezone.utc).date()
     start = min((p["start"] for p in projects), default=today)
-    end = max([today, start] + [p["end"] for p in projects])
+    end = max([today, start] + [p["end"] for p in projects] + [r["date"] for p in projects for r in p.get("releases", [])])
     span = max(1, (end-start).days)
     def x(d):
         return 220 + 540 * (d-start).days / span
@@ -97,6 +118,10 @@ def render(projects, theme="dark"):
         width = max(3, x(max(p["start"], p["end"]))-left)
         out.append(f'<text x="24" y="{y+12}" font-size="12"><title>{escape(name)}</title>{escape(label)}</text>')
         out.append(f'<rect x="{left:.1f}" y="{y}" width="{width:.1f}" height="16" rx="4" fill="{color}"><title>{p["start"]} to {p["end"]} | {escape(p.get("status", "archived" if p.get("archived") else "development"))}</title></rect>')
+        for release in p.get("releases", []):
+            xx = x(max(start, release["date"]))
+            marker = "#a371f7" if release["prerelease"] else "#3fb950"
+            out.append(f'<path d="M {xx:.1f} {y-3} l 5 11 -5 11 -5 -11 Z" fill="{marker}" stroke="{fg}"><title>{escape(release["tag"])} | {release["date"]}</title></path>')
     if not projects:
         out.append('<text x="24" y="106" font-size="13">No matching public repositories.</text>')
     for i, (status, color) in enumerate(STATUS_COLORS.items()):
@@ -111,6 +136,7 @@ def main():
     parser.add_argument("--theme", choices=["dark", "light"])
     parser.add_argument("--output", default="timeline.svg")
     parser.add_argument("--config", type=Path)
+    parser.add_argument("--releases", action="store_true", help="Fetch release markers and infer status")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9-]+", args.owner):
         parser.error("Invalid GitHub username")
@@ -125,6 +151,8 @@ def main():
             raise ValueError("Invalid theme")
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
+    if args.releases:
+        projects = add_releases(args.owner, projects)
     svg = render(projects, theme)
     Path(args.output).write_text(svg, encoding="utf-8")
 
