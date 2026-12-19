@@ -33,6 +33,41 @@ def collect(owner):
             return projects
     raise RuntimeError("Repository pagination limit exceeded")
 
+STATUS_COLORS = {"development": "#58a6ff", "pre-release": "#a371f7", "released": "#3fb950", "paused": "#d29922", "archived": "#8b949e"}
+
+def configure(projects, config):
+    if not isinstance(config, dict):
+        raise ValueError("Configuration must be an object")
+    include = config.get("include", [])
+    exclude = config.get("exclude", [])
+    overrides = config.get("projects", {})
+    for names in (include, exclude):
+        if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+            raise ValueError("include/exclude must be lists of repository names")
+    if not isinstance(overrides, dict):
+        raise ValueError("projects must be an object")
+    include, exclude = set(map(str.lower, include)), set(map(str.lower, exclude))
+    overrides = {k.lower(): v for k, v in overrides.items()}
+    result = []
+    for p in projects:
+        key = p["name"].lower()
+        if (include and key not in include) or key in exclude:
+            continue
+        settings = overrides.get(key, {})
+        if not isinstance(settings, dict):
+            raise ValueError("Project settings must be objects")
+        name = settings.get("name", p["name"])
+        status = settings.get("status", "archived" if p.get("archived") else "development")
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("Project name must be nonempty text")
+        if not isinstance(status, str) or status not in STATUS_COLORS:
+            raise ValueError("Invalid project status")
+        color = settings.get("color", STATUS_COLORS[status])
+        if not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+            raise ValueError("Color must be #RRGGBB")
+        result.append(dict(p, name=name, status=status, color=color))
+    return result
+
 def render(projects, theme="dark"):
     bg, fg, muted, grid = ("#0d1117", "#e6edf3", "#8b949e", "#30363d") if theme == "dark" else ("#ffffff", "#24292f", "#57606a", "#d0d7de")
     projects = sorted(projects, key=lambda p: (p["start"], p["name"]))
@@ -42,7 +77,7 @@ def render(projects, theme="dark"):
     span = max(1, (end-start).days)
     def x(d):
         return 220 + 540 * (d-start).days / span
-    height = 110 + 34 * max(1, len(projects))
+    height = 136 + 34 * max(1, len(projects))
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="{height}" viewBox="0 0 800 {height}" role="img" aria-label="Project development timeline">',
            f'<rect width="800" height="{height}" rx="12" fill="{bg}" stroke="{grid}"/>',
            f'<g font-family="Arial,sans-serif" fill="{fg}">',
@@ -51,34 +86,46 @@ def render(projects, theme="dark"):
     for i in range(5):
         d = date.fromordinal(start.toordinal() + round(span*i/4))
         xx = x(d)
-        out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="78" y2="{height-20}" stroke="{grid}" stroke-dasharray="3 4"/>')
+        out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="78" y2="{height-42}" stroke="{grid}" stroke-dasharray="3 4"/>')
         out.append(f'<text x="{xx:.1f}" y="72" text-anchor="middle" font-size="10" fill="{muted}">{d.isoformat()}</text>')
     for i, p in enumerate(projects):
         y = 94 + i*34
         name = p["name"]
         label = name if len(name) <= 25 else name[:22] + "..."
-        color = muted if p.get("archived") else "#58a6ff"
+        color = p.get("color", muted if p.get("archived") else "#58a6ff")
         left = x(p["start"])
         width = max(3, x(max(p["start"], p["end"]))-left)
         out.append(f'<text x="24" y="{y+12}" font-size="12"><title>{escape(name)}</title>{escape(label)}</text>')
-        out.append(f'<rect x="{left:.1f}" y="{y}" width="{width:.1f}" height="16" rx="4" fill="{color}"><title>{p["start"]} to {p["end"]}</title></rect>')
+        out.append(f'<rect x="{left:.1f}" y="{y}" width="{width:.1f}" height="16" rx="4" fill="{color}"><title>{p["start"]} to {p["end"]} | {escape(p.get("status", "archived" if p.get("archived") else "development"))}</title></rect>')
     if not projects:
         out.append('<text x="24" y="106" font-size="13">No matching public repositories.</text>')
+    for i, (status, color) in enumerate(STATUS_COLORS.items()):
+        xx = 24 + i*150
+        out.append(f'<circle cx="{xx}" cy="{height-17}" r="4" fill="{color}"/><text x="{xx+10}" y="{height-13}" font-size="11" fill="{muted}">{status}</text>')
     return "\n".join(out + ["</g></svg>"]) + "\n"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("owner")
     parser.add_argument("--include", nargs="+", help="Only include these repository names")
-    parser.add_argument("--theme", choices=["dark", "light"], default="dark")
+    parser.add_argument("--theme", choices=["dark", "light"])
     parser.add_argument("--output", default="timeline.svg")
+    parser.add_argument("--config", type=Path)
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9-]+", args.owner):
         parser.error("Invalid GitHub username")
     projects = collect(args.owner)
     if args.include:
         projects = [p for p in projects if p["name"].lower() in {n.lower() for n in args.include}]
-    svg = render(projects, args.theme)
+    try:
+        config = json.loads(args.config.read_text(encoding="utf-8")) if args.config else {}
+        projects = configure(projects, config)
+        theme = args.theme or config.get("theme", "dark")
+        if theme not in ("dark", "light"):
+            raise ValueError("Invalid theme")
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
+    svg = render(projects, theme)
     Path(args.output).write_text(svg, encoding="utf-8")
 
 if __name__ == "__main__":
