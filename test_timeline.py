@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 from xml.etree import ElementTree
 from unittest.mock import patch
-from timeline import render, collect, configure, add_releases
+from timeline import render, collect, configure, add_releases, collect_selected_private
 
 class TimelineTests(unittest.TestCase):
     def test_empty(self):
@@ -49,6 +49,23 @@ class TimelineTests(unittest.TestCase):
         svg = render(projects)
         self.assertIn("v1&amp;2", svg)
         ElementTree.fromstring(svg)
+
+    @patch("timeline.api")
+    def test_private_opt_in(self, api):
+        self.assertEqual(collect_selected_private("owner", {}), [])
+        api.assert_not_called()
+        with patch.dict("os.environ", {"TIMELINE_PRIVATE_TOKEN": ""}):
+            with self.assertRaises(ValueError):
+                collect_selected_private("owner", {"private_projects": {"secret-repo": "Public Alias"}})
+        api.return_value = {"private": True, "fork": False, "size": 1, "created_at": "2026-01-01", "pushed_at": "2026-02-01", "archived": False}
+        with patch.dict("os.environ", {"TIMELINE_PRIVATE_TOKEN": "test"}):
+            projects = configure(collect_selected_private("owner", {"private_projects": {"secret-repo": "Public Alias"}}), {})
+        api.assert_called_once_with("repos/owner/secret-repo", private=True)
+        add_releases("owner", projects)
+        self.assertEqual(api.call_count, 1)
+        svg = render(projects)
+        self.assertIn("Public Alias", svg)
+        self.assertNotIn("secret-repo", svg)
 
 if __name__ == "__main__":
     unittest.main()

@@ -29,7 +29,7 @@ python timeline.py YOUR_USERNAME --config config.json
 - `projects`: per-repository display name, status and optional #RRGGBB color.
 - Status values: development, pre-release, released, paused, archived. Explicit statuses override automatic inference when --releases is enabled. Custom colors override status colors.
 
-Private repositories remain excluded.
+Private repositories are excluded by default.
 
 ## Release markers and automation
 
@@ -44,6 +44,20 @@ After the first successful run, embed the generated SVG in your profile README:
 ```
 
 The dates still represent repository creation and last push, not first commit or continuous development.
+
+## Selected private projects
+
+Optional: create a fine-grained personal access token restricted to the selected repositories with Metadata read access. Store it as the Actions secret TIMELINE_PRIVATE_TOKEN.
+
+Create another Actions secret TIMELINE_PRIVATE_PROJECTS containing a JSON object mapping repository names to public display aliases, for example:
+
+```json
+{"private-demo": "Upcoming Project"}
+```
+
+Do not put confidential repository names in a public config file. Locally, the same JSON can be supplied through the environment or the private_projects config field. Include/exclude filters still apply.
+
+The public SVG reveals the selected alias, creation date, last push date and status. Private release tags and source code are not fetched. Removing a selection does not erase previously published SVGs from Git history. Never select a project whose metadata must remain confidential.
 
 ## Tests
 

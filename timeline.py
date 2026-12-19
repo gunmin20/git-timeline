@@ -9,9 +9,9 @@ from urllib.request import Request, urlopen
 from urllib.parse import quote
 from xml.sax.saxutils import escape
 
-def api(path):
+def api(path, private=False):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "GitTimeline"}
-    token = os.getenv("GITHUB_TOKEN")
+    token = os.getenv("TIMELINE_PRIVATE_TOKEN") if private else os.getenv("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = "Bearer " + token
     with urlopen(Request("https://api.github.com/" + path, headers=headers), timeout=30) as response:
@@ -32,6 +32,25 @@ def collect(owner):
         if len(repos) < 100:
             return projects
     raise RuntimeError("Repository pagination limit exceeded")
+
+def collect_selected_private(owner, config):
+    selected = config.get("private_projects", {})
+    if not isinstance(selected, dict):
+        raise ValueError("private_projects must be an object")
+    if not selected:
+        return []
+    if not os.getenv("TIMELINE_PRIVATE_TOKEN"):
+        raise ValueError("TIMELINE_PRIVATE_TOKEN is required for selected private projects")
+    projects = []
+    for name, alias in selected.items():
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or not isinstance(alias, str) or not alias.strip():
+            raise ValueError("Invalid private project name or display alias")
+        repo = api(f"repos/{quote(owner, safe='')}/{quote(name, safe='')}", private=True)
+        if not repo["private"] or repo["fork"] or repo["size"] == 0:
+            continue
+        projects.append({"name": name, "private_alias": alias, "private": True,
+                         "start": day(repo["created_at"]), "end": day(repo["pushed_at"]), "archived": repo["archived"]})
+    return projects
 
 STATUS_COLORS = {"development": "#58a6ff", "pre-release": "#a371f7", "released": "#3fb950", "paused": "#d29922", "archived": "#8b949e"}
 
@@ -56,7 +75,7 @@ def configure(projects, config):
         settings = overrides.get(key, {})
         if not isinstance(settings, dict):
             raise ValueError("Project settings must be objects")
-        name = settings.get("name", p["name"])
+        name = p.get("private_alias", settings.get("name", p["name"]))
         status = settings.get("status", "archived" if p.get("archived") else "development")
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Project name must be nonempty text")
@@ -70,6 +89,8 @@ def configure(projects, config):
 
 def add_releases(owner, projects):
     for p in projects:
+        if p.get("private"):
+            continue
         releases = []
         repo = quote(p.get("repository", p["name"]), safe="")
         for page in range(1, 101):
@@ -123,7 +144,7 @@ def render(projects, theme="dark"):
             marker = "#a371f7" if release["prerelease"] else "#3fb950"
             out.append(f'<path d="M {xx:.1f} {y-3} l 5 11 -5 11 -5 -11 Z" fill="{marker}" stroke="{fg}"><title>{escape(release["tag"])} | {release["date"]}</title></path>')
     if not projects:
-        out.append('<text x="24" y="106" font-size="13">No matching public repositories.</text>')
+        out.append('<text x="24" y="106" font-size="13">No matching repositories.</text>')
     for i, (status, color) in enumerate(STATUS_COLORS.items()):
         xx = 24 + i*150
         out.append(f'<circle cx="{xx}" cy="{height-17}" r="4" fill="{color}"/><text x="{xx+10}" y="{height-13}" font-size="11" fill="{muted}">{status}</text>')
@@ -140,11 +161,16 @@ def main():
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9-]+", args.owner):
         parser.error("Invalid GitHub username")
-    projects = collect(args.owner)
-    if args.include:
-        projects = [p for p in projects if p["name"].lower() in {n.lower() for n in args.include}]
     try:
         config = json.loads(args.config.read_text(encoding="utf-8")) if args.config else {}
+        if not isinstance(config, dict):
+            raise ValueError("Configuration must be an object")
+        private_config = os.getenv("TIMELINE_PRIVATE_PROJECTS")
+        if private_config:
+            config["private_projects"] = json.loads(private_config)
+        projects = collect(args.owner) + collect_selected_private(args.owner, config)
+        if args.include:
+            projects = [p for p in projects if p["name"].lower() in {n.lower() for n in args.include}]
         projects = configure(projects, config)
         theme = args.theme or config.get("theme", "dark")
         if theme not in ("dark", "light"):
