@@ -1,0 +1,19 @@
+{
+  "theme": "dark",
+  "include": [
+    "project-one",
+    "project-two"
+  ],
+  "exclude": [],
+  "projects": {
+    "project-one": {
+      "name": "Project One",
+      "status": "released"
+    },
+    "project-two": {
+      "name": "Project Two",
+      "status": "development",
+      "color": "#58a6ff"
+    }
+  }
+}
