@@ -22,6 +22,8 @@ jobs:
       - name: Generate SVG
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TIMELINE_PRIVATE_TOKEN: ${{ secrets.TIMELINE_PRIVATE_TOKEN }}
+          TIMELINE_PRIVATE_PROJECTS: ${{ secrets.TIMELINE_PRIVATE_PROJECTS }}
           OWNER: ${{ github.repository_owner }}
         run: |
           args=()
