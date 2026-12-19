@@ -121,7 +121,7 @@ def render(projects, theme="dark"):
         for release in p.get("releases", []):
             xx = x(max(start, release["date"]))
             marker = "#a371f7" if release["prerelease"] else "#3fb950"
-            out.append(f\'<path d="M {xx:.1f} {y-3} l 5 11 -5 11 -5 -11 Z" fill="{marker}" stroke="{fg}"><title>{escape(release["tag"])} | {release["date"]}</title></path>\')
+            out.append(f'<path d="M {xx:.1f} {y-3} l 5 11 -5 11 -5 -11 Z" fill="{marker}" stroke="{fg}"><title>{escape(release["tag"])} | {release["date"]}</title></path>')
     if not projects:
         out.append('<text x="24" y="106" font-size="13">No matching public repositories.</text>')
     for i, (status, color) in enumerate(STATUS_COLORS.items()):
