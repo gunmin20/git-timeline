@@ -130,6 +130,9 @@ def render(projects, theme="dark"):
         xx = x(d)
         out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="78" y2="{height-42}" stroke="{grid}" stroke-dasharray="3 4"/>')
         out.append(f'<text x="{xx:.1f}" y="72" text-anchor="middle" font-size="10" fill="{muted}">{d.isoformat()}</text>')
+    today_x = x(today)
+    out.append(f'<line id="today-marker" x1="{today_x:.1f}" x2="{today_x:.1f}" y1="78" y2="{height-42}" stroke="#d29922" stroke-width="1.5" stroke-dasharray="2 3"/>')
+    out.append(f'<text x="{today_x-5:.1f}" y="88" text-anchor="end" font-size="9" fill="#d29922">Today</text>')
     for i, p in enumerate(projects):
         y = 94 + i*34
         name = p["name"]
