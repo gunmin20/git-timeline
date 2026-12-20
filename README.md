@@ -77,8 +77,8 @@ Open `docs/index.html` locally or enable GitHub Pages from the main branch `/doc
 
 The repository includes a composite action in `action.yml`. The action creates missing parent directories for the configured SVG output path. An end-to-end smoke test invokes the action locally and validates the resulting SVG XML. Example workflow: `.github/workflows/use-gittimeline.example.yml`.
 
-Copy that example into the consuming repository's `.github/workflows/` directory and set `owner` to the account to analyze. The workflow checks out the consumer repository, invokes GitTimeline, then commits `timeline.svg`. Set workflow permission `contents: write` if you want the workflow to commit the generated image.
+Copy that example into the consuming repository's `.github/workflows/` directory and set `owner` to the account to analyze. The workflow checks out the consumer repository, invokes GitTimeline, then commits `timeline.svg`. The action itself only reads repository metadata. Set workflow permission `contents: write` only if your own workflow commits the generated image; otherwise use `contents: read`. For private repositories, the fine-grained token needs only Metadata: read access and should be limited to the selected repositories. Never paste tokens into the configurator or commit them.
 
 For private projects, add `TIMELINE_PRIVATE_TOKEN` and `TIMELINE_PRIVATE_PROJECTS` as Actions secrets and pass them to the action inputs. Use a fine-grained token restricted to selected repositories with Metadata read-only permission. The public SVG exposes the configured aliases and repository metadata.
 
-During development, the example uses `@main`. For stable production use, pin the action to a published release tag or full commit SHA. GitHub Marketplace publication is a separate later step.
+The example uses `@main` for development. For stable production use, pin the action to a published release tag or full commit SHA. The smoke-test workflow runs on pull requests, pushes to main, and manual dispatch; it validates that the composite action produces well-formed SVG output. GitHub Marketplace publication is a separate later step.
