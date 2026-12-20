@@ -8,7 +8,7 @@ By default, GitTimeline shows public, non-empty repositories that are not forks.
 
 ## Install on a GitHub profile
 
-1. Open `docs/index.html` locally or serve the `docs` folder through GitHub Pages. Load your public repositories and customize the selection.
+1. Open the [online configurator](https://gunmin20.github.io/git-timeline/), open `docs/index.html` locally, or serve the `docs` folder through GitHub Pages. Load your public repositories and customize the selection.
 2. Save `config.json` at the root of your profile repository (`OWNER/OWNER`) and `gittimeline.yml` in its `.github/workflows/` directory. To host the SVG in a different public repository under your account, enter its name in **SVG repository** and save both files there.
 3. Commit both files, then open **Actions > Update GitTimeline > Run workflow**. The workflow needs `contents: write` to commit the SVG.
 4. After the run succeeds, paste the generated Markdown into your profile README. For the default setup, replace both occurrences of `YOUR_USERNAME` below. Adjust the branch if your default branch differs from `main`.
@@ -93,7 +93,6 @@ Repository creation and last-push dates are used by default. To show a more accu
 ```
 
 Dates must use `YYYY-MM-DD`, and the end date cannot precede the start date. These overrides change only the displayed timeline; they do not modify GitHub repository metadata.
-
 
 Either endpoint may be set independently. The other keeps its GitHub value. If a legacy input has only one known date, a minimum-width bar marks it and the tooltip identifies the unknown endpoint. Rows without dates show "Dates unavailable". A null GitHub push timestamp defaults to the creation date.
 
