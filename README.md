@@ -84,3 +84,5 @@ For private projects, add `TIMELINE_PRIVATE_TOKEN` and `TIMELINE_PRIVATE_PROJECT
 The example uses `@main` for development. For stable production use, pin the action to a published release tag or full commit SHA. The smoke-test workflow runs on pull requests, pushes to main, and manual dispatch; it validates that the composite action produces well-formed SVG output. GitHub Marketplace publication is a separate later step.
 
 The browser configurator can also export a ready-to-use workflow YAML and profile Markdown snippet. The generated workflow expects `config.json` at the root of the consuming repository and writes `timeline.svg` there. The configurator excludes unchecked public repositories; newly created public repositories are included by default on subsequent runs.
+
+For a GitHub profile README, the consuming repository is normally named exactly after the account (for example, `octocat/octocat`). The configurator's Markdown snippet points to `https://raw.githubusercontent.com/OWNER/OWNER/main/timeline.svg`; ensure the workflow commits the SVG into that profile repository.
