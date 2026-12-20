@@ -1,34 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-label="Project development timeline">
-<rect width="800" height="340" rx="12" fill="#0d1117" stroke="#30363d"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="374" viewBox="0 0 800 374" role="img" aria-label="Project development timeline">
+<rect width="800" height="374" rx="12" fill="#0d1117" stroke="#30363d"/>
 <g font-family="Arial,sans-serif" fill="#e6edf3">
 <text x="24" y="30" font-size="20" font-weight="bold">Project Development Timeline</text>
 <text x="24" y="51" font-size="11" fill="#8b949e">Repository creation to last push (UTC)</text>
-<line x1="220.0" x2="220.0" y1="78" y2="298" stroke="#30363d" stroke-dasharray="3 4"/>
+<line x1="220.0" x2="220.0" y1="78" y2="332" stroke="#30363d" stroke-dasharray="3 4"/>
 <text x="220.0" y="72" text-anchor="middle" font-size="10" fill="#8b949e">2026-07-28</text>
-<line x1="355.0" x2="355.0" y1="78" y2="298" stroke="#30363d" stroke-dasharray="3 4"/>
-<text x="355.0" y="72" text-anchor="middle" font-size="10" fill="#8b949e">2026-09-02</text>
-<line x1="490.0" x2="490.0" y1="78" y2="298" stroke="#30363d" stroke-dasharray="3 4"/>
-<text x="490.0" y="72" text-anchor="middle" font-size="10" fill="#8b949e">2026-10-08</text>
-<line x1="625.0" x2="625.0" y1="78" y2="298" stroke="#30363d" stroke-dasharray="3 4"/>
-<text x="625.0" y="72" text-anchor="middle" font-size="10" fill="#8b949e">2026-11-13</text>
-<line x1="760.0" x2="760.0" y1="78" y2="298" stroke="#30363d" stroke-dasharray="3 4"/>
-<text x="760.0" y="72" text-anchor="middle" font-size="10" fill="#8b949e">2026-12-19</text>
+<line x1="354.1" x2="354.1" y1="78" y2="332" stroke="#30363d" stroke-dasharray="3 4"/>
+<text x="354.1" y="72" text-anchor="middle" font-size="10" fill="#8b949e">2026-09-02</text>
+<line x1="488.1" x2="488.1" y1="78" y2="332" stroke="#30363d" stroke-dasharray="3 4"/>
+<text x="488.1" y="72" text-anchor="middle" font-size="10" fill="#8b949e">2026-10-08</text>
+<line x1="625.9" x2="625.9" y1="78" y2="332" stroke="#30363d" stroke-dasharray="3 4"/>
+<text x="625.9" y="72" text-anchor="middle" font-size="10" fill="#8b949e">2026-11-14</text>
+<line x1="760.0" x2="760.0" y1="78" y2="332" stroke="#30363d" stroke-dasharray="3 4"/>
+<text x="760.0" y="72" text-anchor="middle" font-size="10" fill="#8b949e">2026-12-20</text>
 <text x="24" y="106" font-size="12"><title>ON CAMERA</title>ON CAMERA</text>
-<rect x="220.0" y="94" width="540.0" height="16" rx="4" fill="#58a6ff"><title>2026-07-28 to 2026-12-19 | development</title></rect>
+<rect x="220.0" y="94" width="536.3" height="16" rx="4" fill="#58a6ff"><title>2026-07-28 to 2026-12-19 | development</title></rect>
 <text x="24" y="140" font-size="12"><title>AR-Tracing</title>AR-Tracing</text>
-<rect x="246.2" y="128" width="217.5" height="16" rx="4" fill="#3fb950"><title>2026-08-04 to 2026-10-01 | released</title></rect>
-<path d="M 463.8 125 l 5 11 -5 11 -5 -11 Z" fill="#3fb950" stroke="#e6edf3"><title>v1.0.0 | 2026-10-01</title></path>
+<rect x="246.1" y="128" width="216.0" height="16" rx="4" fill="#3fb950"><title>2026-08-04 to 2026-10-01 | released</title></rect>
+<path d="M 462.1 125 l 5 11 -5 11 -5 -11 Z" fill="#3fb950" stroke="#e6edf3"><title>v1.0.0 | 2026-10-01</title></path>
 <text x="24" y="174" font-size="12"><title>dot-studio</title>dot-studio</text>
-<rect x="696.2" y="162" width="63.8" height="16" rx="4" fill="#58a6ff"><title>2026-12-02 to 2026-12-19 | development</title></rect>
+<rect x="693.0" y="162" width="63.3" height="16" rx="4" fill="#58a6ff"><title>2026-12-02 to 2026-12-19 | development</title></rect>
 <text x="24" y="208" font-size="12"><title>portfolio</title>portfolio</text>
-<rect x="715.0" y="196" width="45.0" height="16" rx="4" fill="#58a6ff"><title>2026-12-07 to 2026-12-19 | development</title></rect>
+<rect x="711.6" y="196" width="44.7" height="16" rx="4" fill="#58a6ff"><title>2026-12-07 to 2026-12-19 | development</title></rect>
 <text x="24" y="242" font-size="12"><title>Battle Command</title>Battle Command</text>
-<rect x="733.8" y="230" width="11.2" height="16" rx="4" fill="#58a6ff"><title>2026-12-12 to 2026-12-15 | development</title></rect>
-<text x="24" y="276" font-size="12"><title>gunmin20</title>gunmin20</text>
-<rect x="760.0" y="264" width="3.0" height="16" rx="4" fill="#58a6ff"><title>2026-12-19 to 2026-12-19 | development</title></rect>
-<circle cx="24" cy="323" r="4" fill="#58a6ff"/><text x="34" y="327" font-size="11" fill="#8b949e">development</text>
-<circle cx="174" cy="323" r="4" fill="#a371f7"/><text x="184" y="327" font-size="11" fill="#8b949e">pre-release</text>
-<circle cx="324" cy="323" r="4" fill="#3fb950"/><text x="334" y="327" font-size="11" fill="#8b949e">released</text>
-<circle cx="474" cy="323" r="4" fill="#d29922"/><text x="484" y="327" font-size="11" fill="#8b949e">paused</text>
-<circle cx="624" cy="323" r="4" fill="#8b949e"/><text x="634" y="327" font-size="11" fill="#8b949e">archived</text>
+<rect x="730.2" y="230" width="11.2" height="16" rx="4" fill="#58a6ff"><title>2026-12-12 to 2026-12-15 | development</title></rect>
+<text x="24" y="276" font-size="12"><title>git-timeline</title>git-timeline</text>
+<rect x="756.3" y="264" width="3.0" height="16" rx="4" fill="#58a6ff"><title>2026-12-19 to 2026-12-19 | development</title></rect>
+<text x="24" y="310" font-size="12"><title>gunmin20</title>gunmin20</text>
+<rect x="756.3" y="298" width="3.0" height="16" rx="4" fill="#58a6ff"><title>2026-12-19 to 2026-12-19 | development</title></rect>
+<circle cx="24" cy="357" r="4" fill="#58a6ff"/><text x="34" y="361" font-size="11" fill="#8b949e">development</text>
+<circle cx="174" cy="357" r="4" fill="#a371f7"/><text x="184" y="361" font-size="11" fill="#8b949e">pre-release</text>
+<circle cx="324" cy="357" r="4" fill="#3fb950"/><text x="334" y="361" font-size="11" fill="#8b949e">released</text>
+<circle cx="474" cy="357" r="4" fill="#d29922"/><text x="484" y="361" font-size="11" fill="#8b949e">paused</text>
+<circle cx="624" cy="357" r="4" fill="#8b949e"/><text x="634" y="361" font-size="11" fill="#8b949e">archived</text>
 </g></svg>
