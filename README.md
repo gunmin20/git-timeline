@@ -75,7 +75,7 @@ Open `docs/index.html` locally or enable GitHub Pages from the main branch `/doc
 
 ## Reusable GitHub Action
 
-The repository includes a composite action in `action.yml`. Example workflow: `.github/workflows/use-gittimeline.example.yml`.
+The repository includes a composite action in `action.yml`. The action creates missing parent directories for the configured SVG output path. An end-to-end smoke test invokes the action locally and validates the resulting SVG XML. Example workflow: `.github/workflows/use-gittimeline.example.yml`.
 
 Copy that example into the consuming repository's `.github/workflows/` directory and set `owner` to the account to analyze. The workflow checks out the consumer repository, invokes GitTimeline, then commits `timeline.svg`. Set workflow permission `contents: write` if you want the workflow to commit the generated image.
 
