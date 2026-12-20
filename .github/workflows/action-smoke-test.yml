@@ -1,0 +1,22 @@
+name: Action smoke test
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run GitTimeline action
+        uses: ./
+        with:
+          owner: gunmin20
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          releases: 'false'
+          output: build/timeline.svg
+      - name: Validate generated SVG
+        run: |
+          test -s build/timeline.svg
+          python -c "from xml.etree import ElementTree; ElementTree.parse('build/timeline.svg')"
