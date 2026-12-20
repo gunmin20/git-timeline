@@ -49,6 +49,20 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual(result[0]["color"], "#3fb950")
         self.assertEqual(configure(projects, {"exclude": ["demo"]})[0]["name"], "other")
 
+
+    def test_manual_project_dates(self):
+        projects = [{"name": "demo", "start": date(2026, 1, 1), "end": date(2026, 2, 1)}]
+        result = configure(projects, {"projects": {"demo": {"start": "2025-12-15", "end": "2026-03-01"}}})
+        self.assertEqual(result[0]["start"], date(2025, 12, 15))
+        self.assertEqual(result[0]["end"], date(2026, 3, 1))
+        self.assertTrue(result[0]["manual_dates"])
+
+    def test_invalid_manual_project_dates(self):
+        projects = [{"name": "demo", "start": date(2026, 1, 1), "end": date(2026, 2, 1)}]
+        for settings in ({"start": "not-a-date"}, {"end": "2025-12-01"}):
+            with self.assertRaises(ValueError):
+                configure(projects, {"projects": {"demo": settings}})
+
     def test_invalid_configuration(self):
         for config in ({"include": "demo"}, {"projects": {"demo": {"color": 'red"'}}}, {"projects": {"demo": {"status": "unknown"}}}):
             with self.assertRaises(ValueError):
