@@ -83,6 +83,9 @@ def configure(projects, config):
         key = p["name"].lower()
         if (include and key not in include) or key in exclude:
             continue
+        # Let public configurations hide a private row without naming its repository.
+        if p.get("private") and str(p.get("private_alias", "")).strip().lower() in exclude:
+            continue
         settings = overrides.get(key, {})
         if not isinstance(settings, dict):
             raise ValueError("Project settings must be objects")
