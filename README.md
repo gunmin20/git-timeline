@@ -82,3 +82,5 @@ Copy that example into the consuming repository's `.github/workflows/` directory
 For private projects, add `TIMELINE_PRIVATE_TOKEN` and `TIMELINE_PRIVATE_PROJECTS` as Actions secrets and pass them to the action inputs. Use a fine-grained token restricted to selected repositories with Metadata read-only permission. The public SVG exposes the configured aliases and repository metadata.
 
 The example uses `@main` for development. For stable production use, pin the action to a published release tag or full commit SHA. The smoke-test workflow runs on pull requests, pushes to main, and manual dispatch; it validates that the composite action produces well-formed SVG output. GitHub Marketplace publication is a separate later step.
+
+The browser configurator can also export a ready-to-use workflow YAML and profile Markdown snippet. The generated workflow expects `config.json` at the root of the consuming repository and writes `timeline.svg` there. The configurator excludes unchecked public repositories; newly created public repositories are included by default on subsequent runs.
