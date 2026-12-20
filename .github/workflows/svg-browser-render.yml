@@ -2,7 +2,7 @@ name: SVG browser render
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'redesign/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,10 +24,12 @@ jobs:
           from datetime import date, timedelta
           from timeline import render
           today = date.today()
+          year_start = date(today.year, 1, 1)
           projects = [
               {"name": "ON CAMERA", "start": today-timedelta(days=145), "end": today, "status": "development", "color": "#58a6ff"},
               {"name": "AR-Tracing", "start": today-timedelta(days=110), "end": today-timedelta(days=55), "status": "released", "color": "#3fb950", "releases": [{"date": today-timedelta(days=55), "tag": "v1.0.0", "prerelease": False}]},
               {"name": "A project with a deliberately long display name", "start": today-timedelta(days=8), "end": today, "status": "development", "color": "#58a6ff"},
+              {"name": "Continued project", "start": year_start-timedelta(days=60), "end": today, "commit_gaps": [(year_start, min(today, year_start+timedelta(days=45)))]},
           ]
           open("artifacts/timeline.svg", "w", encoding="utf-8").write(render(projects))
           PY
@@ -42,5 +44,5 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: svg-browser-render
+          name: svg-browser-render-${{ github.sha }}
           path: artifacts/timeline-render.png
