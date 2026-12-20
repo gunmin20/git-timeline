@@ -175,6 +175,29 @@ def add_commit_gaps(owner, projects, threshold=30):
     return projects
 
 
+def wrap_project_name(name):
+    def width(value):
+        return sum(12 if ord(c)>127 else 3 if c in " ilI.,:;!|' " else 10 if c in "MW@%" else 7 if c.isupper() else 6 for c in value)
+    name = name.strip()
+    limit = 170
+    if width(name) <= limit:
+        return [name]
+    splits = [i for i in range(1, len(name)) if name[i].isspace()]
+    valid = [i for i in splits if width(name[:i].rstrip()) <= limit and width(name[i:].lstrip()) <= limit]
+    if valid:
+        i = min(valid, key=lambda i: abs(width(name[:i])-width(name[i:])))
+        return [name[:i].rstrip(), name[i:].lstrip()]
+    n = max(i for i in range(len(name)+1) if width(name[:i]) <= limit)
+    if width(name[n:].lstrip()) <= limit:
+        return [name[:n].rstrip(), name[n:].lstrip()]
+    spaces = [i for i in splits if i <= n and width(name[:i]) >= limit*0.7]
+    if spaces:
+        n = spaces[-1]
+    rest = name[n:].lstrip()
+    k = max(i for i in range(len(rest)+1) if width(rest[:i]+"...") <= limit)
+    return [name[:n].rstrip(), rest[:k].rstrip()+"..."]
+
+
 def render(projects, theme="dark", show_version_labels=True):
     bg, fg, muted, grid, blue, gold = ("#0d1117", "#e6edf3", "#9198a1", "#30363d", "#58a6ff", "#e3b341") if theme == "dark" else ("#ffffff", "#1f2328", "#59636e", "#d1d9e0", "#0969da", "#9a6700")
     today = datetime.now(timezone.utc).date()
@@ -233,9 +256,11 @@ def render(projects, theme="dark", show_version_labels=True):
     out.append(f'<text x="{tx:.1f}" y="69" text-anchor="{"end" if tx > 750 else "start"}" font-size="10" fill="{gold}">Today</text>')
     for p, y, groups, labels in rows:
         name = p["name"]
-        label = name if len(name) <= 25 else name[:22] + "..."
-        fit = ' textLength="170" lengthAdjust="spacingAndGlyphs"' if text_width(label) > 170 else ""
-        out.append(f'<text x="24" y="{y+12}" font-size="13"{fit}><title>{escape(name)}</title>{escape(label)}</text>')
+        lines = wrap_project_name(name)
+        out.append(f'<text x="24" y="{y+12 if len(lines)==1 else y+5}" font-size="12"><title>{escape(name)}</title>')
+        for i, line in enumerate(lines):
+            out.append(f'<tspan x="24" dy="{0 if i==0 else 14}">{escape(line)}</tspan>')
+        out.append('</text>')
         first, last = p.get("start"), p.get("end")
         if first is None and last is None:
             out.append(f'<text x="224" y="{y+12}" font-size="11" fill="{muted}">Dates unavailable</text>')
