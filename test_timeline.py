@@ -14,6 +14,8 @@ class TimelineTests(unittest.TestCase):
         for theme in ("light", "dark"):
             svg = render([p], theme)
             self.assertIn("A&amp;B", svg)
+            self.assertIn('id="today-marker"', svg)
+            self.assertIn("Today", svg)
             ElementTree.fromstring(svg)
 
     @patch("timeline.api")
