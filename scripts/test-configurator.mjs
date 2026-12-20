@@ -1,0 +1,41 @@
+import { chromium } from "playwright";
+import { parse } from "yaml";
+import { pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage();
+  await page.route("https://api.github.com/**", route => route.fulfill({ json: [
+    {name: "public-demo", size: 1, created_at: "2025-01-01", pushed_at: null}
+  ] }));
+  await page.goto(pathToFileURL("docs/index.html").href);
+  await page.fill("#owner", "demo");
+  await page.click("#load");
+  await page.waitForSelector(".repo");
+  await page.fill("#owner", "next");
+  assert.match(await page.inputValue("#markdown"), /next\/next\/main/);
+  const inputs = async () => parse(await page.inputValue("#workflow")).jobs.timeline.steps[1].with;
+  assert.equal((await inputs()).owner, "next");
+  assert.equal((await inputs())["private-token"], undefined);
+  await page.fill("#privateName", "hidden-fixture");
+  await page.fill("#alias", "Alias");
+  await page.click("#add");
+  assert.equal((await inputs())["private-token"], "${{ secrets.TIMELINE_PRIVATE_TOKEN }}");
+  assert.deepEqual(JSON.parse(await page.inputValue("#secret")), {"hidden-fixture":"Alias"});
+  for (const id of ["#workflow", "#config", "#markdown"]) {
+    assert.doesNotMatch(await page.inputValue(id), /hidden-fixture/);
+  }
+  assert.doesNotMatch(await page.innerHTML("#preview"), /NaN|hidden-fixture/);
+  await page.getByLabel("Display name").last().fill(" ");
+  assert.equal(await page.inputValue("#secret"), "");
+  assert.equal(await page.isDisabled("#workflowDownload"), true);
+  assert.doesNotMatch(await page.innerHTML("#preview"), /hidden-fixture/);
+  await page.click("#none");
+  assert.deepEqual(JSON.parse(await page.inputValue("#config")).exclude, ["public-demo"]);
+  await page.fill("#owner", "bad: owner");
+  assert.equal(await page.inputValue("#workflow"), "");
+  console.log("Configurator checks passed");
+} finally {
+  await browser.close();
+}

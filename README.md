@@ -75,7 +75,7 @@ Open `docs/index.html` locally or enable GitHub Pages from the main branch `/doc
 
 ## Reusable GitHub Action
 
-The repository includes a composite action in `action.yml`. The action creates missing parent directories for the configured SVG output path. An end-to-end smoke test invokes the action locally and validates the resulting SVG XML. Example workflow: `.github/workflows/use-gittimeline.example.yml`.
+The repository includes a composite action in `action.yml`. The action creates missing parent directories for the configured SVG output path. An end-to-end smoke test invokes the action locally and validates the resulting SVG XML. Example workflow: `examples/use-gittimeline.example.yml`.
 
 Copy that example into the consuming repository's `.github/workflows/` directory and set `owner` to the account to analyze. The workflow checks out the consumer repository, invokes GitTimeline, then commits `timeline.svg`. The action itself only reads repository metadata. Set workflow permission `contents: write` only if your own workflow commits the generated image; otherwise use `contents: read`. For private repositories, the fine-grained token needs only Metadata: read access and should be limited to the selected repositories. Never paste tokens into the configurator or commit them.
 
@@ -118,3 +118,17 @@ Repository creation and last-push dates are used by default. To show a more accu
 ```
 
 Dates must use `YYYY-MM-DD`, and the end date cannot precede the start date. These overrides change only the displayed timeline; they do not modify GitHub repository metadata.
+
+
+Either endpoint may be set independently. The other keeps its GitHub value. If a legacy input has only one known date, a minimum-width bar marks it and the tooltip identifies the unknown endpoint. Rows without dates show "Dates unavailable". A null GitHub push timestamp defaults to the creation date.
+
+### Local Chromium checks
+
+With Node.js installed, run these commands from the repository root:
+
+```sh
+npm install --no-save playwright yaml
+npx playwright install chromium
+node scripts/test-svg-render.mjs timeline.svg
+node scripts/test-configurator.mjs
+```

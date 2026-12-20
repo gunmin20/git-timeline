@@ -33,10 +33,12 @@ jobs:
           PY
       - name: Install Playwright Chromium
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright yaml
           npx playwright install --with-deps chromium
       - name: Render and inspect SVG in Chromium
         run: node scripts/test-svg-render.mjs artifacts/timeline.svg
+      - name: Check configurator exports
+        run: node scripts/test-configurator.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
