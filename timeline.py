@@ -177,24 +177,25 @@ def add_commit_gaps(owner, projects, threshold=30):
 
 def wrap_project_name(name):
     def width(value):
-        return sum(12 if ord(c) > 127 else 7 for c in value)
-    remaining = name.strip()
-    lines = []
-    for i in range(2):
-        if width(remaining) <= 170:
-            lines.append(remaining)
-            break
-        limit = 167 if i == 0 else 149
-        n = 0
-        while n < len(remaining) and width(remaining[:n+1]) <= limit:
-            n += 1
-        if i == 0:
-            space = remaining.rfind(" ", 0, n+1)
-            if space > 0:
-                n = space
-        lines.append(remaining[:n].rstrip() + ("..." if i == 1 else ""))
-        remaining = remaining[n:].lstrip()
-    return lines or [""]
+        return sum(12 if ord(c)>127 else 3 if c in " ilI.,:;!|' " else 10 if c in "MW@%" else 7 if c.isupper() else 6 for c in value)
+    name = name.strip()
+    limit = 170
+    if width(name) <= limit:
+        return [name]
+    splits = [i for i in range(1, len(name)) if name[i].isspace()]
+    valid = [i for i in splits if width(name[:i].rstrip()) <= limit and width(name[i:].lstrip()) <= limit]
+    if valid:
+        i = min(valid, key=lambda i: abs(width(name[:i])-width(name[i:])))
+        return [name[:i].rstrip(), name[i:].lstrip()]
+    n = max(i for i in range(len(name)+1) if width(name[:i]) <= limit)
+    if width(name[n:].lstrip()) <= limit:
+        return [name[:n].rstrip(), name[n:].lstrip()]
+    spaces = [i for i in splits if i <= n and width(name[:i]) >= limit*0.7]
+    if spaces:
+        n = spaces[-1]
+    rest = name[n:].lstrip()
+    k = max(i for i in range(len(rest)+1) if width(rest[:i]+"...") <= limit)
+    return [name[:n].rstrip(), rest[:k].rstrip()+"..."]
 
 
 def render(projects, theme="dark", show_version_labels=True):
