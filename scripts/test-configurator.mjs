@@ -33,6 +33,9 @@ try {
   const workflow = parse(await page.inputValue("#workflow"));
   const example = parse(await readFile("examples/use-gittimeline.example.yml", "utf8"));
   assert.equal(workflow.jobs.timeline.steps[0].uses, example.jobs.timeline.steps[0].uses);
+  for (const installer of [workflow, example]) {
+    assert.equal(installer.jobs.timeline.steps[1].uses, "gunmin20/git-timeline@v1.0.0");
+  }
   assert.ok(Object.hasOwn(workflow.on, "workflow_dispatch"));
   assert.equal(workflow.permissions.contents, "write");
   assert.match(workflow.jobs.timeline.steps[2].run, /git add timeline\.svg/);
