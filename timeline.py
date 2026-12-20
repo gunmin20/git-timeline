@@ -84,7 +84,25 @@ def configure(projects, config):
         color = settings.get("color", STATUS_COLORS[status])
         if not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
             raise ValueError("Color must be #RRGGBB")
-        result.append(dict(p, repository=p["name"], name=name, status=status, color=color, manual_status="status" in settings, manual_color="color" in settings))
+        date_values = {field: p.get(field) for field in ("start", "end")}
+        for field in ("start", "end"):
+            if field in settings:
+                value = settings[field]
+                if not isinstance(value, str):
+                    raise ValueError(f"Project {field} date must use YYYY-MM-DD")
+                try:
+                    date_values[field] = date.fromisoformat(value)
+                except ValueError as exc:
+                    raise ValueError(f"Invalid project {field} date: {value}") from exc
+        if date_values["start"] is not None and date_values["end"] is not None and date_values["end"] < date_values["start"]:
+            raise ValueError("Project end date cannot be earlier than start date")
+        configured = dict(p, repository=p["name"], name=name, status=status, color=color,
+                          manual_status="status" in settings, manual_color="color" in settings,
+                          manual_dates=any(k in settings for k in ("start", "end")))
+        for field, value in date_values.items():
+            if value is not None:
+                configured[field] = value
+        result.append(configured)
     return result
 
 def add_releases(owner, projects):
