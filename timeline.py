@@ -143,61 +143,99 @@ def add_releases(owner, projects):
     return projects
 
 def render(projects, theme="dark"):
-    bg, fg, muted, grid = ("#0d1117", "#e6edf3", "#8b949e", "#30363d") if theme == "dark" else ("#ffffff", "#24292f", "#57606a", "#d0d7de")
-    projects = sorted(projects, key=lambda p: (p.get("start") or p.get("end") or date.max, p["name"]))
+    bg, fg, muted, grid, blue, gold = ("#0d1117", "#e6edf3", "#9198a1", "#30363d", "#58a6ff", "#e3b341") if theme == "dark" else ("#ffffff", "#1f2328", "#59636e", "#d1d9e0", "#0969da", "#9a6700")
     today = datetime.now(timezone.utc).date()
     start, end = date(today.year, 1, 1), date(today.year + 1, 1, 1)
-    projects = [p for p in projects if (p.get("end") or p.get("start") or start) >= start
-                and (p.get("start") or p.get("end") or start) < end]
-    span = (end-start).days
+    span = (end - start).days
     def x(d):
-        return 220 + 540 * (min(end, max(start, d))-start).days / span
-    height = 136 + 34 * max(1, len(projects))
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="{height}" viewBox="0 0 800 {height}" role="img" aria-label="Project development timeline">',
-           f'<rect width="800" height="{height}" rx="12" fill="{bg}" stroke="{grid}"/>',
+        return 204 + 588 * (min(end, max(start, d)) - start).days / span
+    def text_width(label):
+        return sum(12 if ord(c) > 127 else 7 for c in label)
+    projects = sorted((p for p in projects if (p.get("end") or p.get("start") or start) >= start
+                       and (p.get("start") or p.get("end") or start) < end),
+                      key=lambda p: (p.get("start") or start, p["name"]))
+    rows = []
+    cursor = 102
+    for p in projects:
+        groups = {}
+        for release in p.get("releases", []):
+            if start <= release["date"] < end:
+                groups.setdefault(release["date"], []).append(release)
+        lanes = []
+        labels = []
+        for when, releases in sorted(groups.items()):
+            xx = x(when)
+            for release in releases:
+                tag = release["tag"]
+                label = tag if len(tag) <= 36 else tag[:33] + "..."
+                width = min(260, text_width(label) + 8)
+                center = min(792 - width/2, max(204 + width/2, xx))
+                left, right = center-width/2, center+width/2
+                lane = next((i for i, intervals in enumerate(lanes)
+                             if all(right <= l or left >= r for l, r in intervals)), len(lanes))
+                if lane == len(lanes):
+                    lanes.append([])
+                lanes[lane].append((left, right))
+                labels.append((xx, center, lane, label, tag, when))
+        y = cursor + max(18, 16 * len(lanes) + 8)
+        rows.append((p, y, groups, labels))
+        cursor = y + 34
+    bottom = max(160, cursor + 6)
+    height = bottom + 58
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="820" height="{height}" viewBox="0 0 820 {height}" role="img" aria-label="Project development timeline">',
+           f'<rect x="1" y="1" width="818" height="{height-2}" rx="12" fill="{bg}" stroke="{grid}"/>',
+           f'<defs><pattern id="no-commits" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="{bg}"/><path d="M0 0V6" stroke="{blue}" stroke-width="2" opacity=".5"/></pattern></defs>',
            f'<g font-family="Arial,sans-serif" fill="{fg}">',
-           '<text x="24" y="30" font-size="20" font-weight="bold">Project Development Timeline</text>',
-           f'<text x="24" y="51" font-size="11" fill="{muted}">{today.year} · Annual project activity</text>']
+           '<text x="24" y="34" font-size="21" font-weight="bold">Project Development Timeline</text>',
+           f'<text x="24" y="56" font-size="12" fill="{muted}">{today.year} · Annual project activity</text>']
     for month in range(1, 13):
         tick = date(today.year, month, 1)
-        next_tick = date(today.year + 1, 1, 1) if month == 12 else date(today.year, month + 1, 1)
+        nxt = end if month == 12 else date(today.year, month+1, 1)
         xx = x(tick)
-        center = (xx + x(next_tick)) / 2
-        out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="78" y2="{height-42}" stroke="{grid}" stroke-dasharray="3 4"/>')
-        out.append(f'<text x="{center:.1f}" y="72" text-anchor="middle" font-size="10" fill="{muted}">{tick.strftime("%b")}</text>')
-    today_x = x(today)
-    out.append(f'<line id="today-marker" x1="{today_x:.1f}" x2="{today_x:.1f}" y1="78" y2="{height-42}" stroke="#d29922" stroke-width="1.5" stroke-dasharray="2 3"/>')
-    today_anchor = "end" if today_x > 710 else "start"
-    today_label_x = today_x + 5 if today_anchor == "start" else today_x - 5
-    out.append(f'<text x="{today_label_x:.1f}" y="88" text-anchor="{today_anchor}" font-size="9" fill="#d29922">Today</text>')
-    for i, p in enumerate(projects):
-        y = 94 + i*34
+        out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="100" y2="{bottom}" stroke="{grid}" stroke-dasharray="3 4"/>')
+        out.append(f'<text x="{(xx+x(nxt))/2:.1f}" y="87" text-anchor="middle" font-size="11" fill="{muted}">{tick.strftime("%b")}</text>')
+    out.append(f'<line x1="792" x2="792" y1="100" y2="{bottom}" stroke="{grid}" stroke-dasharray="3 4"/>')
+    tx = x(today)
+    out.append(f'<line id="today-marker" x1="{tx:.1f}" x2="{tx:.1f}" y1="100" y2="{bottom}" stroke="{gold}" stroke-dasharray="3 3"/>')
+    out.append(f'<text x="{tx:.1f}" y="69" text-anchor="{"end" if tx > 750 else "start"}" font-size="10" fill="{gold}">Today</text>')
+    for p, y, groups, labels in rows:
         name = p["name"]
-        color = "#58a6ff" if theme == "dark" else "#0969da"
         label = name if len(name) <= 25 else name[:22] + "..."
-        # Constrain wide glyphs to the space before the first grid line.
-        fit = ' textLength="180" lengthAdjust="spacingAndGlyphs"' if sum(12 if ord(c) > 127 or c in "WM@" else 7 for c in label) > 180 else ""
-        out.append(f'<text x="24" y="{y+12}" font-size="12"{fit}><title>{escape(name)}</title>{escape(label)}</text>')
+        fit = ' textLength="170" lengthAdjust="spacingAndGlyphs"' if text_width(label) > 170 else ""
+        out.append(f'<text x="24" y="{y+12}" font-size="13"{fit}><title>{escape(name)}</title>{escape(label)}</text>')
         first, last = p.get("start"), p.get("end")
         if first is None and last is None:
             out.append(f'<text x="224" y="{y+12}" font-size="11" fill="{muted}">Dates unavailable</text>')
         else:
-            left = x(first or last)
-            width = max(5, x(last or first)-left)
-            status = escape(p.get("status", "archived" if p.get("archived") else "development"))
+            left = min(787, x(first or last))
+            right = min(792, max(left+5, x(last or first)))
             period = f"{first or 'unknown'} to {last or 'unknown'}"
-            out.append(f'<rect x="{left:.1f}" y="{y}" width="{width:.1f}" height="16" rx="4" fill="{color}"><title>{period} | {status}</title></rect>')
-        for release in p.get("releases", []):
-            if not start <= release["date"] < end:
-                continue
-            xx = x(release["date"])
-            marker = bg
-            out.append(f'<path d="M {xx:.1f} {y-3} l 5 11 -5 11 -5 -11 Z" fill="{marker}" stroke="{fg}"><title>{escape(release["tag"])} | {release["date"]}</title></path>')
-    if not projects:
-        out.append('<text x="24" y="106" font-size="13">No matching repositories.</text>')
-    for i, (status, color) in enumerate(STATUS_COLORS.items()):
-        xx = 24 + i*150
-        out.append(f'<circle cx="{xx}" cy="{height-17}" r="4" fill="{color}"/><text x="{xx+10}" y="{height-13}" font-size="11" fill="{muted}">{status}</text>')
+            if first and first < start:
+                out.append(f'<path d="M204 {y} H{right:.1f} V{y+16} H204 L196 {y+8} Z" fill="{blue}"><title>{period}</title></path>')
+            else:
+                out.append(f'<rect x="{left:.1f}" y="{y}" width="{right-left:.1f}" height="16" rx="4" fill="{blue}"><title>{period}</title></rect>')
+            for gap_start, gap_end in p.get("commit_gaps", []):
+                gl, gr = max(left, x(gap_start)), min(right, x(gap_end))
+                if gr > gl:
+                    out.append(f'<rect x="{gl:.1f}" y="{y}" width="{gr-gl:.1f}" height="16" fill="url(#no-commits)" stroke="{blue}" stroke-opacity=".45"><title>No commits: {gap_start} to {gap_end}</title></rect>')
+        for xx, center, lane, label, tag, when in labels:
+            ly = y - 8 - lane*16
+            if lane or abs(xx-center) > 1:
+                out.append(f'<path d="M{xx:.1f} {y} V{ly+3} H{center:.1f}" fill="none" stroke="{muted}" opacity=".6"/>')
+            out.append(f'<text x="{center:.1f}" y="{ly}" font-size="10" text-anchor="middle"><title>{escape(tag)} | {when}</title>{escape(label)}</text>')
+        for when, releases in groups.items():
+            xx = x(when)
+            title = escape(", ".join(r["tag"] for r in releases))
+            out.append(f'<path d="M{xx:.1f} {y} l8 8 -8 8 -8 -8 Z" fill="{bg}" stroke="{fg}" stroke-width="1.6"><title>{title} | {when}</title></path>')
+        out.append(f'<line x1="24" x2="792" y1="{y+27}" y2="{y+27}" stroke="{grid}" opacity=".3"/>')
+    if not rows:
+        out.append('<text x="24" y="130" font-size="13">No matching repositories.</text>')
+    ly = bottom + 30
+    out.extend([f'<line x1="24" x2="796" y1="{bottom+12}" y2="{bottom+12}" stroke="{grid}"/>',
+                f'<rect x="40" y="{ly}" width="22" height="10" rx="3" fill="{blue}"/><text x="70" y="{ly+9}" font-size="11" fill="{muted}">Project period</text>',
+                f'<rect x="190" y="{ly}" width="22" height="10" fill="url(#no-commits)" stroke="{blue}"/><text x="220" y="{ly+9}" font-size="11" fill="{muted}">No commits</text>',
+                f'<path d="M350 {ly} H372 V{ly+10} H350 L344 {ly+5} Z" fill="{blue}"/><text x="380" y="{ly+9}" font-size="11" fill="{muted}">Continued from previous year</text>',
+                f'<path d="M635 {ly-2} l7 7 -7 7 -7 -7 Z" fill="{bg}" stroke="{fg}"/><text x="651" y="{ly+9}" font-size="11" fill="{muted}">Release</text>'])
     return "\n".join(out + ["</g></svg>"]) + "\n"
 
 def main():
