@@ -92,3 +92,7 @@ When private projects are selected in the configurator, the generated workflow a
 The generated timeline includes a UTC `Today` marker to make the current point in the project history easier to identify.
 
 When using the browser configurator, save its downloaded `config.json` in the same profile repository that contains the generated workflow. This is the repository where the action writes `timeline.svg`; it is not necessary to copy the config into the GitTimeline source repository.
+
+### SVG visual regression test
+
+The `SVG browser render` workflow renders a representative generated timeline in headless Chromium, checks SVG dimensions and verifies that text bounding boxes stay inside the viewBox. It uploads a PNG screenshot as a workflow artifact for visual review.

@@ -1,0 +1,44 @@
+name: SVG browser render
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Generate representative SVG
+        run: |
+          mkdir -p artifacts
+          python - <<'PY'
+          from datetime import date, timedelta
+          from timeline import render
+          today = date.today()
+          projects = [
+              {"name": "ON CAMERA", "start": today-timedelta(days=145), "end": today, "status": "development", "color": "#58a6ff"},
+              {"name": "AR-Tracing", "start": today-timedelta(days=110), "end": today-timedelta(days=55), "status": "released", "color": "#3fb950", "releases": [{"date": today-timedelta(days=55), "tag": "v1.0.0", "prerelease": False}]},
+              {"name": "A project with a deliberately long display name", "start": today-timedelta(days=8), "end": today, "status": "development", "color": "#58a6ff"},
+          ]
+          open("artifacts/timeline.svg", "w", encoding="utf-8").write(render(projects))
+          PY
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Render and inspect SVG in Chromium
+        run: node scripts/test-svg-render.mjs artifacts/timeline.svg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: svg-browser-render
+          path: artifacts/timeline-render.png
