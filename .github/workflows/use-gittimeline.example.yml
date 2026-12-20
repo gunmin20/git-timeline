@@ -1,0 +1,30 @@
+name: Generate profile timeline
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: write
+  # Public repository metadata and releases can be read with GITHUB_TOKEN.
+jobs:
+  timeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate timeline
+        uses: gunmin20/git-timeline@main
+        with:
+          owner: ${{ github.repository_owner }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          # Optional private projects:
+          # private-token: ${{ secrets.TIMELINE_PRIVATE_TOKEN }}
+          # private-projects: ${{ secrets.TIMELINE_PRIVATE_PROJECTS }}
+      - name: Commit generated SVG
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+users.noreply.github.com'
+          git add timeline.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "Update project timeline"
+            git push
+          fi

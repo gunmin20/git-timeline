@@ -72,3 +72,13 @@ MIT
 ## Browser configurator
 
 Open `docs/index.html` locally or enable GitHub Pages from the main branch `/docs` folder. Enter a GitHub username, load public repositories, select projects, customize appearance and download `config.json`. The public selection uses an exclusion list, so newly created public repositories appear automatically. Private projects are entered manually and exported separately as the `TIMELINE_PRIVATE_PROJECTS` secret. Never commit that secret JSON. No token is requested by the browser. The preview is approximate; private dates are illustrative and release markers appear only in generated SVGs. Public API requests are subject to GitHub's unauthenticated rate limits.
+
+## Reusable GitHub Action
+
+The repository includes a composite action in `action.yml`. Example workflow: `.github/workflows/use-gittimeline.example.yml`.
+
+Copy that example into the consuming repository's `.github/workflows/` directory and set `owner` to the account to analyze. The workflow checks out the consumer repository, invokes GitTimeline, then commits `timeline.svg`. Set workflow permission `contents: write` if you want the workflow to commit the generated image.
+
+For private projects, add `TIMELINE_PRIVATE_TOKEN` and `TIMELINE_PRIVATE_PROJECTS` as Actions secrets and pass them to the action inputs. Use a fine-grained token restricted to selected repositories with Metadata read-only permission. The public SVG exposes the configured aliases and repository metadata.
+
+During development, the example uses `@main`. For stable production use, pin the action to a published release tag or full commit SHA. GitHub Marketplace publication is a separate later step.
