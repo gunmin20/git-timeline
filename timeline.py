@@ -63,11 +63,32 @@ def collect_selected_private(owner, config):
                          "start": day(repo["created_at"]), "end": day(repo.get("pushed_at") or repo["created_at"]), "archived": repo["archived"]})
     return projects
 
-STATUS_COLORS = {"development": "#58a6ff", "pre-release": "#a371f7", "released": "#3fb950", "paused": "#d29922", "archived": "#8b949e"}
+STATUS_COLORS = {
+    "development": "#58a6ff", "inactive": "#d29922",
+    "completed": "#3fb950", "archived": "#8b949e",
+}
+STATUS_LABELS = {"development": "Developing", "inactive": "Inactive",
+                 "completed": "Completed", "archived": "Archived"}
+RELEASE_COLORS = {"pre-release": "#a371f7", "released": "#3fb950"}
+# Preserve explicit v1 overrides without inferring them from release history.
+ALL_STATUS_COLORS = {**STATUS_COLORS, "paused": "#d29922", **RELEASE_COLORS}
 
-def configure(projects, config):
+def activity_status(project, today, inactive_days):
+    if project.get("archived"):
+        return "archived"
+    # At collection time end is the last push, before manual date overrides.
+    last_push = project.get("end")
+    if last_push and (today - last_push).days > inactive_days:
+        return "inactive"
+    return "development"
+
+def configure(projects, config, *, today=None):
     if not isinstance(config, dict):
         raise ValueError("Configuration must be an object")
+    today = today or datetime.now(timezone.utc).date()
+    inactive_days = config.get("inactive_days", 90)
+    if type(inactive_days) is not int or inactive_days < 1:
+        raise ValueError("inactive_days must be a positive integer")
     include = config.get("include", [])
     exclude = config.get("exclude", [])
     overrides = config.get("projects", {})
@@ -90,12 +111,12 @@ def configure(projects, config):
         if not isinstance(settings, dict):
             raise ValueError("Project settings must be objects")
         name = p.get("private_alias", settings.get("name", p["name"]))
-        status = settings.get("status", "archived" if p.get("archived") else "development")
+        status = settings.get("status", activity_status(p, today, inactive_days))
         if not valid_label(name):
             raise ValueError("Project name must be nonempty XML-compatible text")
-        if not isinstance(status, str) or status not in STATUS_COLORS:
+        if not isinstance(status, str) or status not in ALL_STATUS_COLORS:
             raise ValueError("Invalid project status")
-        color = settings.get("color", STATUS_COLORS[status])
+        color = settings.get("color", ALL_STATUS_COLORS[status])
         if not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
             raise ValueError("Color must be #RRGGBB")
         date_values = {field: p.get(field) for field in ("start", "end")}
@@ -135,11 +156,6 @@ def add_releases(owner, projects):
         else:
             raise RuntimeError("Release pagination limit exceeded")
         p["releases"] = releases
-        if releases and not p.get("manual_status") and not p.get("archived"):
-            latest = max(releases, key=lambda r: r["date"])
-            p["status"] = "pre-release" if latest["prerelease"] else "released"
-            if not p.get("manual_color"):
-                p["color"] = STATUS_COLORS[p["status"]]
     return projects
 
 def render(projects, theme="dark"):
@@ -154,7 +170,7 @@ def render(projects, theme="dark"):
     span = max(1, (end-start).days)
     def x(d):
         return 220 + 540 * (d-start).days / span
-    height = 136 + 34 * max(1, len(projects))
+    height = 178 + 38 * max(1, len(projects))
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="{height}" viewBox="0 0 800 {height}" role="img" aria-label="Project development timeline">',
            f'<rect width="800" height="{height}" rx="12" fill="{bg}" stroke="{grid}"/>',
            f'<g font-family="Arial,sans-serif" fill="{fg}">',
@@ -164,42 +180,57 @@ def render(projects, theme="dark"):
     for i in range(intervals + 1):
         d = date.fromordinal(start.toordinal() + round(span*i/max(1, intervals)))
         xx = x(d)
-        out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="78" y2="{height-42}" stroke="{grid}" stroke-dasharray="3 4"/>')
+        out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="78" y2="{height-76}" stroke="{grid}" stroke-dasharray="3 4"/>')
         anchor = "start" if i == 0 else "end" if i == intervals else "middle"
         label_x = xx + 2 if i == 0 else xx - 2 if i == intervals else xx
         tick_label = d.isoformat() if span > 120 else d.strftime("%b %d")
         out.append(f'<text x="{label_x:.1f}" y="72" text-anchor="{anchor}" font-size="10" fill="{muted}"><title>{d.isoformat()}</title>{tick_label}</text>')
     today_x = x(today)
-    out.append(f'<line id="today-marker" x1="{today_x:.1f}" x2="{today_x:.1f}" y1="78" y2="{height-42}" stroke="#d29922" stroke-width="1.5" stroke-dasharray="2 3"/>')
+    out.append(f'<line id="today-marker" x1="{today_x:.1f}" x2="{today_x:.1f}" y1="78" y2="{height-76}" stroke="#d29922" stroke-width="1.5" stroke-dasharray="2 3"/>')
     today_anchor = "start" if today_x > 710 else "end"
     today_label_x = today_x + 5 if today_anchor == "start" else today_x - 5
     out.append(f'<text x="{today_label_x:.1f}" y="88" text-anchor="{today_anchor}" font-size="9" fill="#d29922">Today</text>')
     for i, p in enumerate(projects):
-        y = 94 + i*34
+        y = 98 + i*38
         name = p["name"]
-        color = p.get("color", muted if p.get("archived") else "#58a6ff")
+        status = p.get("status") or activity_status(p, today, 90)
+        color = p.get("color") or ALL_STATUS_COLORS.get(status, muted)
         label = name if len(name) <= 25 else name[:22] + "..."
         # Constrain wide glyphs to the space before the first grid line.
         fit = ' textLength="180" lengthAdjust="spacingAndGlyphs"' if sum(12 if ord(c) > 127 or c in "WM@" else 7 for c in label) > 180 else ""
-        out.append(f'<text x="24" y="{y+12}" font-size="12"{fit}><title>{escape(name)}</title>{escape(label)}</text>')
+        out.append(f'<text x="24" y="{y+6}" font-size="12"{fit}><title>{escape(name)}</title>{escape(label)}</text>')
+        # The label remains readable when a diamond covers a very short bar.
+        status_label = STATUS_LABELS.get(status, status.capitalize())
+        out.append(f'<circle cx="27" cy="{y+17}" r="3" fill="{color}"/>'
+                   f'<text x="36" y="{y+20}" font-size="10" fill="{muted}">{escape(status_label)}</text>')
         first, last = p.get("start"), p.get("end")
         if first is None and last is None:
             out.append(f'<text x="224" y="{y+12}" font-size="11" fill="{muted}">Dates unavailable</text>')
         else:
             left = x(first or last)
             width = max(5, x(last or first)-left)
-            status = escape(p.get("status", "archived" if p.get("archived") else "development"))
             period = f"{first or 'unknown'} to {last or 'unknown'}"
-            out.append(f'<rect x="{left:.1f}" y="{y}" width="{width:.1f}" height="16" rx="4" fill="{color}"><title>{period} | {status}</title></rect>')
+            out.append(f'<rect x="{left:.1f}" y="{y}" width="{width:.1f}" height="16" rx="4" fill="{color}"><title>{period} | {escape(status)}</title></rect>')
         for release in p.get("releases", []):
             xx = x(max(start, release["date"]))
-            marker = "#a371f7" if release["prerelease"] else "#3fb950"
+            marker = RELEASE_COLORS["pre-release" if release["prerelease"] else "released"]
             out.append(f'<path d="M {xx:.1f} {y-3} l 5 11 -5 11 -5 -11 Z" fill="{marker}" stroke="{fg}"><title>{escape(release["tag"])} | {release["date"]}</title></path>')
     if not projects:
         out.append('<text x="24" y="106" font-size="13">No matching repositories.</text>')
-    for i, (status, color) in enumerate(STATUS_COLORS.items()):
-        xx = 24 + i*150
-        out.append(f'<circle cx="{xx}" cy="{height-17}" r="4" fill="{color}"/><text x="{xx+10}" y="{height-13}" font-size="11" fill="{muted}">{status}</text>')
+    out.append(f'<line x1="24" x2="776" y1="{height-64}" y2="{height-64}" stroke="{grid}"/>')
+    for row, (heading, entries) in enumerate((
+        ("Status", [(STATUS_LABELS[k], c) for k, c in STATUS_COLORS.items()]),
+        ("Milestones", [("Pre-release", RELEASE_COLORS["pre-release"]), ("Release", RELEASE_COLORS["released"])]),
+    )):
+        y = height - 44 + row * 24
+        out.append(f'<text x="24" y="{y+4}" font-size="12" font-weight="bold">{heading}</text>')
+        for i, (label, color) in enumerate(entries):
+            xx = 126 + i * 168
+            if row == 0:
+                out.append(f'<rect x="{xx-8}" y="{y-4}" width="16" height="8" rx="3" fill="{color}"/>')
+            else:
+                out.append(f'<polygon points="{xx},{y-6} {xx+5},{y} {xx},{y+6} {xx-5},{y}" fill="{color}"/>')
+            out.append(f'<text x="{xx+16}" y="{y+4}" font-size="12" fill="{fg}">{label}</text>')
     return "\n".join(out + ["</g></svg>"]) + "\n"
 
 def main():
@@ -209,7 +240,7 @@ def main():
     parser.add_argument("--theme", choices=["dark", "light"])
     parser.add_argument("--output", default="timeline.svg")
     parser.add_argument("--config", type=Path)
-    parser.add_argument("--releases", action="store_true", help="Fetch release markers and infer status")
+    parser.add_argument("--releases", action="store_true", help="Fetch release markers without changing development status")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9-]+", args.owner):
         parser.error("Invalid GitHub username")

@@ -130,6 +130,40 @@ class TimelineTests(unittest.TestCase):
         rows = configure(projects, {"exclude": ["OMIT", "hidden project"]})
         self.assertEqual([p["name"] for p in rows], ["visible", "Other Project"])
 
+    def test_activity_threshold(self):
+        today = date(2026, 12, 20)
+        def status(age, config=None, **kw):
+            row = dict(name="demo", end=today-timedelta(days=age), **kw)
+            return configure([row], config or {}, today=today)[0]["status"]
+        self.assertEqual(status(90), "development")
+        self.assertEqual(status(91), "inactive")
+        self.assertEqual(status(31, {"inactive_days": 30}), "inactive")
+        self.assertEqual(status(91, archived=True), "archived")
+        self.assertEqual(status(91, {"projects": {"demo": {"status": "completed"}}}, archived=True), "completed")
+        self.assertEqual(status(1, {"projects": {"demo": {"end": "2025-01-01"}}}), "development")
+        self.assertEqual(status(91, {"projects": {"demo": {"end": today.isoformat()}}}), "inactive")
+        self.assertEqual(status(1, {"projects": {"demo": {"status": "inactive"}}}), "inactive")
+        self.assertEqual(status(1, {"projects": {"demo": {"status": "completed"}}}), "completed")
+        for invalid in (0, -1, True, 1.5, None, "30"):
+            with self.assertRaises(ValueError):
+                configure([], {"inactive_days": invalid})
+
+    @patch("timeline.api")
+    def test_markers_never_change_bars(self, api):
+        api.return_value = [dict(draft=False, published_at="2026-12-20", tag_name=tag, prerelease=pre)
+                            for tag, pre in [("v1", False), ("v2-beta", True)]]
+        for status in ("development", "inactive", "completed", "archived", "paused", "released", "pre-release"):
+            settings = {"status": status, "color": "#123abc"}
+            rows = configure([dict(name="demo", start=date(2026,1,1), end=date(2026,12,19))],
+                             {"projects": {"demo": settings}})
+            self.assertNotIn("<path ", render(rows))
+            add_releases("owner", rows)
+            self.assertEqual(rows[0]["status"], status)
+            root = ElementTree.fromstring(render(rows))
+            self.assertEqual(root.find(".//*[@height='16']").get("fill"), "#123abc")
+            self.assertEqual([e.get("fill") for e in root.findall(".//{*}path")], ["#3fb950", "#a371f7"])
+            self.assertEqual(len(root.findall(".//{*}polygon")), 2)
+
     def test_invalid_configuration(self):
         for config in ({"include": "demo"}, {"projects": {"demo": {"color": 'red"'}}}, {"projects": {"demo": {"status": "unknown"}}}):
             with self.assertRaises(ValueError):
@@ -142,9 +176,10 @@ class TimelineTests(unittest.TestCase):
             {"draft": True, "published_at": None, "tag_name": "draft", "prerelease": True},
         ]
         projects = configure([{"name": "demo", "start": date(2026,1,1), "end": date(2026,2,1)}], {"projects": {"demo": {"name": "Display"}}})
+        before = dict(projects[0])
         add_releases("owner", projects)
         self.assertIn("/demo/releases", api.call_args.args[0])
-        self.assertEqual(projects[0]["status"], "released")
+        self.assertEqual({k: projects[0][k] for k in before}, before)
         self.assertEqual(len(projects[0]["releases"]), 1)
         svg = render(projects)
         self.assertIn("v1&amp;2", svg)

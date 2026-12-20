@@ -26,7 +26,7 @@ jobs:
           today = date.today()
           projects = [
               {"name": "ON CAMERA", "start": today-timedelta(days=145), "end": today, "status": "development", "color": "#58a6ff"},
-              {"name": "AR-Tracing", "start": today-timedelta(days=110), "end": today-timedelta(days=55), "status": "released", "color": "#3fb950", "releases": [{"date": today-timedelta(days=55), "tag": "v1.0.0", "prerelease": False}]},
+              {"name": "AR-Tracing", "start": today-timedelta(days=110), "end": today-timedelta(days=55), "status": "development", "color": "#58a6ff", "releases": [{"date": today-timedelta(days=55), "tag": "v1.0.0", "prerelease": False}]},
               {"name": "A project with a deliberately long display name", "start": today-timedelta(days=8), "end": today, "status": "development", "color": "#58a6ff"},
           ]
           open("artifacts/timeline.svg", "w", encoding="utf-8").write(render(projects))
