@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 
 const file = process.argv[2] || "artifacts/timeline.svg";
+const screenshot = process.argv[3] || "artifacts/timeline-render.png";
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: 1 });
@@ -21,8 +22,8 @@ try {
   });
   if (!result.width || !result.height) throw new Error("SVG has no visible dimensions");
   if (result.textOutsideViewBox.length) throw new Error("Text is clipped by SVG viewBox: " + JSON.stringify(result.textOutsideViewBox));
-  await page.locator("svg").screenshot({ path: "artifacts/timeline-render.png" });
-  if (!fs.statSync("artifacts/timeline-render.png").size) throw new Error("Rendered screenshot is empty");
+  await page.locator("svg").screenshot({ path: screenshot });
+  if (!fs.statSync(screenshot).size) throw new Error("Rendered screenshot is empty");
   console.log("SVG browser render passed:", JSON.stringify(result));
 } finally {
   await browser.close();
