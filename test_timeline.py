@@ -1,8 +1,8 @@
 import unittest
-from datetime import date
+from datetime import date, datetime, timezone, timedelta
 from xml.etree import ElementTree
 from unittest.mock import patch
-from timeline import render, collect, configure, add_releases, collect_selected_private
+from timeline import api, render, collect, configure, add_releases, collect_selected_private
 
 class TimelineTests(unittest.TestCase):
     def test_empty(self):
@@ -62,6 +62,63 @@ class TimelineTests(unittest.TestCase):
         for settings in ({"start": "not-a-date"}, {"end": "2025-12-01"}):
             with self.assertRaises(ValueError):
                 configure(projects, {"projects": {"demo": settings}})
+
+    def test_date_combinations(self):
+        for base in ({}, {"start": date(2025, 1, 1), "end": date(2025, 4, 1)}):
+            for settings in ({}, {"start": "2025-02-01"}, {"end": "2025-03-01"},
+                             {"start": "2025-02-01", "end": "2025-03-01"}):
+                with self.subTest(base=base, settings=settings):
+                    projects = configure([dict(base, name="demo")], {"projects": {"demo": settings}})
+                    self.assertEqual(projects[0]["manual_dates"], bool(settings))
+                    for key in ("start", "end"):
+                        expected = date.fromisoformat(settings[key]) if key in settings else base.get(key)
+                        self.assertEqual(projects[0].get(key), expected)
+                    svg = render(projects)
+                    ElementTree.fromstring(svg)
+                    self.assertEqual("Dates unavailable" in svg, not base and not settings)
+                    if not base and len(settings) == 1:
+                        self.assertIn("unknown", svg)
+
+    def test_strict_dates(self):
+        for field in ("start", "end"):
+            for value in ("20250101", "2025-W01-1", "2025-02-29", "2025-1-1", None, 42):
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    configure([{"name": "demo"}], {"projects": {"demo": {field: value}}})
+        with self.assertRaises(ValueError):
+            configure([{"name": "demo"}], {"projects": {"demo": {"start": "2025-02-01", "end": "2025-01-01"}}})
+
+    def test_short_and_future_axis(self):
+        today = datetime.now(timezone.utc).date()
+        for days in range(6):
+            future = today + timedelta(days=days)
+            root = ElementTree.fromstring(render([dict(name="demo", start=future, end=future)]))
+            self.assertEqual(float(root.find(".//*[@id='today-marker']").get("x1")), 220)
+            ticks = root.findall(".//*[@y='72']")
+            self.assertEqual(len({t.get("x") for t in ticks}), min(5, days + 1))
+            self.assertEqual(len(ticks), min(5, days + 1))
+
+    @patch("timeline.urlopen")
+    def test_credentials_and_errors(self, open_url):
+        open_url.side_effect = OSError("sensitive detail")
+        with patch.dict("os.environ", {"GITHUB_TOKEN": "public", "TIMELINE_PRIVATE_TOKEN": "private"}):
+            for private, expected in ((False, "public"), (True, "private")):
+                with self.assertRaises(RuntimeError) as error:
+                    api("repos/demo/fixture", private)
+                self.assertNotIn("sensitive detail", str(error.exception))
+                request = open_url.call_args.args[0]
+                self.assertEqual(request.get_header("Authorization"), "Bearer " + expected)
+                self.assertNotIn("Authorization", request.headers)
+
+    @patch("timeline.api")
+    def test_missing_push_timestamp(self, mock_api):
+        repo = dict(name="demo", private=False, fork=False, size=1, archived=False,
+                    created_at="2025-01-01", pushed_at=None)
+        mock_api.return_value = [repo]
+        self.assertEqual(collect("owner")[0]["end"], date(2025, 1, 1))
+
+    def test_invalid_xml_label(self):
+        with self.assertRaises(ValueError):
+            configure([{"name": "demo"}], {"projects": {"demo": {"name": "bad\x00label"}}})
 
     def test_invalid_configuration(self):
         for config in ({"include": "demo"}, {"projects": {"demo": {"color": 'red"'}}}, {"projects": {"demo": {"status": "unknown"}}}):

@@ -9,13 +9,24 @@ from urllib.request import Request, urlopen
 from urllib.parse import quote
 from xml.sax.saxutils import escape
 
+def valid_label(value):
+    return (isinstance(value, str) and bool(value.strip())
+            and not re.search(r"[^\x09\x0a\x0d\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]", value))
+
 def api(path, private=False):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "GitTimeline"}
     token = os.getenv("TIMELINE_PRIVATE_TOKEN") if private else os.getenv("GITHUB_TOKEN")
+    request = Request("https://api.github.com/" + path, headers=headers)
     if token:
-        headers["Authorization"] = "Bearer " + token
-    with urlopen(Request("https://api.github.com/" + path, headers=headers), timeout=30) as response:
-        return json.load(response)
+        # Do not forward credentials when urllib follows a redirect.
+        request.add_unredirected_header("Authorization", "Bearer " + token)
+    try:
+        with urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except (OSError, ValueError) as exc:
+        code = getattr(exc, "code", None)
+        detail = f" (HTTP {code})" if isinstance(code, int) else ""
+        raise RuntimeError(f"GitHub API request failed{detail}. Check access and rate limits.") from None
 
 def day(value):
     return date.fromisoformat(value[:10])
@@ -28,7 +39,7 @@ def collect(owner):
             if repo["private"] or repo["fork"] or repo["size"] == 0:
                 continue
             projects.append({"name": repo["name"], "start": day(repo["created_at"]),
-                             "end": day(repo["pushed_at"]), "archived": repo["archived"]})
+                             "end": day(repo.get("pushed_at") or repo["created_at"]), "archived": repo["archived"]})
         if len(repos) < 100:
             return projects
     raise RuntimeError("Repository pagination limit exceeded")
@@ -43,13 +54,13 @@ def collect_selected_private(owner, config):
         raise ValueError("TIMELINE_PRIVATE_TOKEN is required for selected private projects")
     projects = []
     for name, alias in selected.items():
-        if not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or not isinstance(alias, str) or not alias.strip():
+        if name in (".", "..") or not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or not valid_label(alias):
             raise ValueError("Invalid private project name or display alias")
         repo = api(f"repos/{quote(owner, safe='')}/{quote(name, safe='')}", private=True)
         if not repo["private"] or repo["fork"] or repo["size"] == 0:
             continue
         projects.append({"name": name, "private_alias": alias, "private": True,
-                         "start": day(repo["created_at"]), "end": day(repo["pushed_at"]), "archived": repo["archived"]})
+                         "start": day(repo["created_at"]), "end": day(repo.get("pushed_at") or repo["created_at"]), "archived": repo["archived"]})
     return projects
 
 STATUS_COLORS = {"development": "#58a6ff", "pre-release": "#a371f7", "released": "#3fb950", "paused": "#d29922", "archived": "#8b949e"}
@@ -77,8 +88,8 @@ def configure(projects, config):
             raise ValueError("Project settings must be objects")
         name = p.get("private_alias", settings.get("name", p["name"]))
         status = settings.get("status", "archived" if p.get("archived") else "development")
-        if not isinstance(name, str) or not name.strip():
-            raise ValueError("Project name must be nonempty text")
+        if not valid_label(name):
+            raise ValueError("Project name must be nonempty XML-compatible text")
         if not isinstance(status, str) or status not in STATUS_COLORS:
             raise ValueError("Invalid project status")
         color = settings.get("color", STATUS_COLORS[status])
@@ -88,12 +99,12 @@ def configure(projects, config):
         for field in ("start", "end"):
             if field in settings:
                 value = settings[field]
-                if not isinstance(value, str):
+                if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
                     raise ValueError(f"Project {field} date must use YYYY-MM-DD")
                 try:
                     date_values[field] = date.fromisoformat(value)
                 except ValueError as exc:
-                    raise ValueError(f"Invalid project {field} date: {value}") from exc
+                    raise ValueError(f"Invalid project {field} date") from exc
         if date_values["start"] is not None and date_values["end"] is not None and date_values["end"] < date_values["start"]:
             raise ValueError("Project end date cannot be earlier than start date")
         configured = dict(p, repository=p["name"], name=name, status=status, color=color,
@@ -130,10 +141,13 @@ def add_releases(owner, projects):
 
 def render(projects, theme="dark"):
     bg, fg, muted, grid = ("#0d1117", "#e6edf3", "#8b949e", "#30363d") if theme == "dark" else ("#ffffff", "#24292f", "#57606a", "#d0d7de")
-    projects = sorted(projects, key=lambda p: (p["start"], p["name"]))
+    projects = sorted(projects, key=lambda p: (p.get("start") or p.get("end") or date.max, p["name"]))
     today = datetime.now(timezone.utc).date()
-    start = min((p["start"] for p in projects), default=today)
-    end = max([today, start] + [p["end"] for p in projects] + [r["date"] for p in projects for r in p.get("releases", [])])
+    dates = [today]
+    for p in projects:
+        dates.extend(d for d in (p.get("start"), p.get("end")) if d is not None)
+        dates.extend(r["date"] for r in p.get("releases", []))
+    start, end = min(dates), max(dates)
     span = max(1, (end-start).days)
     def x(d):
         return 220 + 540 * (d-start).days / span
@@ -142,14 +156,15 @@ def render(projects, theme="dark"):
            f'<rect width="800" height="{height}" rx="12" fill="{bg}" stroke="{grid}"/>',
            f'<g font-family="Arial,sans-serif" fill="{fg}">',
            '<text x="24" y="30" font-size="20" font-weight="bold">Project Development Timeline</text>',
-           f'<text x="24" y="51" font-size="11" fill="{muted}">Repository creation to last push (UTC)</text>']
-    for i in range(5):
-        d = date.fromordinal(start.toordinal() + round(span*i/4))
+           f'<text x="24" y="51" font-size="11" fill="{muted}">Project dates (UTC) · Defaults to repository creation and last push</text>']
+    intervals = min(4, (end-start).days)
+    for i in range(intervals + 1):
+        d = date.fromordinal(start.toordinal() + round(span*i/max(1, intervals)))
         xx = x(d)
         out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="78" y2="{height-42}" stroke="{grid}" stroke-dasharray="3 4"/>')
-        anchor = "start" if i == 0 else "end" if i == 4 else "middle"
-        label_x = xx + 2 if i == 0 else xx - 2 if i == 4 else xx
-        tick_label = d.strftime("%Y-%m-%d") if span > 120 else d.strftime("%b %d")
+        anchor = "start" if i == 0 else "end" if i == intervals else "middle"
+        label_x = xx + 2 if i == 0 else xx - 2 if i == intervals else xx
+        tick_label = d.isoformat() if span > 120 else d.strftime("%b %d")
         out.append(f'<text x="{label_x:.1f}" y="72" text-anchor="{anchor}" font-size="10" fill="{muted}"><title>{d.isoformat()}</title>{tick_label}</text>')
     today_x = x(today)
     out.append(f'<line id="today-marker" x1="{today_x:.1f}" x2="{today_x:.1f}" y1="78" y2="{height-42}" stroke="#d29922" stroke-width="1.5" stroke-dasharray="2 3"/>')
@@ -159,12 +174,20 @@ def render(projects, theme="dark"):
     for i, p in enumerate(projects):
         y = 94 + i*34
         name = p["name"]
-        label = name if len(name) <= 25 else name[:22] + "..."
         color = p.get("color", muted if p.get("archived") else "#58a6ff")
-        left = x(p["start"])
-        width = max(5, x(max(p["start"], p["end"]))-left)
-        out.append(f'<text x="24" y="{y+12}" font-size="12"><title>{escape(name)}</title>{escape(label)}</text>')
-        out.append(f'<rect x="{left:.1f}" y="{y}" width="{width:.1f}" height="16" rx="4" fill="{color}"><title>{p["start"]} to {p["end"]} | {escape(p.get("status", "archived" if p.get("archived") else "development"))}</title></rect>')
+        label = name if len(name) <= 25 else name[:22] + "..."
+        # Constrain wide glyphs to the space before the first grid line.
+        fit = ' textLength="180" lengthAdjust="spacingAndGlyphs"' if sum(12 if ord(c) > 127 or c in "WM@" else 7 for c in label) > 180 else ""
+        out.append(f'<text x="24" y="{y+12}" font-size="12"{fit}><title>{escape(name)}</title>{escape(label)}</text>')
+        first, last = p.get("start"), p.get("end")
+        if first is None and last is None:
+            out.append(f'<text x="224" y="{y+12}" font-size="11" fill="{muted}">Dates unavailable</text>')
+        else:
+            left = x(first or last)
+            width = max(5, x(last or first)-left)
+            status = escape(p.get("status", "archived" if p.get("archived") else "development"))
+            period = f"{first or 'unknown'} to {last or 'unknown'}"
+            out.append(f'<rect x="{left:.1f}" y="{y}" width="{width:.1f}" height="16" rx="4" fill="{color}"><title>{period} | {status}</title></rect>')
         for release in p.get("releases", []):
             xx = x(max(start, release["date"]))
             marker = "#a371f7" if release["prerelease"] else "#3fb950"
@@ -201,10 +224,10 @@ def main():
         theme = args.theme or config.get("theme", "dark")
         if theme not in ("dark", "light"):
             raise ValueError("Invalid theme")
-    except (ValueError, OSError) as exc:
+        if args.releases:
+            projects = add_releases(args.owner, projects)
+    except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
-    if args.releases:
-        projects = add_releases(args.owner, projects)
     svg = render(projects, theme)
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)

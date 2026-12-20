@@ -32,12 +32,13 @@ runs:
   using: composite
   steps:
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7.1.0
       with:
         python-version: '3.12'
     - name: Generate timeline
       shell: bash
       env:
+        ACTION_PATH: ${{ github.action_path }}
         OWNER: ${{ inputs.owner }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
         TIMELINE_PRIVATE_TOKEN: ${{ inputs.private-token }}
@@ -51,4 +52,4 @@ runs:
           args+=(--config "$GITHUB_WORKSPACE/$CONFIG_PATH")
         fi
         if [[ "$FETCH_RELEASES" == "true" ]]; then args+=(--releases); fi
-        python "${{ github.action_path }}/timeline.py" "$OWNER" "${args[@]}" --output "$GITHUB_WORKSPACE/$OUTPUT_PATH"
+        python "$ACTION_PATH/timeline.py" "$OWNER" "${args[@]}" --output "$GITHUB_WORKSPACE/$OUTPUT_PATH"

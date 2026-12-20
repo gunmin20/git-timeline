@@ -10,7 +10,7 @@ jobs:
   timeline:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - name: Generate timeline
         uses: gunmin20/git-timeline@main
         with:
