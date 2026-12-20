@@ -120,6 +120,16 @@ class TimelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             configure([{"name": "demo"}], {"projects": {"demo": {"name": "bad\x00label"}}})
 
+    def test_exclude_by_private_alias(self):
+        projects = [
+            dict(name="visible"),
+            dict(name="omit"),
+            dict(name="internal-a", private=True, private_alias="Hidden Project"),
+            dict(name="internal-b", private=True, private_alias="Other Project"),
+        ]
+        rows = configure(projects, {"exclude": ["OMIT", "hidden project"]})
+        self.assertEqual([p["name"] for p in rows], ["visible", "Other Project"])
+
     def test_invalid_configuration(self):
         for config in ({"include": "demo"}, {"projects": {"demo": {"color": 'red"'}}}, {"projects": {"demo": {"status": "unknown"}}}):
             with self.assertRaises(ValueError):

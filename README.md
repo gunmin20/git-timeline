@@ -41,7 +41,7 @@ python timeline.py YOUR_USERNAME --config config.json
 ```
 
 - `include`: optional allowlist (empty means all eligible repositories).
-- `exclude`: denylist, takes precedence over include.
+- `exclude`: repository names to hide, taking precedence over `include`. The generator on main also accepts private display aliases here. The v1.0.0 action matches repository names only.
 - `theme`: dark or light; CLI --theme overrides this setting.
 - `projects`: per-repository display name, status and optional #RRGGBB color.
 - Status values: development, pre-release, released, paused, archived. Explicit statuses override automatic inference when --releases is enabled. Custom colors override status colors.
