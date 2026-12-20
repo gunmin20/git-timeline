@@ -68,10 +68,16 @@ ${privateInputs.trimEnd()}\n      - name: Commit SVG
           fi
 `;$('workflow').value=validOwner?workflow:'';if(hasPrivate){$('exportMessage').textContent='Private projects selected: add TIMELINE_PRIVATE_TOKEN and TIMELINE_PRIVATE_PROJECTS as Actions secrets before running this workflow.';}$('markdown').value=!validOwner||!validDestination?'':'![Project Development Timeline](https://raw.githubusercontent.com/'+owner+'/'+destination+'/main/timeline.svg)';drawPreview(selected,config)}
 function wrapProjectName(name){
- const width=s=>Array.from(s).reduce((n,c)=>n+(c.codePointAt(0)>127?12:7),0);
- let rest=name.trim(),lines=[];
- for(let i=0;i<2;i++){if(width(rest)<=170){lines.push(rest);break}const chars=Array.from(rest),limit=i===0?167:149;let n=0;while(n<chars.length&&width(chars.slice(0,n+1).join(''))<=limit)n++;if(i===0){const space=chars.slice(0,n+1).lastIndexOf(' ');if(space>0)n=space}lines.push(chars.slice(0,n).join('').trimEnd()+(i===1?'...':''));rest=chars.slice(n).join('').trimStart()}
- return lines.length?lines:[''];
+ const width=s=>Array.from(s).reduce((n,c)=>n+(c.codePointAt(0)>127?12:" ilI.,:;!|' ".includes(c)?3:"MW@%".includes(c)?10:/[A-Z]/.test(c)?7:6),0);
+ name=name.trim();const limit=170;if(width(name)<=limit)return [name];
+ const chars=Array.from(name),part=(a,b)=>chars.slice(a,b).join(''),splits=chars.map((c,i)=>/\s/.test(c)&&i>0?i:-1).filter(i=>i>0);
+ const valid=splits.filter(i=>width(part(0,i).trimEnd())<=limit&&width(part(i).trimStart())<=limit);
+ if(valid.length){valid.sort((a,b)=>Math.abs(width(part(0,a))-width(part(a)))-Math.abs(width(part(0,b))-width(part(b))));const i=valid[0];return [part(0,i).trimEnd(),part(i).trimStart()]}
+ let n=0;while(n<chars.length&&width(part(0,n+1))<=limit)n++;
+ if(width(part(n).trimStart())<=limit)return [part(0,n).trimEnd(),part(n).trimStart()];
+ const spaces=splits.filter(i=>i<=n&&width(part(0,i))>=limit*.7);if(spaces.length)n=spaces[spaces.length-1];
+ const rest=Array.from(part(n).trimStart());let k=0;while(k<rest.length&&width(rest.slice(0,k+1).join('')+'...')<=limit)k++;
+ return [part(0,n).trimEnd(),rest.slice(0,k).join('').trimEnd()+'...'];
 }
 function drawPreview(selected,config){
  const dark=config.theme==='dark',fg=dark?'#e6edf3':'#1f2328',bg=dark?'#0d1117':'#ffffff',muted=dark?'#9198a1':'#59636e',grid=dark?'#30363d':'#d1d9e0',blue=dark?'#58a6ff':'#0969da',gold=dark?'#e3b341':'#9a6700';
