@@ -14,6 +14,18 @@ try {
   await page.fill("#owner", "demo");
   await page.click("#load");
   await page.waitForSelector(".repo");
+  assert.match(await page.innerHTML("#preview"), /Annual project activity/);
+  await page.uncheck("#showGaps");
+  await page.fill("#gapDays", "45");
+  await page.uncheck("#showVersions");
+  await page.uncheck("#includePrereleases");
+  await page.uncheck("#showReleases");
+  const appearance = JSON.parse(await page.inputValue("#config"));
+  assert.equal(appearance.show_commit_gaps, false);
+  assert.equal(appearance.inactivity_days, 45);
+  assert.equal(appearance.show_version_labels, false);
+  assert.equal(appearance.include_prereleases, false);
+  assert.equal(appearance.show_release_markers, false);
   await page.fill("#owner", "next");
   assert.match(await page.inputValue("#markdown"), /next\/next\/main/);
   await page.fill("#destination", "public-images");
