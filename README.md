@@ -44,19 +44,32 @@ python timeline.py YOUR_USERNAME --config config.json
 - `exclude`: repository names to hide, taking precedence over `include`. The generator on main also accepts private display aliases here. The v1.0.0 action matches repository names only.
 - `theme`: dark or light; CLI --theme overrides this setting.
 - `projects`: per-repository display name, status and optional #RRGGBB color.
-- Status values: development, pre-release, released, paused, archived. Explicit statuses override automatic inference when --releases is enabled. Custom colors override status colors.
+- `inactive_days`: positive integer, default 90. The age is measured in UTC calendar days from GitHub's last push, using creation when the push timestamp is null. Manual date overrides only change the displayed interval.
+
+### Development status
+
+Bars and row labels show development status. Set `projects.<repository>.status` to override automatic selection. A custom color always wins.
+
+| Label | Configuration | Automatic rule |
+| --- | --- | --- |
+| Developing | `development` | At most 90 days since the last push by default |
+| Inactive | `inactive` | More than the configured threshold |
+| Completed | `completed` | Manual only |
+| Archived | `archived` | GitHub archive flag takes priority over activity |
+
+Existing explicit `paused`, `pre-release` and `released` settings keep their v1 labels and colors. Remove these overrides to switch to activity-based status. They do not create markers. A release alone never implies completion.
 
 Private repositories are excluded by default.
 
 ## Release markers and automation
 
-Run `python timeline.py YOUR_USERNAME --releases` to fetch published releases and draw diamond markers. Draft releases are excluded. The latest published release determines the default status unless overridden.
+Run `python timeline.py YOUR_USERNAME --releases` to fetch published releases and draw diamond markers. Draft releases are excluded. Purple diamonds indicate prereleases and green diamonds indicate releases. Fetching milestones never changes the status or color of a bar.
 
 The generated workflow runs daily at 03:17 UTC or on manual dispatch. It commits `timeline.svg` only when the image changes.
 
 ## Reusable GitHub Action
 
-The [example workflow](examples/use-gittimeline.example.yml) and the configurator both use `gunmin20/git-timeline@v1.0.0`. This reference requires the `v1.0.0` tag to exist. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
+This preview pins the [example workflow](examples/use-gittimeline.example.yml) and browser export to `gunmin20/git-timeline@c7ed1451de1228815b7021c56c59719c283d9ac2`. Existing installations pinned to v1.0.0 keep the previous behavior. To try the new statuses, update the action reference before using the new settings. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
 
 The [composite action](action.yml) reads `config.json` when present and creates any missing directories for the output file. Use `contents: read` for generation alone. The commit step requires `contents: write`. The smoke test invokes the local action and checks its SVG output.
 

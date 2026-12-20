@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Generate timeline
-        uses: gunmin20/git-timeline@v1.0.0
+        uses: gunmin20/git-timeline@c7ed1451de1228815b7021c56c59719c283d9ac2
         with:
           owner: ${{ github.repository_owner }}
           github-token: ${{ secrets.GITHUB_TOKEN }}

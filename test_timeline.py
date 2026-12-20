@@ -130,6 +130,16 @@ class TimelineTests(unittest.TestCase):
         rows = configure(projects, {"exclude": ["OMIT", "hidden project"]})
         self.assertEqual([p["name"] for p in rows], ["visible", "Other Project"])
 
+    def test_legacy_status_colors(self):
+        for status, color in {"paused": "#d29922", "released": "#3fb950",
+                              "pre-release": "#a371f7", "development": "#58a6ff",
+                              "archived": "#8b949e"}.items():
+            with self.subTest(status=status):
+                settings = {"projects": {"demo": {"status": status}}}
+                row = configure([{"name": "demo", "end": date(2020, 1, 1)}], settings)[0]
+                self.assertEqual((row["status"], row["color"]), (status, color))
+                self.assertNotIn("<path ", render([row]))
+
     def test_activity_threshold(self):
         today = date(2026, 12, 20)
         def status(age, config=None, **kw):

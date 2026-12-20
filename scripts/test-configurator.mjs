@@ -14,6 +14,22 @@ try {
   await page.fill("#owner", "demo");
   await page.click("#load");
   await page.waitForSelector(".repo");
+  const status = page.getByLabel("Status", {exact: true});
+  const config = async () => JSON.parse(await page.inputValue("#config"));
+  const fill = () => page.locator("#preview rect").last().getAttribute("fill");
+  assert.equal(await fill(), "#d29922");
+  await page.fill("#inactiveDays", "100000");
+  assert.equal((await config()).inactive_days, 100000);
+  assert.equal(await fill(), "#58a6ff");
+  await status.selectOption("completed");
+  assert.equal((await config()).projects["public-demo"].status, "completed");
+  assert.equal(await fill(), "#3fb950");
+  await page.fill("#inactiveDays", "0");
+  assert.equal(await page.isDisabled("#download"), true);
+  await page.fill("#inactiveDays", "90");
+  await status.selectOption("auto");
+  assert.deepEqual((await config()).projects, {});
+  assert.equal((await config()).inactive_days, undefined);
   await page.fill("#owner", "next");
   assert.match(await page.inputValue("#markdown"), /next\/next\/main/);
   await page.fill("#destination", "public-images");
@@ -34,7 +50,7 @@ try {
   const example = parse(await readFile("examples/use-gittimeline.example.yml", "utf8"));
   assert.equal(workflow.jobs.timeline.steps[0].uses, example.jobs.timeline.steps[0].uses);
   for (const installer of [workflow, example]) {
-    assert.equal(installer.jobs.timeline.steps[1].uses, "gunmin20/git-timeline@v1.0.0");
+    assert.equal(installer.jobs.timeline.steps[1].uses, "gunmin20/git-timeline@c7ed1451de1228815b7021c56c59719c283d9ac2");
   }
   assert.ok(Object.hasOwn(workflow.on, "workflow_dispatch"));
   assert.equal(workflow.permissions.contents, "write");

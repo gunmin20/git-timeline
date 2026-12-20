@@ -1,5 +1,6 @@
 {
   "theme": "dark",
+  "inactive_days": 90,
   "include": [
     "project-one",
     "project-two"
@@ -8,7 +9,7 @@
   "projects": {
     "project-one": {
       "name": "Project One",
-      "status": "released"
+      "status": "completed"
     },
     "project-two": {
       "name": "Project Two",
