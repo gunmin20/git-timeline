@@ -68,3 +68,7 @@ python -m unittest -v
 ## License
 
 MIT
+
+## Browser configurator
+
+Open `docs/index.html` locally or enable GitHub Pages from the main branch `/docs` folder. Enter a GitHub username, load public repositories, select projects, customize appearance and download `config.json`. The public selection uses an exclusion list, so newly created public repositories appear automatically. Private projects are entered manually and exported separately as the `TIMELINE_PRIVATE_PROJECTS` secret. Never commit that secret JSON. No token is requested by the browser. The preview is approximate; private dates are illustrative and release markers appear only in generated SVGs. Public API requests are subject to GitHub's unauthenticated rate limits.
