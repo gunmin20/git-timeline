@@ -8,7 +8,7 @@ inputs:
   github-token:
     description: Token for public repository and release metadata (normally secrets.GITHUB_TOKEN)
     required: false
-    default: ${{ github.token }}
+    default: ''
   private-token:
     description: Optional fine-grained token with metadata read access to explicitly selected private repositories
     required: false
