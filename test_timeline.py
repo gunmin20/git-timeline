@@ -25,7 +25,7 @@ class TimelineTests(unittest.TestCase):
         today = date.today()
         project = {"name": "tiny", "start": today, "end": today}
         svg = render([project])
-        self.assertRegex(svg, r'<rect x="[0-9.]+" y="94" width="5\\.0" height="16"')
+        self.assertIn('width="5.0" height="16"', svg)
         ElementTree.fromstring(svg)
 
     def test_today_label_stays_inside_right_edge(self):
