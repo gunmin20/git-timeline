@@ -142,6 +142,39 @@ def add_releases(owner, projects):
                 p["color"] = STATUS_COLORS[p["status"]]
     return projects
 
+def find_commit_gaps(commit_dates, threshold=30):
+    """Return gaps bounded by two observed commit dates."""
+    days = sorted(set(commit_dates))
+    return [(a, b) for a, b in zip(days, days[1:]) if (b-a).days >= threshold]
+
+
+def add_commit_gaps(owner, projects, threshold=30):
+    """Inspect default-branch history, including the last commit before this year."""
+    today = datetime.now(timezone.utc).date()
+    start = date(today.year, 1, 1)
+    for p in projects:
+        if p.get("private"):
+            # Preserve the existing private-project metadata-only policy.
+            continue
+        if (p.get("end") or start) < start:
+            continue
+        repo = quote(p.get("repository", p["name"]), safe="")
+        path = f"repos/{quote(owner, safe='')}/{repo}/commits"
+        dates = []
+        for page in range(1, 101):
+            batch = api(f"{path}?since={start.isoformat()}T00:00:00Z&per_page=100&page={page}")
+            dates.extend(day(c["commit"]["committer"]["date"]) for c in batch)
+            if len(batch) < 100:
+                break
+        else:
+            raise RuntimeError("Commit pagination limit exceeded")
+        if dates and (p.get("start") or start) < start:
+            previous = api(f"{path}?until={date.fromordinal(start.toordinal()-1).isoformat()}T23:59:59Z&per_page=1")
+            dates.extend(day(c["commit"]["committer"]["date"]) for c in previous)
+        p["commit_gaps"] = find_commit_gaps(dates, threshold)
+    return projects
+
+
 def render(projects, theme="dark"):
     bg, fg, muted, grid, blue, gold = ("#0d1117", "#e6edf3", "#9198a1", "#30363d", "#58a6ff", "#e3b341") if theme == "dark" else ("#ffffff", "#1f2328", "#59636e", "#d1d9e0", "#0969da", "#9a6700")
     today = datetime.now(timezone.utc).date()
@@ -265,6 +298,14 @@ def main():
             raise ValueError("Invalid theme")
         if args.releases:
             projects = add_releases(args.owner, projects)
+        threshold = config.get("inactivity_days", 30)
+        if type(threshold) is not int or not 1 <= threshold <= 366:
+            raise ValueError("inactivity_days must be an integer from 1 to 366")
+        show_gaps = config.get("show_commit_gaps", True)
+        if not isinstance(show_gaps, bool):
+            raise ValueError("show_commit_gaps must be a boolean")
+        if show_gaps:
+            projects = add_commit_gaps(args.owner, projects, threshold)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
     svg = render(projects, theme)
