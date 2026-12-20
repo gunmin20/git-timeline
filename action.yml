@@ -1,0 +1,54 @@
+name: GitTimeline
+description: Generate a project development timeline SVG for a GitHub profile
+author: gunmin20
+inputs:
+  owner:
+    description: GitHub account whose repositories should be displayed
+    required: true
+  github-token:
+    description: Token for public repository and release metadata (normally secrets.GITHUB_TOKEN)
+    required: false
+    default: ${{ github.token }}
+  private-token:
+    description: Optional fine-grained token with metadata read access to explicitly selected private repositories
+    required: false
+  private-projects:
+    description: JSON object mapping selected private repository names to public display aliases
+    required: false
+    default: '{}'
+  config:
+    description: Path to public config.json relative to the workspace
+    required: false
+    default: config.json
+  output:
+    description: Generated SVG path relative to the workspace
+    required: false
+    default: timeline.svg
+  releases:
+    description: Fetch published release markers
+    required: false
+    default: 'true'
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Generate timeline
+      shell: bash
+      env:
+        OWNER: ${{ inputs.owner }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        TIMELINE_PRIVATE_TOKEN: ${{ inputs.private-token }}
+        TIMELINE_PRIVATE_PROJECTS: ${{ inputs.private-projects }}
+        CONFIG_PATH: ${{ inputs.config }}
+        OUTPUT_PATH: ${{ inputs.output }}
+        FETCH_RELEASES: ${{ inputs.releases }}
+      run: |
+        args=()
+        if [[ -n "$CONFIG_PATH" && -f "$GITHUB_WORKSPACE/$CONFIG_PATH" ]]; then
+          args+=(--config "$GITHUB_WORKSPACE/$CONFIG_PATH")
+        fi
+        if [[ "$FETCH_RELEASES" == "true" ]]; then args+=(--releases); fi
+        python "${{ github.action_path }}/timeline.py" "$OWNER" "${args[@]}" --output "$GITHUB_WORKSPACE/$OUTPUT_PATH"
