@@ -175,7 +175,7 @@ def add_commit_gaps(owner, projects, threshold=30):
     return projects
 
 
-def render(projects, theme="dark"):
+def render(projects, theme="dark", show_version_labels=True):
     bg, fg, muted, grid, blue, gold = ("#0d1117", "#e6edf3", "#9198a1", "#30363d", "#58a6ff", "#e3b341") if theme == "dark" else ("#ffffff", "#1f2328", "#59636e", "#d1d9e0", "#0969da", "#9a6700")
     today = datetime.now(timezone.utc).date()
     start, end = date(today.year, 1, 1), date(today.year + 1, 1, 1)
@@ -198,7 +198,7 @@ def render(projects, theme="dark"):
         labels = []
         for when, releases in sorted(groups.items()):
             xx = x(when)
-            for release in releases:
+            for release in releases if show_version_labels else []:
                 tag = release["tag"]
                 label = tag if len(tag) <= 36 else tag[:33] + "..."
                 width = min(260, text_width(label) + 8)
@@ -296,8 +296,14 @@ def main():
         theme = args.theme or config.get("theme", "dark")
         if theme not in ("dark", "light"):
             raise ValueError("Invalid theme")
-        if args.releases:
+        for option in ("show_release_markers", "show_version_labels", "include_prereleases"):
+            if not isinstance(config.get(option, True), bool):
+                raise ValueError(f"{option} must be a boolean")
+        if args.releases and config.get("show_release_markers", True):
             projects = add_releases(args.owner, projects)
+            if not config.get("include_prereleases", True):
+                for project in projects:
+                    project["releases"] = [r for r in project.get("releases", []) if not r["prerelease"]]
         threshold = config.get("inactivity_days", 30)
         if type(threshold) is not int or not 1 <= threshold <= 366:
             raise ValueError("inactivity_days must be an integer from 1 to 366")
@@ -308,7 +314,7 @@ def main():
             projects = add_commit_gaps(args.owner, projects, threshold)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
-    svg = render(projects, theme)
+    svg = render(projects, theme, config.get("show_version_labels", True))
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(svg, encoding="utf-8")
