@@ -20,6 +20,21 @@ class TimelineTests(unittest.TestCase):
             self.assertIn('text-anchor="end"', svg)
             ElementTree.fromstring(svg)
 
+
+    def test_short_project_bar_has_minimum_width(self):
+        today = date.today()
+        project = {"name": "tiny", "start": today, "end": today}
+        svg = render([project])
+        self.assertRegex(svg, r'<rect x="[0-9.]+" y="94" width="5\\.0" height="16"')
+        ElementTree.fromstring(svg)
+
+    def test_today_label_stays_inside_right_edge(self):
+        today = date.today()
+        project = {"name": "recent", "start": today, "end": today}
+        svg = render([project])
+        self.assertIn('id="today-marker"', svg)
+        self.assertIn('>Today</text>', svg)
+
     @patch("timeline.api")
     def test_private_and_forks_excluded(self, api):
         base = {"name":"demo","private":False,"fork":False,"size":1,"created_at":"2026-01-01","pushed_at":"2026-02-01","archived":False}
