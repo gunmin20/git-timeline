@@ -135,14 +135,16 @@ def render(projects, theme="dark"):
         out.append(f'<text x="{label_x:.1f}" y="72" text-anchor="{anchor}" font-size="10" fill="{muted}"><title>{d.isoformat()}</title>{tick_label}</text>')
     today_x = x(today)
     out.append(f'<line id="today-marker" x1="{today_x:.1f}" x2="{today_x:.1f}" y1="78" y2="{height-42}" stroke="#d29922" stroke-width="1.5" stroke-dasharray="2 3"/>')
-    out.append(f'<text x="{today_x-5:.1f}" y="88" text-anchor="end" font-size="9" fill="#d29922">Today</text>')
+    today_anchor = "start" if today_x > 710 else "end"
+    today_label_x = today_x + 5 if today_anchor == "start" else today_x - 5
+    out.append(f'<text x="{today_label_x:.1f}" y="88" text-anchor="{today_anchor}" font-size="9" fill="#d29922">Today</text>')
     for i, p in enumerate(projects):
         y = 94 + i*34
         name = p["name"]
         label = name if len(name) <= 25 else name[:22] + "..."
         color = p.get("color", muted if p.get("archived") else "#58a6ff")
         left = x(p["start"])
-        width = max(3, x(max(p["start"], p["end"]))-left)
+        width = max(5, x(max(p["start"], p["end"]))-left)
         out.append(f'<text x="24" y="{y+12}" font-size="12"><title>{escape(name)}</title>{escape(label)}</text>')
         out.append(f'<rect x="{left:.1f}" y="{y}" width="{width:.1f}" height="16" rx="4" fill="{color}"><title>{p["start"]} to {p["end"]} | {escape(p.get("status", "archived" if p.get("archived") else "development"))}</title></rect>')
         for release in p.get("releases", []):
