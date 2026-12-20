@@ -28,7 +28,7 @@ jobs:
         with:
           owner: ${owner}
           github-token: \${{ secrets.GITHUB_TOKEN }}
-          ${privateInputs.trimEnd()}\n      - name: Commit SVG
+${privateInputs.trimEnd()}\n      - name: Commit SVG
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
