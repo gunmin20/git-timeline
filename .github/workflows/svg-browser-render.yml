@@ -10,13 +10,13 @@ jobs:
   render:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '20'
+          node-version: '24'
       - name: Generate representative SVG
         run: |
           mkdir -p artifacts
@@ -39,7 +39,7 @@ jobs:
         run: node scripts/test-svg-render.mjs artifacts/timeline.svg
       - name: Check configurator exports
         run: node scripts/test-configurator.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: svg-browser-render
