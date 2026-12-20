@@ -100,3 +100,21 @@ The `SVG browser render` workflow renders a representative generated timeline in
 Date-axis labels align inward at the left and right edges to avoid clipping. Shorter timelines use compact month/day labels while the full ISO date remains available in each tick's SVG tooltip.
 
 Very short repository lifetimes receive a minimum visible bar width, while exact dates remain available in the bar tooltip. The Today label changes alignment near the right edge to reduce collisions with the final date tick.
+
+### Manual project dates
+
+Repository creation and last-push dates are used by default. To show a more accurate development period, override dates per repository in `config.json`:
+
+```json
+{
+  "projects": {
+    "my-game": {
+      "name": "My Game",
+      "start": "2025-08-01",
+      "end": "2026-02-15"
+    }
+  }
+}
+```
+
+Dates must use `YYYY-MM-DD`, and the end date cannot precede the start date. These overrides change only the displayed timeline; they do not modify GitHub repository metadata.
