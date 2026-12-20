@@ -32,17 +32,22 @@ jobs:
               {"name": "Continued project", "start": year_start-timedelta(days=60), "end": today, "commit_gaps": [(year_start, min(today, year_start+timedelta(days=45)))]},
           ]
           open("artifacts/timeline.svg", "w", encoding="utf-8").write(render(projects))
+          open("artifacts/timeline-light.svg", "w", encoding="utf-8").write(render(projects, theme="light"))
           PY
       - name: Install Playwright Chromium
         run: |
           npm install --no-save playwright yaml
           npx playwright install --with-deps chromium
       - name: Render and inspect SVG in Chromium
-        run: node scripts/test-svg-render.mjs artifacts/timeline.svg
+        run: |
+          node scripts/test-svg-render.mjs artifacts/timeline.svg
+          node scripts/test-svg-render.mjs artifacts/timeline-light.svg artifacts/timeline-light-render.png
       - name: Check configurator exports
         run: node scripts/test-configurator.mjs
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: svg-browser-render-${{ github.sha }}
-          path: artifacts/timeline-render.png
+          path: |
+            artifacts/timeline-render.png
+            artifacts/timeline-light-render.png
