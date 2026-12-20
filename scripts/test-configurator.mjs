@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { readFile } from "node:fs/promises";
 import { parse } from "yaml";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
@@ -15,6 +16,24 @@ try {
   await page.waitForSelector(".repo");
   await page.fill("#owner", "next");
   assert.match(await page.inputValue("#markdown"), /next\/next\/main/);
+  await page.fill("#destination", "public-images");
+  assert.equal(await page.inputValue("#markdown"),
+    "![Project Development Timeline](https://raw.githubusercontent.com/next/public-images/main/timeline.svg)");
+  await page.fill("#destination", "../bad");
+  assert.equal(await page.inputValue("#markdown"), "");
+  assert.ok(await page.isDisabled("#markdownCopy"));
+  await page.fill("#destination", "");
+  assert.match(await page.inputValue("#markdown"), /next\/next\/main/);
+  for (const [id, file, source] of [["download", "config.json", "#config"],
+                                    ["workflowDownload", "gittimeline.yml", "#workflow"]]) {
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click("#" + id)]);
+    assert.equal(download.suggestedFilename(), file);
+    assert.equal(await readFile(await download.path(), "utf8"), await page.inputValue(source));
+  }
+  const workflow = parse(await page.inputValue("#workflow"));
+  assert.ok(Object.hasOwn(workflow.on, "workflow_dispatch"));
+  assert.equal(workflow.permissions.contents, "write");
+  assert.match(workflow.jobs.timeline.steps[2].run, /git add timeline\.svg/);
   const inputs = async () => parse(await page.inputValue("#workflow")).jobs.timeline.steps[1].with;
   assert.equal((await inputs()).owner, "next");
   assert.equal((await inputs())["private-token"], undefined);
