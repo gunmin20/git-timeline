@@ -4,7 +4,7 @@ Generate project development timelines for GitHub profiles as standalone SVG ima
 
 ![Example project timeline](timeline.svg)
 
-By default, GitTimeline shows public, non-empty repositories that are not forks. You can opt in to [selected private projects](#selected-private-projects) using public aliases. Bars run from repository creation to the last push in UTC unless you [override the dates](#manual-project-dates). They do not track continuous activity or the first commit.
+By default, GitTimeline shows public, non-empty repositories that are not forks. You can opt in to [selected private projects](#selected-private-projects) using public aliases. Bars run from repository creation to the last push in UTC unless you [override the dates](#manual-project-dates). The annual view uses January–December of the current UTC year. Projects ending before January are hidden; continuing projects have a left arrow. Bars indicate repository lifetime, not continuous activity.
 
 ## Install on a GitHub profile
 
@@ -17,7 +17,7 @@ By default, GitTimeline shows public, non-empty repositories that are not forks.
 ![Project timeline](https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_USERNAME/main/timeline.svg)
 ```
 
-The configurator saves unchecked public repositories in an exclusion list, so newly created eligible repositories appear automatically. The preview uses illustrative dates for private projects and omits release markers. The browser never requests a token and is subject to GitHub's unauthenticated API limits.
+The configurator saves unchecked public repositories in an exclusion list, so newly created eligible repositories appear automatically. The preview uses illustrative dates for private projects and optionally loads public release and commit details using the Load activity details button. The browser never requests a token and is subject to GitHub's unauthenticated API limits.
 
 ## Run locally
 
@@ -30,7 +30,7 @@ python timeline.py YOUR_USERNAME --include project-one project-two --theme light
 
 Optional: set `GITHUB_TOKEN` in your environment to increase GitHub API limits. Never commit tokens.
 
-Archived repositories are gray by default. Use `--releases` to include published release markers.
+All project bars use the same theme-specific blue. Use `--releases` to include published release markers.
 
 ## Configuration
 
@@ -43,20 +43,22 @@ python timeline.py YOUR_USERNAME --config config.json
 - `include`: optional allowlist (empty means all eligible repositories).
 - `exclude`: repository names to hide, taking precedence over `include`. The generator on main also accepts private display aliases here. The v1.0.0 action matches repository names only.
 - `theme`: dark or light; CLI --theme overrides this setting.
-- `projects`: per-repository display name, status and optional #RRGGBB color.
-- Status values: development, pre-release, released, paused, archived. Explicit statuses override automatic inference when --releases is enabled. Custom colors override status colors.
+- `projects`: per-repository display name and optional date overrides. Legacy status and color settings are accepted but no longer affect rendering.
+- `show_release_markers`, `show_version_labels`, `include_prereleases`: boolean options, default true.
+- `show_commit_gaps`: boolean, default true.
+- `inactivity_days`: minimum gap between observed default-branch commit dates, default 30 (1–366). Hatched intervals are bounded by two commits, not inferred from the last push. Other branches are not inspected.
 
 Private repositories are excluded by default.
 
 ## Release markers and automation
 
-Run `python timeline.py YOUR_USERNAME --releases` to fetch published releases and draw diamond markers. Draft releases are excluded. The latest published release determines the default status unless overridden.
+Run `python timeline.py YOUR_USERNAME --releases` to fetch published releases and draw diamond markers. Draft releases are excluded. Release tags appear above hollow diamonds, with staggered labels when dates are crowded. Same-day releases share a marker.
 
 The generated workflow runs daily at 03:17 UTC or on manual dispatch. It commits `timeline.svg` only when the image changes.
 
 ## Reusable GitHub Action
 
-The [example workflow](examples/use-gittimeline.example.yml) and the configurator both use `gunmin20/git-timeline@v1.0.0`. This reference requires the `v1.0.0` tag to exist. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
+The [example workflow](examples/use-gittimeline.example.yml) and the configurator both use `gunmin20/git-timeline@v1.0.0`. This reference still points to the existing release; the annual redesign requires a new release tag before the installer is updated. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
 
 The [composite action](action.yml) reads `config.json` when present and creates any missing directories for the output file. Use `contents: read` for generation alone. The commit step requires `contents: write`. The smoke test invokes the local action and checks its SVG output.
 
@@ -74,7 +76,7 @@ The configurator exports the mapping separately and enables the `private-token` 
 
 Do not put confidential repository names in a public config file. Locally, the same JSON can be supplied through the environment or the private_projects config field. Include/exclude filters still apply.
 
-The public SVG reveals the selected alias, creation date, last push date and status. Private release tags and source code are not fetched. Removing a selection does not erase previously published SVGs from Git history. Never select a project whose metadata must remain confidential.
+The public SVG reveals the selected alias, creation date and last push date. Private release tags, commit history and source code are not fetched. Removing a selection does not erase previously published SVGs from Git history. Never select a project whose metadata must remain confidential.
 
 ## Manual project dates
 
@@ -102,7 +104,7 @@ Either endpoint may be set independently. The other keeps its GitHub value. If a
 python -m unittest -v
 ```
 
-The SVG includes a UTC Today marker, inward-aligned date labels and tooltips for exact dates. The browser CI checks text bounds in Chromium and uploads a screenshot for visual review.
+The SVG includes a UTC Today marker, monthly labels and tooltips for exact dates. The browser CI checks text bounds in Chromium and uploads a screenshot for visual review.
 
 ### Local Chromium checks
 

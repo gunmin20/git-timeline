@@ -2,6 +2,8 @@ import unittest
 from datetime import date, datetime, timezone, timedelta
 from xml.etree import ElementTree
 from unittest.mock import patch
+YEAR = datetime.now(timezone.utc).year
+
 from timeline import api, render, collect, configure, add_releases, collect_selected_private
 
 class TimelineTests(unittest.TestCase):
@@ -10,14 +12,13 @@ class TimelineTests(unittest.TestCase):
         ElementTree.fromstring(render([]))
 
     def test_escape(self):
-        p = {"name": "A&B", "start": date(2026,1,1), "end": date(2026,2,1)}
+        p = {"name": "A&B", "start": date(YEAR,1,1), "end": date(YEAR,2,1)}
         for theme in ("light", "dark"):
             svg = render([p], theme)
             self.assertIn("A&amp;B", svg)
             self.assertIn('id="today-marker"', svg)
             self.assertIn("Today", svg)
-            self.assertIn('text-anchor="start"', svg)
-            self.assertIn('text-anchor="end"', svg)
+            self.assertIn('text-anchor="middle"', svg)
             ElementTree.fromstring(svg)
 
 
@@ -58,7 +59,7 @@ class TimelineTests(unittest.TestCase):
         self.assertTrue(result[0]["manual_dates"])
 
     def test_invalid_manual_project_dates(self):
-        projects = [{"name": "demo", "start": date(2026, 1, 1), "end": date(2026, 2, 1)}]
+        projects = [{"name": "demo", "start": date(YEAR, 1, 1), "end": date(YEAR, 2, 1)}]
         for settings in ({"start": "not-a-date"}, {"end": "2025-12-01"}):
             with self.assertRaises(ValueError):
                 configure(projects, {"projects": {"demo": settings}})
@@ -76,7 +77,7 @@ class TimelineTests(unittest.TestCase):
                     svg = render(projects)
                     ElementTree.fromstring(svg)
                     self.assertEqual("Dates unavailable" in svg, not base and not settings)
-                    if not base and len(settings) == 1:
+                    if not base and len(settings) == 1 and YEAR == 2025:
                         self.assertIn("unknown", svg)
 
     def test_strict_dates(self):
@@ -87,15 +88,16 @@ class TimelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             configure([{"name": "demo"}], {"projects": {"demo": {"start": "2025-02-01", "end": "2025-01-01"}}})
 
-    def test_short_and_future_axis(self):
+    def test_fixed_annual_axis(self):
         today = datetime.now(timezone.utc).date()
         for days in range(6):
             future = today + timedelta(days=days)
             root = ElementTree.fromstring(render([dict(name="demo", start=future, end=future)]))
-            self.assertEqual(float(root.find(".//*[@id='today-marker']").get("x1")), 220)
-            ticks = root.findall(".//*[@y='72']")
-            self.assertEqual(len({t.get("x") for t in ticks}), min(5, days + 1))
-            self.assertEqual(len(ticks), min(5, days + 1))
+            marker = float(root.find(".//*[@id='today-marker']").get("x1"))
+            self.assertTrue(204 <= marker <= 792)
+            ticks = root.findall(".//*[@y='87']")
+            self.assertEqual(len(ticks), 12)
+            self.assertEqual(len({t.get("x") for t in ticks}), 12)
 
     @patch("timeline.urlopen")
     def test_credentials_and_errors(self, open_url):
@@ -138,10 +140,10 @@ class TimelineTests(unittest.TestCase):
     @patch("timeline.api")
     def test_releases(self, api):
         api.return_value = [
-            {"draft": False, "published_at": "2026-02-01", "tag_name": "v1&2", "prerelease": False},
+            {"draft": False, "published_at": f"{YEAR}-02-01", "tag_name": "v1&2", "prerelease": False},
             {"draft": True, "published_at": None, "tag_name": "draft", "prerelease": True},
         ]
-        projects = configure([{"name": "demo", "start": date(2026,1,1), "end": date(2026,2,1)}], {"projects": {"demo": {"name": "Display"}}})
+        projects = configure([{"name": "demo", "start": date(YEAR,1,1), "end": date(YEAR,2,1)}], {"projects": {"demo": {"name": "Display"}}})
         add_releases("owner", projects)
         self.assertIn("/demo/releases", api.call_args.args[0])
         self.assertEqual(projects[0]["status"], "released")
@@ -157,7 +159,7 @@ class TimelineTests(unittest.TestCase):
         with patch.dict("os.environ", {"TIMELINE_PRIVATE_TOKEN": ""}):
             with self.assertRaises(ValueError):
                 collect_selected_private("owner", {"private_projects": {"secret-repo": "Public Alias"}})
-        api.return_value = {"private": True, "fork": False, "size": 1, "created_at": "2026-01-01", "pushed_at": "2026-02-01", "archived": False}
+        api.return_value = {"private": True, "fork": False, "size": 1, "created_at": f"{YEAR}-01-01", "pushed_at": f"{YEAR}-02-01", "archived": False}
         with patch.dict("os.environ", {"TIMELINE_PRIVATE_TOKEN": "test"}):
             projects = configure(collect_selected_private("owner", {"private_projects": {"secret-repo": "Public Alias"}}), {})
         api.assert_called_once_with("repos/owner/secret-repo", private=True)

@@ -1,5 +1,10 @@
 {
   "theme": "dark",
+  "show_release_markers": true,
+  "show_version_labels": true,
+  "include_prereleases": true,
+  "show_commit_gaps": true,
+  "inactivity_days": 30,
   "include": [
     "project-one",
     "project-two"
@@ -7,13 +12,10 @@
   "exclude": [],
   "projects": {
     "project-one": {
-      "name": "Project One",
-      "status": "released"
+      "name": "Project One"
     },
     "project-two": {
-      "name": "Project Two",
-      "status": "development",
-      "color": "#58a6ff"
+      "name": "Project Two"
     }
   }
 }
