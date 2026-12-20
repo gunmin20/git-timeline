@@ -129,7 +129,10 @@ def render(projects, theme="dark"):
         d = date.fromordinal(start.toordinal() + round(span*i/4))
         xx = x(d)
         out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="78" y2="{height-42}" stroke="{grid}" stroke-dasharray="3 4"/>')
-        out.append(f'<text x="{xx:.1f}" y="72" text-anchor="middle" font-size="10" fill="{muted}">{d.isoformat()}</text>')
+        anchor = "start" if i == 0 else "end" if i == 4 else "middle"
+        label_x = xx + 2 if i == 0 else xx - 2 if i == 4 else xx
+        tick_label = d.strftime("%Y-%m-%d") if span > 120 else d.strftime("%b %d")
+        out.append(f'<text x="{label_x:.1f}" y="72" text-anchor="{anchor}" font-size="10" fill="{muted}"><title>{d.isoformat()}</title>{tick_label}</text>')
     today_x = x(today)
     out.append(f'<line id="today-marker" x1="{today_x:.1f}" x2="{today_x:.1f}" y1="78" y2="{height-42}" stroke="#d29922" stroke-width="1.5" stroke-dasharray="2 3"/>')
     out.append(f'<text x="{today_x-5:.1f}" y="88" text-anchor="end" font-size="9" fill="#d29922">Today</text>')
