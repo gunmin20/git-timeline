@@ -16,6 +16,8 @@ class TimelineTests(unittest.TestCase):
             self.assertIn("A&amp;B", svg)
             self.assertIn('id="today-marker"', svg)
             self.assertIn("Today", svg)
+            self.assertIn('text-anchor="start"', svg)
+            self.assertIn('text-anchor="end"', svg)
             ElementTree.fromstring(svg)
 
     @patch("timeline.api")
