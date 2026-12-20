@@ -88,3 +88,5 @@ The browser configurator can also export a ready-to-use workflow YAML and profil
 For a GitHub profile README, the consuming repository is normally named exactly after the account (for example, `octocat/octocat`). The configurator's Markdown snippet points to `https://raw.githubusercontent.com/OWNER/OWNER/main/timeline.svg`; ensure the workflow commits the SVG into that profile repository.
 
 When private projects are selected in the configurator, the generated workflow activates the `private-token` and `private-projects` inputs. Before running it, add `TIMELINE_PRIVATE_TOKEN` (fine-grained token with Metadata read-only access to only the selected repositories) and `TIMELINE_PRIVATE_PROJECTS` (the separately exported JSON mapping repository names to public aliases) as Actions secrets in the consuming repository. The configurator never asks for or receives a token.
+
+The generated timeline includes a UTC `Today` marker to make the current point in the project history easier to identify.
