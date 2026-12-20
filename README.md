@@ -98,3 +98,5 @@ When using the browser configurator, save its downloaded `config.json` in the sa
 The `SVG browser render` workflow renders a representative generated timeline in headless Chromium, checks SVG dimensions and verifies that text bounding boxes stay inside the viewBox. It uploads a PNG screenshot as a workflow artifact for visual review.
 
 Date-axis labels align inward at the left and right edges to avoid clipping. Shorter timelines use compact month/day labels while the full ISO date remains available in each tick's SVG tooltip.
+
+Very short repository lifetimes receive a minimum visible bar width, while exact dates remain available in the bar tooltip. The Today label changes alignment near the right edge to reduce collisions with the final date tick.
