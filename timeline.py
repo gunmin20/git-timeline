@@ -146,38 +146,34 @@ def render(projects, theme="dark"):
     bg, fg, muted, grid = ("#0d1117", "#e6edf3", "#8b949e", "#30363d") if theme == "dark" else ("#ffffff", "#24292f", "#57606a", "#d0d7de")
     projects = sorted(projects, key=lambda p: (p.get("start") or p.get("end") or date.max, p["name"]))
     today = datetime.now(timezone.utc).date()
-    dates = [today]
-    for p in projects:
-        dates.extend(d for d in (p.get("start"), p.get("end")) if d is not None)
-        dates.extend(r["date"] for r in p.get("releases", []))
-    start, end = min(dates), max(dates)
-    span = max(1, (end-start).days)
+    start, end = date(today.year, 1, 1), date(today.year + 1, 1, 1)
+    projects = [p for p in projects if (p.get("end") or p.get("start") or start) >= start
+                and (p.get("start") or p.get("end") or start) < end]
+    span = (end-start).days
     def x(d):
-        return 220 + 540 * (d-start).days / span
+        return 220 + 540 * (min(end, max(start, d))-start).days / span
     height = 136 + 34 * max(1, len(projects))
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="{height}" viewBox="0 0 800 {height}" role="img" aria-label="Project development timeline">',
            f'<rect width="800" height="{height}" rx="12" fill="{bg}" stroke="{grid}"/>',
            f'<g font-family="Arial,sans-serif" fill="{fg}">',
            '<text x="24" y="30" font-size="20" font-weight="bold">Project Development Timeline</text>',
-           f'<text x="24" y="51" font-size="11" fill="{muted}">Project dates (UTC) · Defaults to repository creation and last push</text>']
-    intervals = min(4, (end-start).days)
-    for i in range(intervals + 1):
-        d = date.fromordinal(start.toordinal() + round(span*i/max(1, intervals)))
-        xx = x(d)
+           f'<text x="24" y="51" font-size="11" fill="{muted}">{today.year} · Annual project activity</text>']
+    for month in range(1, 13):
+        tick = date(today.year, month, 1)
+        next_tick = date(today.year + 1, 1, 1) if month == 12 else date(today.year, month + 1, 1)
+        xx = x(tick)
+        center = (xx + x(next_tick)) / 2
         out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="78" y2="{height-42}" stroke="{grid}" stroke-dasharray="3 4"/>')
-        anchor = "start" if i == 0 else "end" if i == intervals else "middle"
-        label_x = xx + 2 if i == 0 else xx - 2 if i == intervals else xx
-        tick_label = d.isoformat() if span > 120 else d.strftime("%b %d")
-        out.append(f'<text x="{label_x:.1f}" y="72" text-anchor="{anchor}" font-size="10" fill="{muted}"><title>{d.isoformat()}</title>{tick_label}</text>')
+        out.append(f'<text x="{center:.1f}" y="72" text-anchor="middle" font-size="10" fill="{muted}">{tick.strftime("%b")}</text>')
     today_x = x(today)
     out.append(f'<line id="today-marker" x1="{today_x:.1f}" x2="{today_x:.1f}" y1="78" y2="{height-42}" stroke="#d29922" stroke-width="1.5" stroke-dasharray="2 3"/>')
-    today_anchor = "start" if today_x > 710 else "end"
+    today_anchor = "end" if today_x > 710 else "start"
     today_label_x = today_x + 5 if today_anchor == "start" else today_x - 5
     out.append(f'<text x="{today_label_x:.1f}" y="88" text-anchor="{today_anchor}" font-size="9" fill="#d29922">Today</text>')
     for i, p in enumerate(projects):
         y = 94 + i*34
         name = p["name"]
-        color = p.get("color", muted if p.get("archived") else "#58a6ff")
+        color = "#58a6ff" if theme == "dark" else "#0969da"
         label = name if len(name) <= 25 else name[:22] + "..."
         # Constrain wide glyphs to the space before the first grid line.
         fit = ' textLength="180" lengthAdjust="spacingAndGlyphs"' if sum(12 if ord(c) > 127 or c in "WM@" else 7 for c in label) > 180 else ""
@@ -192,8 +188,10 @@ def render(projects, theme="dark"):
             period = f"{first or 'unknown'} to {last or 'unknown'}"
             out.append(f'<rect x="{left:.1f}" y="{y}" width="{width:.1f}" height="16" rx="4" fill="{color}"><title>{period} | {status}</title></rect>')
         for release in p.get("releases", []):
-            xx = x(max(start, release["date"]))
-            marker = "#a371f7" if release["prerelease"] else "#3fb950"
+            if not start <= release["date"] < end:
+                continue
+            xx = x(release["date"])
+            marker = bg
             out.append(f'<path d="M {xx:.1f} {y-3} l 5 11 -5 11 -5 -11 Z" fill="{marker}" stroke="{fg}"><title>{escape(release["tag"])} | {release["date"]}</title></path>')
     if not projects:
         out.append('<text x="24" y="106" font-size="13">No matching repositories.</text>')
