@@ -90,3 +90,5 @@ For a GitHub profile README, the consuming repository is normally named exactly 
 When private projects are selected in the configurator, the generated workflow activates the `private-token` and `private-projects` inputs. Before running it, add `TIMELINE_PRIVATE_TOKEN` (fine-grained token with Metadata read-only access to only the selected repositories) and `TIMELINE_PRIVATE_PROJECTS` (the separately exported JSON mapping repository names to public aliases) as Actions secrets in the consuming repository. The configurator never asks for or receives a token.
 
 The generated timeline includes a UTC `Today` marker to make the current point in the project history easier to identify.
+
+When using the browser configurator, save its downloaded `config.json` in the same profile repository that contains the generated workflow. This is the repository where the action writes `timeline.svg`; it is not necessary to copy the config into the GitTimeline source repository.
