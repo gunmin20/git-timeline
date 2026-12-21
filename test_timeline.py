@@ -38,7 +38,7 @@ class TimelineTests(unittest.TestCase):
             releases = [dict(date=date(YEAR, 2, 1), tag=tag) for tag in ("v1.0", "v1.1")]
             expanded = ElementTree.fromstring(render([dict(projects[0], releases=releases), *projects[1:]], theme))
             self.assertGreater(int(expanded.get("height")), int(root.get("height")))
-            self.assertLessEqual(int(expanded.get("height")), 280)
+            self.assertLessEqual(int(expanded.get("height")), 250)
 
     def test_today_label_stays_inside_right_edge(self):
         today = date.today()
