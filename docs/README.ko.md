@@ -4,54 +4,129 @@
 
 # GitTimeline
 
-**프로젝트의 개발 기록을 하나의 타임라인으로.**
+**나의 프로젝트, 나의 발전 과정, 하나의 타임라인.**
+
+GitHub 프로젝트의 개발 기록을 하나의 SVG로 보여주세요.<br>
+웹에서 타임라인을 설정하고 GitHub Actions로 최신 상태를 유지하세요.
+
+[![Stars](https://img.shields.io/github/stars/gunmin20/git-timeline?style=flat-square&logo=github)](https://github.com/gunmin20/git-timeline/stargazers)
+[![Release](https://img.shields.io/github/v/release/gunmin20/git-timeline?style=flat-square)](https://github.com/gunmin20/git-timeline/releases/latest)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](../LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](guide.md#run-locally)
 
 [English](../README.md) · **한국어**
 
-[![시작하기](https://img.shields.io/badge/Get%20started-238636?style=for-the-badge)](https://gunmin20.github.io/git-timeline/)
-[![MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](../LICENSE)
+<a href="https://gunmin20.github.io/git-timeline/"><img alt="Get started" src="https://img.shields.io/badge/Get%20started-238636?style=for-the-badge"></a>
+<a href="guide.md"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-30363D?style=for-the-badge"></a>
+<a href="https://github.com/gunmin20/git-timeline/issues"><img alt="Report an issue" src="https://img.shields.io/badge/Report%20an%20issue-30363D?style=for-the-badge&logo=github"></a>
 
-<img src="../timeline.svg" width="820" alt="GitTimeline 타임라인 예시">
+<br>
+
+<img src="../timeline.svg" alt="프로젝트 개발 기간과 릴리스 표시를 보여주는 GitTimeline 예시" width="820">
+
+<sub>GitTimeline으로 생성한 SVG 타임라인 예시.</sub>
 
 </div>
 
-## 소개
+## GitTimeline이란?
 
-GitTimeline은 GitHub 저장소의 개발 기간과 릴리스 기록을 SVG 이미지로 시각화하는 오픈소스 도구입니다. GitHub 프로필이나 포트폴리오에 적용할 수 있으며 GitHub Actions를 통해 자동 갱신할 수 있습니다.
+GitHub 기여 그래프는 언제 기여했는지 보여줍니다. GitTimeline은 저장소 생성부터 마지막 push까지 각 프로젝트가 연중 어느 기간에 걸쳐 있는지 보여주며, 릴리스 기록과 선택적인 활동 공백 표시도 지원합니다.
+
+GitHub 프로필, 포트폴리오 웹사이트 및 프로젝트 문서에 사용할 수 있는 독립적인 SVG 이미지를 생성합니다. 외부 Python 패키지나 호스팅 이미지 서비스가 필요하지 않습니다.
 
 ## 주요 기능
 
-- 연간 프로젝트 개발 기간 및 릴리스 표시
-- 공개 저장소 선택 및 비공개 저장소 별칭 표시
-- 기본 브랜치의 관측된 커밋 사이 활동 공백 표시
-- 프로젝트 이름, 날짜 및 다크·라이트 테마 설정
-- 웹 설정 도구와 자동 갱신
+| 기능 | 설명 |
+| --- | --- |
+| 프로젝트 타임라인 | 저장소의 개발 기간을 연간 타임라인으로 시각화합니다. |
+| 릴리스 기록 | 공개된 릴리스 태그를 마름모 표시로 나타냅니다. |
+| 활동 공백 | 기본 브랜치에서 관측된 커밋 사이의 공백을 강조합니다. |
+| 사용자 설정 | 프로젝트 선택, 이름 변경, 날짜 재설정 및 다크·라이트 테마를 지원합니다. |
+| 비공개 프로젝트 | 선택한 비공개 프로젝트를 공개용 별칭으로 표시할 수 있습니다. |
+| 자동 갱신 | GitHub Actions를 통해 매일 SVG를 다시 생성합니다. |
+| 웹 설정 도구 | Python을 설치하지 않고 미리보기를 확인하고 설정 파일을 내보낼 수 있습니다. |
 
-## 시작하기
+## 빠른 시작 — 로컬 설치 불필요
 
-1. 자신의 GitHub 사용자 이름과 동일한 공개 프로필 저장소를 준비합니다.
-2. [웹 설정 도구](https://gunmin20.github.io/git-timeline/)에 접속하여 자신의 사용자 이름을 입력합니다.
-3. 저장소를 불러오고 표시할 프로젝트와 디자인을 설정합니다.
-4. 생성된 config.json은 저장소 최상위에, gittimeline.yml은 .github/workflows/에 저장하고 커밋합니다.
-5. Actions → Update GitTimeline → Run workflow를 실행합니다.
-6. 생성된 Markdown을 프로필 README.md에 붙여 넣습니다.
+1. 아직 프로필 저장소가 없다면 자신의 GitHub 사용자 이름과 정확히 동일한 이름의 공개 저장소를 생성합니다 (예: `alice/alice`).
+2. [GitTimeline 웹 설정 도구](https://gunmin20.github.io/git-timeline/)에 접속하여 개발자의 사용자 이름이 아닌 **자신의 GitHub 사용자 이름**을 입력합니다.
+3. 저장소를 불러오고 표시할 프로젝트를 선택한 뒤 디자인을 설정합니다.
+4. 설정 및 워크플로 파일을 내보내고 다음 경로에 맞게 프로필 저장소에 업로드합니다.
 
-공개 저장소만 사용하는 경우 별도의 개인 액세스 토큰이나 포크는 필요하지 않습니다. 자동 갱신은 매일 실행됩니다.
+   ```text
+   YOUR_USERNAME/
+   ├── README.md
+   ├── config.json
+   └── .github/
+       └── workflows/
+           └── gittimeline.yml
+   ```
 
-## 참고 사항
+5. 자신의 저장소에서 **Actions → Update GitTimeline → Run workflow**를 실행합니다. 워크플로가 완료되어 SVG가 생성될 때까지 기다립니다.
+6. 웹 설정 도구에서 제공하는 Markdown을 프로필 README에 붙여 넣습니다.
 
-타임라인 막대는 저장소의 생성일부터 마지막 push까지의 기간을 기본으로 표시하며, 지속적인 개발 활동을 의미하지는 않습니다. 비공개 저장소는 기본적으로 제외됩니다. 선택적으로 표시하면 별칭과 날짜가 공개 SVG에 포함되므로 민감한 정보를 등록하지 마세요.
+이후 타임라인은 매일 자동으로 갱신됩니다. 공개 저장소를 사용하는 경우 이 저장소를 포크하거나 개인 액세스 토큰을 생성할 필요가 없습니다.
 
-## 상세 문서
+> 워크플로가 SVG를 커밋하지 못한다면 GitHub Actions가 활성화되어 있는지, 워크플로에 `contents: write` 권한이 있는지 확인하세요. SVG를 별도의 공개 저장소에 보관한다면 설정 및 워크플로 파일도 해당 저장소에 업로드하세요.
 
-[설정 및 개발자 가이드 (영어)](guide.md)에서 로컬 실행, 설정 옵션, 비공개 저장소 보안, GitHub Action 및 테스트 방법을 확인할 수 있습니다.
+## 작동 원리
+
+```text
+GitHub API → GitTimeline (Python) → SVG → Profile README
+                   ↑
+          GitHub Actions / config.json
+```
+
+기본 연간 타임라인에는 비어 있지 않고 포크가 아닌 공개 저장소가 포함됩니다. 막대는 저장소의 존속 기간을 나타내며, 중단 없는 개발 활동을 의미하지 않습니다. 날짜 및 표시 규칙은 [타임라인 가이드](guide.md#how-the-timeline-works)를 참고하세요.
+
+## 다른 사용 방법
+
+**로컬 실행** (Python 3.10 이상):
+
+```bash
+git clone https://github.com/gunmin20/git-timeline.git
+cd git-timeline
+python timeline.py YOUR_USERNAME --output timeline.svg --releases
+```
+
+**GitHub Action:** [예제 워크플로](../examples/use-gittimeline.example.yml)와 함께 `gunmin20/git-timeline@v1.2.0`을 사용하세요.
+
+## 문서
+
+- [프로필 연동](guide.md#profile-integration)
+- [설정 옵션](guide.md#configuration)
+- [릴리스 표시 및 자동화](guide.md#release-markers-and-automation)
+- [재사용 가능한 GitHub Action](guide.md#reusable-github-action)
+- [선택한 비공개 프로젝트 및 보안](guide.md#selected-private-projects)
+- [프로젝트 날짜 직접 설정](guide.md#manual-project-dates)
+- [개발 및 테스트](guide.md#tests)
+
+## 자주 묻는 질문 (FAQ)
+
+**이 저장소를 포크해야 하나요?** 아니요. 웹 설정 도구에서 자신의 저장소에 사용할 파일을 내보낼 수 있습니다.
+
+**개인 액세스 토큰이 필요한가요?** 일반적인 공개 저장소 워크플로에는 필요하지 않습니다. 선택한 비공개 프로젝트에는 추가 인증 정보가 필요합니다.
+
+**타임라인이 자동으로 갱신되나요?** 네. 생성된 워크플로는 매일 실행되며 수동으로도 실행할 수 있습니다.
+
+**비공개 프로젝트 정보가 공개되나요?** 공개 SVG에는 선택한 별칭과 날짜가 표시됩니다. 기밀 메타데이터를 공개하지 마세요. 기능을 활성화하기 전에 [비공개 프로젝트 가이드](guide.md#selected-private-projects)를 읽어 주세요.
 
 ## 기여
 
-[버그 제보 및 기능 제안](https://github.com/gunmin20/git-timeline/issues) · [Pull requests](https://github.com/gunmin20/git-timeline/pulls)
+버그 제보, 기능 제안 및 Pull Request를 환영합니다. [GitHub Issues](https://github.com/gunmin20/git-timeline/issues)를 통해 의견을 공유하거나 [Pull Request](https://github.com/gunmin20/git-timeline/pulls)를 제출할 수 있습니다. 코드 변경 사항을 제출하기 전에 [테스트](guide.md#tests)를 실행해 주세요.
 
 ## 라이선스
 
-[MIT License](../LICENSE) — 개인 및 상업적 사용, 수정, 재배포가 가능합니다. 소프트웨어의 복제본 또는 상당 부분에는 기존 저작권 및 라이선스 고지를 포함해야 합니다. 소프트웨어는 보증 없이 제공됩니다.
+GitTimeline은 [MIT 라이선스](../LICENSE)로 배포되는 무료 오픈소스 소프트웨어입니다.
+
+다음과 같은 사용이 가능합니다.
+
+- 개인 및 상업적 프로젝트에서 GitTimeline 사용
+- 소프트웨어 복제, 수정 및 자신의 프로젝트에 통합
+- 소프트웨어 복제본의 공개, 배포, 재라이선스 및 판매
+
+소프트웨어의 모든 복제본 또는 상당 부분에는 원래의 저작권 및 라이선스 고지를 포함해야 합니다. 소프트웨어는 어떠한 보증도 없이 **있는 그대로** 제공되며, 저작자와 저작권자는 사용으로 인해 발생하는 청구, 손해 또는 기타 책임을 부담하지 않습니다.
 
 Copyright © 2026 gunmin20.
+
+법적으로 적용되는 조건은 [MIT 라이선스 전문](../LICENSE)을 참고하세요.
