@@ -217,6 +217,15 @@ def render(projects, theme="dark", show_version_labels=True):
         for release in p.get("releases", []):
             if start <= release["date"] < end:
                 groups.setdefault(release["date"], []).append(release)
+        # Bound each cluster by the newest marker, not the previous member.
+        clustered = {}
+        anchor = None
+        for when in sorted(groups, reverse=True):
+            if anchor is None or x(anchor) - x(when) >= 12:
+                anchor = when
+                clustered[anchor] = []
+            clustered[anchor].extend(groups[when])
+        groups = clustered
         lanes = []
         labels = []
         # Prioritize recent dates; retain every marker and its full tooltip.
@@ -224,7 +233,7 @@ def render(projects, theme="dark", show_version_labels=True):
             if not show_version_labels:
                 break
             xx = x(when)
-            ordered = sorted(releases, key=lambda r: (r.get("published_at", ""), r["tag"]), reverse=True)
+            ordered = sorted(releases, key=lambda r: (r["date"], r.get("published_at", ""), r["tag"]), reverse=True)
             tag = ordered[0]["tag"]
             suffix = f" +{len(ordered)-1}" if len(ordered) > 1 else ""
             label = tag
@@ -241,7 +250,7 @@ def render(projects, theme="dark", show_version_labels=True):
             if lane == len(lanes):
                 lanes.append([])
             lanes[lane].append((left, right))
-            labels.append((xx, center, lane, label, ", ".join(r["tag"] for r in ordered), when))
+            labels.append((xx, center, lane, label, ", ".join(f'{r["tag"]} ({r["date"]})' for r in ordered), when))
         y = cursor + max(6, 14 * len(lanes) + 4)
         rows.append((p, y, groups, labels))
         cursor = y + (30 if len(wrap_project_name(p['name'])) > 1 else 24)
@@ -292,7 +301,7 @@ def render(projects, theme="dark", show_version_labels=True):
             out.append(f'<text x="{center:.1f}" y="{ly}" font-size="10" text-anchor="middle"><title>{escape(tag)} | {when}</title>{escape(label)}</text>')
         for when, releases in groups.items():
             xx = x(when)
-            title = escape(", ".join(r["tag"] for r in releases))
+            title = escape(", ".join(f'{r["tag"]} ({r["date"]})' for r in releases))
             out.append(f'<path d="M{xx:.1f} {y} l6 6 -6 6 -6 -6 Z" fill="{bg}" stroke="{fg}" stroke-width="1.6"><title>{title} | {when}</title></path>')
         out.append(f'<line x1="24" x2="792" y1="{y+(25 if len(lines)>1 else 18)}" y2="{y+(25 if len(lines)>1 else 18)}" stroke="{grid}" opacity=".3"/>')
     if not rows:
