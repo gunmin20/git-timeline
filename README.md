@@ -74,6 +74,8 @@ Create another Actions secret TIMELINE_PRIVATE_PROJECTS containing a JSON object
 
 The configurator exports the mapping separately and enables the `private-token` and `private-projects` inputs when you select private projects. If using the example workflow, uncomment both inputs.
 
+The configurator provides direct links to token creation and destination repository secrets, plus copy controls for both secret names. If a selected private repository API request fails, GitTimeline skips that entry and prints its selection number and HTTP status without its name or token. Other projects continue to render; inspect warnings because skipped rows disappear from the generated SVG. Invalid configuration and missing tokens still fail generation.
+
 Do not put confidential repository names in a public config file. Locally, the same JSON can be supplied through the environment or the private_projects config field. Include/exclude filters still apply.
 
 The public SVG reveals the selected alias, creation date and last push date. Private release tags, commit history and source code are not fetched. Removing a selection does not erase previously published SVGs from Git history. Never select a project whose metadata must remain confidential.

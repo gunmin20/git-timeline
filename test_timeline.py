@@ -1,4 +1,6 @@
 import unittest
+import io
+from contextlib import redirect_stderr
 from datetime import date, datetime, timezone, timedelta
 from xml.etree import ElementTree
 from unittest.mock import patch
@@ -180,6 +182,18 @@ class TimelineTests(unittest.TestCase):
         svg = render(projects)
         self.assertIn("Public Alias", svg)
         self.assertNotIn("secret-repo", svg)
+
+    @patch("timeline.api")
+    def test_private_failure_isolated(self, mock_api):
+        mock_api.side_effect = [RuntimeError("HTTP 404 confidential-name"), dict(private=True, fork=False, size=1, created_at=f"{YEAR}-01-01", pushed_at=f"{YEAR}-02-01", archived=False)]
+        log = io.StringIO()
+        with patch.dict("os.environ", {"TIMELINE_PRIVATE_TOKEN": "test"}), redirect_stderr(log):
+            projects = collect_selected_private("owner", {"private_projects": {"confidential-name": "First", "other-secret": "Second"}})
+        self.assertEqual(len(projects), 1)
+        self.assertEqual(projects[0]["private_alias"], "Second")
+        self.assertIn("HTTP 404", log.getvalue())
+        self.assertNotIn("confidential-name", log.getvalue())
+        self.assertNotIn("other-secret", render(configure(projects, {})))
 
 if __name__ == "__main__":
     unittest.main()

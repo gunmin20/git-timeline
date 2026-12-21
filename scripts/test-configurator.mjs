@@ -45,6 +45,7 @@ try {
   await page.fill("#destination", "public-images");
   assert.equal(await page.inputValue("#markdown"),
     "![Project Development Timeline](https://raw.githubusercontent.com/next/public-images/main/timeline.svg)");
+  assert.equal(await page.getAttribute("#secretSettings", "href"), "https://github.com/next/public-images/settings/secrets/actions");
   await page.fill("#destination", "../bad");
   assert.equal(await page.inputValue("#markdown"), "");
   assert.ok(await page.isDisabled("#markdownCopy"));
@@ -72,6 +73,10 @@ try {
   await page.fill("#alias", "Alias");
   await page.click("#add");
   assert.equal((await inputs())["private-token"], "${{ secrets.TIMELINE_PRIVATE_TOKEN }}");
+  assert.deepEqual(JSON.parse(await page.inputValue("#secret")), {"hidden-fixture":"Alias"});
+  await page.fill("#privateName", "HIDDEN-FIXTURE");
+  await page.fill("#alias", "Duplicate");
+  await page.click("#add");
   assert.deepEqual(JSON.parse(await page.inputValue("#secret")), {"hidden-fixture":"Alias"});
   for (const id of ["#workflow", "#config", "#markdown"]) {
     assert.doesNotMatch(await page.inputValue(id), /hidden-fixture/);
