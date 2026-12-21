@@ -30,15 +30,28 @@ class AnnualTimelineTests(unittest.TestCase):
     def test_release_labels_and_same_day_group(self):
         when = self.start+timedelta(days=20)
         project = {"name": "Test & project", "start": self.start, "end": when,
-                   "releases": [{"date": when, "tag": tag} for tag in ["v1.0.0", "v1.0.1", "v1.0.2"]]}
+                   "releases": [{"date": when, "tag": tag, "published_at": f"{when}T{hour:02d}:00:00Z"}
+                                for tag, hour in [("stable", 18), ("zeta", 10), ("alpha", 8)]]}
         for theme in ("dark", "light"):
             svg = render([project], theme)
-            root = ET.fromstring(svg)
-            ns = {"s": "http://www.w3.org/2000/svg"}
-            labels = [e for e in root.findall(".//s:text", ns) if e.text in ("v1.0.0", "v1.0.1", "v1.0.2") or any(c.tail in ("v1.0.0", "v1.0.1", "v1.0.2") for c in e)]
-            self.assertEqual(len(labels), 3)
-            self.assertEqual(len({e.attrib["y"] for e in labels}), 3)
-            self.assertIn("v1.0.0, v1.0.1, v1.0.2", svg)
+            ET.fromstring(svg)
+            self.assertIn(">stable +2</text>", svg)
+            self.assertIn("stable, zeta, alpha", svg)
+            self.assertNotIn(">zeta</text>", svg)
+
+    def test_dense_release_labels_are_bounded(self):
+        releases = [dict(date=self.start+timedelta(days=i), tag="long-build-" + str(i)) for i in range(30)]
+        project = dict(name="Dense", start=self.start, end=self.start+timedelta(days=30), releases=releases)
+        root = ET.fromstring(render([project]))
+        labels = [e for e in root.iter("{http://www.w3.org/2000/svg}text") if any((c.tail or "").startswith("long-build-") for c in e)]
+        self.assertLessEqual(len({e.get("y") for e in labels}), 2)
+        self.assertIn(">long-build-29</text>", render([project]))
+
+    def test_long_unicode_tag_preserves_count(self):
+        releases = [dict(date=self.start, tag="更新"*80, published_at="2026-01-01T12:00:00Z"), dict(date=self.start, tag="old")]
+        svg = render([dict(name="Long", start=self.start, end=self.start, releases=releases)])
+        self.assertIn("... +1</text>", svg)
+        self.assertIn("更新"*80, svg)
 
     def test_gap_pattern(self):
         a = self.start
