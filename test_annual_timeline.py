@@ -60,6 +60,18 @@ class AnnualTimelineTests(unittest.TestCase):
         self.assertIn(">build-0</text>", svg)
         self.assertIn(f"build-7 ({self.start+timedelta(days=7)})", svg)
 
+    def test_today_label_clearance(self):
+        today = datetime.now(timezone.utc).date()
+        for theme in ("dark", "light"):
+            tag = "v1.1.4"
+            root = ET.fromstring(render([dict(name="Today release", start=today, end=today,
+                releases=[dict(date=today, tag=tag)])], theme))
+            ns = {"s": "http://www.w3.org/2000/svg"}
+            tx = float(root.find(".//s:line[@id='today-marker']", ns).get("x1"))
+            label = next(e for e in root.findall(".//s:text", ns) if any(c.tail == tag for c in e))
+            self.assertEqual(label.get("font-size"), "9")
+            self.assertGreaterEqual(abs(float(label.get("x"))-tx), (len(tag)*7+8)/2+5.9)
+
     def test_gap_pattern(self):
         a = self.start
         b = a+timedelta(days=45)
