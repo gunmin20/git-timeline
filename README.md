@@ -160,4 +160,16 @@ node scripts/test-configurator.mjs
 
 ## License
 
-[MIT](LICENSE)
+GitTimeline is free and open-source software released under the [MIT License](LICENSE).
+
+You are free to:
+
+- Use GitTimeline for personal and commercial projects.
+- Copy, modify, and integrate it into your own projects.
+- Publish, distribute, sublicense, or sell copies of the software.
+
+The original copyright and license notice must be included in all copies or substantial portions of the software. The software is provided **as is**, without warranty, and the authors and copyright holders are not liable for claims, damages, or other liability arising from its use.
+
+Copyright © 2026 gunmin20.
+
+See the [full MIT License](LICENSE) for the legally applicable terms.
