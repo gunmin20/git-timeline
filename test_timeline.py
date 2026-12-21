@@ -26,8 +26,19 @@ class TimelineTests(unittest.TestCase):
         today = date.today()
         project = {"name": "tiny", "start": today, "end": today}
         svg = render([project])
-        self.assertIn('width="5.0" height="16"', svg)
+        self.assertIn('width="5.0" height="12"', svg)
         ElementTree.fromstring(svg)
+
+    def test_compact_height_and_adaptive_release_lanes(self):
+        projects = [dict(name=f"Project {i}", start=date(YEAR, 1, 1), end=date(YEAR, 3, 1)) for i in range(4)]
+        for theme in ("dark", "light"):
+            root = ElementTree.fromstring(render(projects, theme))
+            self.assertEqual(root.get("width"), "820")
+            self.assertLessEqual(int(root.get("height")), 250)
+            releases = [dict(date=date(YEAR, 2, 1), tag=tag) for tag in ("v1.0", "v1.1")]
+            expanded = ElementTree.fromstring(render([dict(projects[0], releases=releases), *projects[1:]], theme))
+            self.assertGreater(int(expanded.get("height")), int(root.get("height")))
+            self.assertLessEqual(int(expanded.get("height")), 280)
 
     def test_today_label_stays_inside_right_edge(self):
         today = date.today()
@@ -95,7 +106,8 @@ class TimelineTests(unittest.TestCase):
             root = ElementTree.fromstring(render([dict(name="demo", start=future, end=future)]))
             marker = float(root.find(".//*[@id='today-marker']").get("x1"))
             self.assertTrue(204 <= marker <= 792)
-            ticks = root.findall(".//*[@y='87']")
+            ticks = [t for t in root.iter("{http://www.w3.org/2000/svg}text")
+                     if t.text in ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")]
             self.assertEqual(len(ticks), 12)
             self.assertEqual(len({t.get("x") for t in ticks}), 12)
 
