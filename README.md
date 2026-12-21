@@ -52,7 +52,7 @@ Private repositories are excluded by default.
 
 ## Release markers and automation
 
-Run `python timeline.py YOUR_USERNAME --releases` to fetch published releases and draw diamond markers. Draft releases are excluded. Release tags appear above hollow diamonds, with staggered labels when dates are crowded. Same-day releases share a marker.
+Run `python timeline.py YOUR_USERNAME --releases` to fetch published releases and draw diamond markers. Draft releases are excluded. Release tags appear above hollow diamonds. Same-day releases share a marker and show the most recently published tag plus the number of additional releases (for example, `v1.1.1 +2`). Arbitrary tag names are supported. At most two label lanes are used per project; recent dates take priority, and all markers retain full tag tooltips.
 
 The generated workflow runs daily at 03:17 UTC or on manual dispatch. It commits `timeline.svg` only when the image changes.
 
