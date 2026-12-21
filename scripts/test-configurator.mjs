@@ -7,14 +7,28 @@ import assert from "node:assert/strict";
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
-  await page.route("https://api.github.com/**", route => route.fulfill({ json: [
-    {name: "public-demo", size: 1, created_at: "2025-01-01", pushed_at: null}
-  ] }));
+  const year = new Date().getUTCFullYear();
+  await page.route("https://api.github.com/**", route => {
+    const url = route.request().url();
+    const json = url.includes("/releases?") ? [
+      {tag_name:"stable",published_at:year+"-01-01T18:00:00Z",draft:false,prerelease:false},
+      {tag_name:"zeta",published_at:year+"-01-01T10:00:00Z",draft:false,prerelease:false},
+      {tag_name:"alpha",published_at:year+"-01-01T08:00:00Z",draft:false,prerelease:true}
+    ] : url.includes("/commits?") ? [] : [
+      {name:"public-demo",size:1,created_at:year+"-01-01",pushed_at:year+"-02-01"}
+    ];
+    return route.fulfill({json});
+  });
   await page.goto(pathToFileURL("docs/index.html").href);
   await page.fill("#owner", "demo");
   await page.click("#load");
   await page.waitForSelector(".repo");
   assert.match(await page.innerHTML("#preview"), /Annual project activity/);
+  await page.click("#activity");
+  await page.waitForFunction(() => document.querySelector("#activityMessage").textContent === "Activity details loaded.");
+  assert.match(await page.innerHTML("#preview"), /stable \+2<\/text>/);
+  await page.uncheck("#includePrereleases");
+  assert.match(await page.innerHTML("#preview"), /stable \+1<\/text>/);
   await page.uncheck("#showGaps");
   await page.fill("#gapDays", "45");
   await page.uncheck("#showVersions");
