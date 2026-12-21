@@ -205,6 +205,7 @@ def render(projects, theme="dark", show_version_labels=True):
     span = (end - start).days
     def x(d):
         return 204 + 588 * (min(end, max(start, d)) - start).days / span
+    tx = x(today)
     def text_width(label):
         return sum(12 if ord(c) > 127 else 7 for c in label)
     projects = sorted((p for p in projects if (p.get("end") or p.get("start") or start) >= start
@@ -242,6 +243,10 @@ def render(projects, theme="dark", show_version_labels=True):
             label += suffix
             width = text_width(label) + 8
             center = min(792 - width/2, max(204 + width/2, xx))
+            if center-width/2 < tx+6 and center+width/2 > tx-6:
+                candidates = [v for v in (tx-6-width/2, tx+6+width/2)
+                              if 204+width/2 <= v <= 792-width/2]
+                center = min(candidates, key=lambda v: abs(v-xx))
             left, right = center-width/2, center+width/2
             lane = next((i for i, intervals in enumerate(lanes)
                          if all(right <= l or left >= r for l, r in intervals)), len(lanes))
@@ -298,7 +303,7 @@ def render(projects, theme="dark", show_version_labels=True):
             ly = y - 5 - lane*14
             if lane or abs(xx-center) > 1:
                 out.append(f'<path d="M{xx:.1f} {y} V{ly+3} H{center:.1f}" fill="none" stroke="{muted}" opacity=".6"/>')
-            out.append(f'<text x="{center:.1f}" y="{ly}" font-size="10" text-anchor="middle"><title>{escape(tag)} | {when}</title>{escape(label)}</text>')
+            out.append(f'<text x="{center:.1f}" y="{ly}" font-size="9" text-anchor="middle"><title>{escape(tag)} | {when}</title>{escape(label)}</text>')
         for when, releases in groups.items():
             xx = x(when)
             title = escape(", ".join(f'{r["tag"]} ({r["date"]})' for r in releases))
