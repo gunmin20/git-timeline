@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import re
+import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -53,10 +54,20 @@ def collect_selected_private(owner, config):
     if not os.getenv("TIMELINE_PRIVATE_TOKEN"):
         raise ValueError("TIMELINE_PRIVATE_TOKEN is required for selected private projects")
     projects = []
-    for name, alias in selected.items():
+    seen = set()
+    for index, (name, alias) in enumerate(selected.items(), 1):
         if name in (".", "..") or not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or not valid_label(alias):
             raise ValueError("Invalid private project name or display alias")
-        repo = api(f"repos/{quote(owner, safe='')}/{quote(name, safe='')}", private=True)
+        if name.lower() in seen:
+            raise ValueError("Duplicate private repository selection")
+        seen.add(name.lower())
+        try:
+            repo = api(f"repos/{quote(owner, safe='')}/{quote(name, safe='')}", private=True)
+        except RuntimeError as exc:
+            code = re.search(r"HTTP (\d{3})", str(exc))
+            status = code.group(1) if code else "unknown"
+            print(f"Warning: private project #{index} skipped (HTTP {status}). Check token access and repository name.", file=sys.stderr)
+            continue
         if not repo["private"] or repo["fork"] or repo["size"] == 0:
             continue
         projects.append({"name": name, "private_alias": alias, "private": True,
