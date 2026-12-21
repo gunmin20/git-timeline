@@ -1,8 +1,47 @@
 # GitTimeline
 
-Generate project development timelines for GitHub profiles as standalone SVG images. No external dependencies or hosted image service required.
+Turn your GitHub repositories into a visual project development timeline for your profile README.
+
+GitTimeline generates standalone SVG images using Python and GitHub Actions. No external Python packages or hosted image service are required.
+
+[**Open the online configurator**](https://gunmin20.github.io/git-timeline/) · [Latest release](https://github.com/gunmin20/git-timeline/releases/latest) · [Report an issue](https://github.com/gunmin20/git-timeline/issues)
 
 ![Example project timeline](timeline.svg)
+
+## Features
+
+- Visualize repository development periods and published releases.
+- Automatically include eligible public repositories or choose specific projects.
+- Display selected private projects using public aliases (optional).
+- Show gaps between observed commits and customize project names and dates.
+- Choose dark or light themes.
+- Automatically refresh your SVG using GitHub Actions.
+- Generate configuration and workflow files using the web configurator.
+
+## Quick start — no local installation required
+
+1. Create a public GitHub profile repository named exactly after your username, if you do not already have one (for example, `alice/alice`).
+2. Open the [GitTimeline configurator](https://gunmin20.github.io/git-timeline/) and enter **your own GitHub username**, not the author's username.
+3. Load your repositories, select the projects to display, and customize the appearance.
+4. Export the configuration and workflow files. Upload them to your profile repository using the following paths:
+
+   ```text
+   YOUR_USERNAME/
+   ├── README.md
+   ├── config.json
+   └── .github/
+       └── workflows/
+           └── gittimeline.yml
+   ```
+
+5. In your repository, open **Actions → Update GitTimeline → Run workflow**. Wait for the workflow to finish and generate the SVG.
+6. Copy the Markdown provided by the configurator into your profile README.
+
+Your timeline will then update automatically each day. You do not need to fork this repository or create a personal access token for public repositories.
+
+> If the workflow cannot commit the SVG, check that GitHub Actions is enabled and the workflow has `contents: write` permission. If you use a separate public SVG repository, upload the configuration and workflow there instead.
+
+## How the timeline works
 
 By default, GitTimeline shows public, non-empty repositories that are not forks. You can opt in to [selected private projects](#selected-private-projects) using public aliases. Bars run from repository creation to the last push in UTC unless you [override the dates](#manual-project-dates). The annual view uses January–December of the current UTC year. Projects ending before January are hidden; continuing projects have a left arrow. Bars indicate repository lifetime, not continuous activity.
 
