@@ -16,7 +16,7 @@ GitHub 프로젝트의 개발 기록을 하나의 SVG로 보여주세요.<br>
 
 [English](../README.md) · **한국어**
 
-<a href="https://gunmin20.github.io/git-timeline/"><img alt="Get started" src="https://img.shields.io/badge/Get%20started-238636?style=for-the-badge"></a>
+[![Get started](https://img.shields.io/badge/Get%20started-238636?style=for-the-badge)](https://gunmin20.github.io/git-timeline/)
 <a href="guide.md"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-30363D?style=for-the-badge"></a>
 <a href="https://github.com/gunmin20/git-timeline/issues"><img alt="Report an issue" src="https://img.shields.io/badge/Report%20an%20issue-30363D?style=for-the-badge&logo=github"></a>
 
