@@ -129,14 +129,14 @@ def add_releases(owner, projects):
             batch = api(f"repos/{quote(owner, safe='')}/{repo}/releases?per_page=100&page={page}")
             for release in batch:
                 if not release["draft"] and release.get("published_at"):
-                    releases.append({"date": day(release["published_at"]), "tag": release["tag_name"], "prerelease": release["prerelease"]})
+                    releases.append({"date": day(release["published_at"]), "published_at": release["published_at"], "tag": release["tag_name"], "prerelease": release["prerelease"]})
             if len(batch) < 100:
                 break
         else:
             raise RuntimeError("Release pagination limit exceeded")
         p["releases"] = releases
         if releases and not p.get("manual_status") and not p.get("archived"):
-            latest = max(releases, key=lambda r: r["date"])
+            latest = max(releases, key=lambda r: (r["date"], r.get("published_at", ""), r["tag"]))
             p["status"] = "pre-release" if latest["prerelease"] else "released"
             if not p.get("manual_color"):
                 p["color"] = STATUS_COLORS[p["status"]]
@@ -219,20 +219,29 @@ def render(projects, theme="dark", show_version_labels=True):
                 groups.setdefault(release["date"], []).append(release)
         lanes = []
         labels = []
-        for when, releases in sorted(groups.items()):
+        # Prioritize recent dates; retain every marker and its full tooltip.
+        for when, releases in sorted(groups.items(), reverse=True):
+            if not show_version_labels:
+                break
             xx = x(when)
-            for release in releases if show_version_labels else []:
-                tag = release["tag"]
-                label = tag if len(tag) <= 36 else tag[:33] + "..."
-                width = min(260, text_width(label) + 8)
-                center = min(792 - width/2, max(204 + width/2, xx))
-                left, right = center-width/2, center+width/2
-                lane = next((i for i, intervals in enumerate(lanes)
-                             if all(right <= l or left >= r for l, r in intervals)), len(lanes))
-                if lane == len(lanes):
-                    lanes.append([])
-                lanes[lane].append((left, right))
-                labels.append((xx, center, lane, label, tag, when))
+            ordered = sorted(releases, key=lambda r: (r.get("published_at", ""), r["tag"]), reverse=True)
+            tag = ordered[0]["tag"]
+            suffix = f" +{len(ordered)-1}" if len(ordered) > 1 else ""
+            label = tag
+            while text_width(label + suffix) > 252:
+                label = label[:-4] + "..." if label.endswith("...") else label[:-1] + "..."
+            label += suffix
+            width = text_width(label) + 8
+            center = min(792 - width/2, max(204 + width/2, xx))
+            left, right = center-width/2, center+width/2
+            lane = next((i for i, intervals in enumerate(lanes)
+                         if all(right <= l or left >= r for l, r in intervals)), len(lanes))
+            if lane >= 2:
+                continue
+            if lane == len(lanes):
+                lanes.append([])
+            lanes[lane].append((left, right))
+            labels.append((xx, center, lane, label, ", ".join(r["tag"] for r in ordered), when))
         y = cursor + max(6, 14 * len(lanes) + 4)
         rows.append((p, y, groups, labels))
         cursor = y + (30 if len(wrap_project_name(p['name'])) > 1 else 24)
