@@ -58,7 +58,7 @@ The generated workflow runs daily at 03:17 UTC or on manual dispatch. It commits
 
 ## Reusable GitHub Action
 
-The [example workflow](examples/use-gittimeline.example.yml) and the configurator both use `gunmin20/git-timeline@v1.1.4`. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
+The [example workflow](examples/use-gittimeline.example.yml) and the configurator both use `gunmin20/git-timeline@v1.2.0`. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
 
 The [composite action](action.yml) reads `config.json` when present and creates any missing directories for the output file. Use `contents: read` for generation alone. The commit step requires `contents: write`. The smoke test invokes the local action and checks its SVG output.
 
