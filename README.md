@@ -41,7 +41,7 @@ python timeline.py YOUR_USERNAME --config config.json
 ```
 
 - `include`: optional allowlist (empty means all eligible repositories).
-- `exclude`: repository names to hide, taking precedence over `include`. The generator on main also accepts private display aliases here. The v1.0.0 action matches repository names only.
+- `exclude`: repository names to hide, taking precedence over `include`. Private display aliases are also accepted.
 - `theme`: dark or light; CLI --theme overrides this setting.
 - `projects`: per-repository display name and optional date overrides. Legacy status and color settings are accepted but no longer affect rendering.
 - `show_release_markers`, `show_version_labels`, `include_prereleases`: boolean options, default true.
@@ -58,7 +58,7 @@ The generated workflow runs daily at 03:17 UTC or on manual dispatch. It commits
 
 ## Reusable GitHub Action
 
-The [example workflow](examples/use-gittimeline.example.yml) and the configurator both use `gunmin20/git-timeline@v1.0.0`. This reference still points to the existing release; the annual redesign requires a new release tag before the installer is updated. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
+The [example workflow](examples/use-gittimeline.example.yml) and the configurator both use `gunmin20/git-timeline@v1.1.0`. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
 
 The [composite action](action.yml) reads `config.json` when present and creates any missing directories for the output file. Use `contents: read` for generation alone. The commit step requires `contents: write`. The smoke test invokes the local action and checks its SVG output.
 
