@@ -11,7 +11,7 @@ try {
   await page.route("https://api.github.com/**", route => {
     const url = route.request().url();
     const json = url.includes("/releases?") ? [
-      {tag_name:"stable",published_at:year+"-01-01T18:00:00Z",draft:false,prerelease:false},
+      {tag_name:"stable",published_at:year+"-01-02T18:00:00Z",draft:false,prerelease:false},
       {tag_name:"zeta",published_at:year+"-01-01T10:00:00Z",draft:false,prerelease:false},
       {tag_name:"alpha",published_at:year+"-01-01T08:00:00Z",draft:false,prerelease:true}
     ] : url.includes("/commits?") ? [] : [
