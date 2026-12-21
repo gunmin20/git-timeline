@@ -16,7 +16,7 @@ Customize your timeline online and keep it up to date with GitHub Actions.
 
 **English** · [한국어](docs/README.ko.md)
 
-<a href="https://gunmin20.github.io/git-timeline/"><img alt="Get started" src="https://img.shields.io/badge/Get%20started-238636?style=for-the-badge"></a>
+[![Get started](https://img.shields.io/badge/Get%20started-238636?style=for-the-badge)](https://gunmin20.github.io/git-timeline/)
 <a href="docs/guide.md"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-30363D?style=for-the-badge"></a>
 <a href="https://github.com/gunmin20/git-timeline/issues"><img alt="Report an issue" src="https://img.shields.io/badge/Report%20an%20issue-30363D?style=for-the-badge&logo=github"></a>
 
