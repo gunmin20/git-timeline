@@ -211,7 +211,7 @@ def render(projects, theme="dark", show_version_labels=True):
                        and (p.get("start") or p.get("end") or start) < end),
                       key=lambda p: (p.get("start") or start, p["name"]))
     rows = []
-    cursor = 102
+    cursor = 76
     for p in projects:
         groups = {}
         for release in p.get("releases", []):
@@ -233,63 +233,63 @@ def render(projects, theme="dark", show_version_labels=True):
                     lanes.append([])
                 lanes[lane].append((left, right))
                 labels.append((xx, center, lane, label, tag, when))
-        y = cursor + max(18, 16 * len(lanes) + 8)
+        y = cursor + max(6, 14 * len(lanes) + 4)
         rows.append((p, y, groups, labels))
-        cursor = y + 34
-    bottom = max(160, cursor + 6)
-    height = bottom + 58
+        cursor = y + (30 if len(wrap_project_name(p['name'])) > 1 else 24)
+    bottom = max(112, cursor)
+    height = bottom + 40
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="820" height="{height}" viewBox="0 0 820 {height}" role="img" aria-label="Project development timeline">',
            f'<rect x="1" y="1" width="818" height="{height-2}" rx="12" fill="{bg}" stroke="{grid}"/>',
            f'<defs><pattern id="no-commits" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="{bg}"/><path d="M0 0V6" stroke="{blue}" stroke-width="2" opacity=".5"/></pattern></defs>',
            f'<g font-family="Arial,sans-serif" fill="{fg}">',
-           '<text x="24" y="34" font-size="21" font-weight="bold">Project Development Timeline</text>',
-           f'<text x="24" y="56" font-size="12" fill="{muted}">{today.year} · Annual project activity</text>']
+           '<text x="24" y="27" font-size="19" font-weight="bold">Project Development Timeline</text>',
+           f'<text x="24" y="44" font-size="12" fill="{muted}">{today.year} · Annual project activity</text>']
     for month in range(1, 13):
         tick = date(today.year, month, 1)
         nxt = end if month == 12 else date(today.year, month+1, 1)
         xx = x(tick)
-        out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="100" y2="{bottom}" stroke="{grid}" stroke-dasharray="3 4"/>')
-        out.append(f'<text x="{(xx+x(nxt))/2:.1f}" y="87" text-anchor="middle" font-size="11" fill="{muted}">{tick.strftime("%b")}</text>')
-    out.append(f'<line x1="792" x2="792" y1="100" y2="{bottom}" stroke="{grid}" stroke-dasharray="3 4"/>')
+        out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="74" y2="{bottom}" stroke="{grid}" stroke-dasharray="3 4"/>')
+        out.append(f'<text x="{(xx+x(nxt))/2:.1f}" y="65" text-anchor="middle" font-size="11" fill="{muted}">{tick.strftime("%b")}</text>')
+    out.append(f'<line x1="792" x2="792" y1="74" y2="{bottom}" stroke="{grid}" stroke-dasharray="3 4"/>')
     tx = x(today)
-    out.append(f'<line id="today-marker" x1="{tx:.1f}" x2="{tx:.1f}" y1="100" y2="{bottom}" stroke="{gold}" stroke-dasharray="3 3"/>')
-    out.append(f'<text x="{tx:.1f}" y="69" text-anchor="{"end" if tx > 750 else "start"}" font-size="10" fill="{gold}">Today</text>')
+    out.append(f'<line id="today-marker" x1="{tx:.1f}" x2="{tx:.1f}" y1="74" y2="{bottom}" stroke="{gold}" stroke-dasharray="3 3"/>')
+    out.append(f'<text x="{tx:.1f}" y="49" text-anchor="{"end" if tx > 750 else "start"}" font-size="10" fill="{gold}">Today</text>')
     for p, y, groups, labels in rows:
         name = p["name"]
         lines = wrap_project_name(name)
-        out.append(f'<text x="24" y="{y+12 if len(lines)==1 else y+5}" font-size="12"><title>{escape(name)}</title>')
+        out.append(f'<text x="24" y="{y+10 if len(lines)==1 else y+3}" font-size="12"><title>{escape(name)}</title>')
         for i, line in enumerate(lines):
             out.append(f'<tspan x="24" dy="{0 if i==0 else 14}">{escape(line)}</tspan>')
         out.append('</text>')
         first, last = p.get("start"), p.get("end")
         if first is None and last is None:
-            out.append(f'<text x="224" y="{y+12}" font-size="11" fill="{muted}">Dates unavailable</text>')
+            out.append(f'<text x="224" y="{y+10}" font-size="11" fill="{muted}">Dates unavailable</text>')
         else:
             left = min(787, x(first or last))
             right = min(792, max(left+5, x(last or first)))
             period = f"{first or 'unknown'} to {last or 'unknown'}"
             if first and first < start:
-                out.append(f'<path d="M204 {y} H{right:.1f} V{y+16} H204 L196 {y+8} Z" fill="{blue}"><title>{period}</title></path>')
+                out.append(f'<path d="M204 {y} H{right:.1f} V{y+12} H204 L196 {y+6} Z" fill="{blue}"><title>{period}</title></path>')
             else:
-                out.append(f'<rect x="{left:.1f}" y="{y}" width="{right-left:.1f}" height="16" rx="4" fill="{blue}"><title>{period}</title></rect>')
+                out.append(f'<rect x="{left:.1f}" y="{y}" width="{right-left:.1f}" height="12" rx="4" fill="{blue}"><title>{period}</title></rect>')
             for gap_start, gap_end in p.get("commit_gaps", []):
                 gl, gr = max(left, x(gap_start)), min(right, x(gap_end))
                 if gr > gl:
-                    out.append(f'<rect x="{gl:.1f}" y="{y}" width="{gr-gl:.1f}" height="16" fill="url(#no-commits)" stroke="{blue}" stroke-opacity=".45"><title>No commits: {gap_start} to {gap_end}</title></rect>')
+                    out.append(f'<rect x="{gl:.1f}" y="{y}" width="{gr-gl:.1f}" height="12" fill="url(#no-commits)" stroke="{blue}" stroke-opacity=".45"><title>No commits: {gap_start} to {gap_end}</title></rect>')
         for xx, center, lane, label, tag, when in labels:
-            ly = y - 8 - lane*16
+            ly = y - 5 - lane*14
             if lane or abs(xx-center) > 1:
                 out.append(f'<path d="M{xx:.1f} {y} V{ly+3} H{center:.1f}" fill="none" stroke="{muted}" opacity=".6"/>')
             out.append(f'<text x="{center:.1f}" y="{ly}" font-size="10" text-anchor="middle"><title>{escape(tag)} | {when}</title>{escape(label)}</text>')
         for when, releases in groups.items():
             xx = x(when)
             title = escape(", ".join(r["tag"] for r in releases))
-            out.append(f'<path d="M{xx:.1f} {y} l8 8 -8 8 -8 -8 Z" fill="{bg}" stroke="{fg}" stroke-width="1.6"><title>{title} | {when}</title></path>')
-        out.append(f'<line x1="24" x2="792" y1="{y+27}" y2="{y+27}" stroke="{grid}" opacity=".3"/>')
+            out.append(f'<path d="M{xx:.1f} {y} l6 6 -6 6 -6 -6 Z" fill="{bg}" stroke="{fg}" stroke-width="1.6"><title>{title} | {when}</title></path>')
+        out.append(f'<line x1="24" x2="792" y1="{y+(25 if len(lines)>1 else 18)}" y2="{y+(25 if len(lines)>1 else 18)}" stroke="{grid}" opacity=".3"/>')
     if not rows:
-        out.append('<text x="24" y="130" font-size="13">No matching repositories.</text>')
-    ly = bottom + 30
-    out.extend([f'<line x1="24" x2="796" y1="{bottom+12}" y2="{bottom+12}" stroke="{grid}"/>',
+        out.append('<text x="24" y="98" font-size="13">No matching repositories.</text>')
+    ly = bottom + 19
+    out.extend([f'<line x1="24" x2="796" y1="{bottom+5}" y2="{bottom+5}" stroke="{grid}"/>',
                 f'<rect x="40" y="{ly}" width="22" height="10" rx="3" fill="{blue}"/><text x="70" y="{ly+9}" font-size="11" fill="{muted}">Project period</text>',
                 f'<rect x="190" y="{ly}" width="22" height="10" fill="url(#no-commits)" stroke="{blue}"/><text x="220" y="{ly+9}" font-size="11" fill="{muted}">No commits</text>',
                 f'<path d="M350 {ly} H372 V{ly+10} H350 L344 {ly+5} Z" fill="{blue}"/><text x="380" y="{ly+9}" font-size="11" fill="{muted}">Continued from previous year</text>',
