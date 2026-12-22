@@ -21,9 +21,9 @@
 
 <br>
 
-<img src="../timeline.svg" alt="프로젝트 개발 기간과 릴리스 표시를 보여주는 GitTimeline 예시" width="820">
+<img src="assets/timeline-dark.svg?v=2" alt="프로젝트 개발 기간과 릴리스 표시를 보여주는 GitTimeline 예시" width="820">
 
-<sub>GitTimeline으로 생성한 SVG 타임라인 예시.</sub>
+<sub>가상의 프로젝트 데이터를 사용한 SVG 타임라인 예시.</sub>
 
 </div>
 
