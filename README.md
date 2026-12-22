@@ -53,6 +53,16 @@ Display the same project data in dark or light mode.
 | --- | --- |
 | ![Dark theme](docs/assets/timeline-dark.svg) | ![Light theme](docs/assets/timeline-light.svg) |
 
+## Timeline periods (v1.3.0 preview)
+
+The development version supports three period modes: annual (current or selected year), multi-year (an inclusive year range), and all-time (from the earliest selected project year through at least the current year).
+
+![Multi-year timeline with fictional projects](docs/assets/timeline-multi-year-dark.svg)
+
+[Light theme sample](docs/assets/timeline-multi-year-light.svg) · [Period configuration](docs/guide.md#timeline-periods)
+
+The preview above uses fictional projects. Multi-year generation requires the upcoming v1.3.0 action or the current development checkout. The exported installer still uses the stable v1.2.0 action until the new release.
+
 ## Web configurator
 
 Customize your timeline and preview the result directly in your browser.

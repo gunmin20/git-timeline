@@ -6,6 +6,29 @@
 
 By default, GitTimeline shows public, non-empty repositories that are not forks. You can opt in to [selected private projects](#selected-private-projects) using public aliases. Bars run from repository creation to the last push in UTC unless you [override the dates](#manual-project-dates). The annual view uses January–December of the current UTC year. Projects ending before January are hidden; continuing projects have a left arrow. Bars indicate repository lifetime, not continuous activity.
 
+## Timeline periods
+
+Available in the development checkout for v1.3.0. The stable v1.2.0 action still supports only the current annual timeline.
+
+- `"period": "annual"`: defaults to the current UTC year. Optionally set `start_year` to display a specific year.
+- `"period": "multi-year"`: set an inclusive `start_year` and `end_year`, for example:
+
+  ```json
+  {
+    "period": "multi-year",
+    "start_year": 2023,
+    "end_year": 2025
+  }
+  ```
+
+- `"period": "all-time"`: automatically spans the oldest selected project dates through at least the current UTC year. Explicit year settings are ignored.
+
+Years must be integers from 100 to 9998; the start year cannot exceed the end year. Annual ranges use monthly labels; broader ranges use adaptive year labels. Projects and release markers outside the selected period are excluded, and Today appears only when the current date is inside the range. The selected range also limits default-branch commit activity queries.
+
+Choose **Period** in the web configurator to preview and export these options. Reload activity details after changing the selected period. For local generation, pass the saved configuration to `python timeline.py YOUR_USERNAME --config config.json`. The [dark](assets/timeline-multi-year-dark.svg) and [light](assets/timeline-multi-year-light.svg) examples use fictional projects and can be regenerated with `python scripts/generate-multi-year-samples.py`.
+
+The generated installation workflow remains pinned to v1.2.0 until v1.3.0 is released; its SVG will not yet use the new period settings.
+
 ## Profile integration
 
 Paste the Markdown exported by the configurator into your profile README, or adapt this example:
@@ -49,7 +72,7 @@ Private repositories are excluded by default.
 
 ## Release markers and automation
 
-Run `python timeline.py YOUR_USERNAME --releases` to fetch published releases and draw diamond markers. Draft releases are excluded. Release tags appear above hollow diamonds. Same-day releases and releases whose diamonds overlap (less than 12 SVG units from the newest marker, approximately seven days) share a marker and show the most recently published tag plus the number of additional releases (for example, `v1.1.4 +3`). Arbitrary tag names are supported. At most two label lanes are used per project; recent dates take priority, and all markers retain full tag and date tooltips.
+Run `python timeline.py YOUR_USERNAME --releases` to fetch published releases and draw diamond markers. Draft releases are excluded. Release tags appear above hollow diamonds. Same-day releases and releases whose diamonds overlap (less than 12 SVG units from the newest marker, approximately seven days for an annual view; a longer interval for broader ranges) share a marker and show the most recently published tag plus the number of additional releases (for example, `v1.1.4 +3`). Arbitrary tag names are supported. At most two label lanes are used per project; recent dates take priority, and all markers retain full tag and date tooltips.
 
 The generated workflow runs daily at 03:17 UTC or on manual dispatch. It commits `timeline.svg` only when the image changes.
 
@@ -103,7 +126,7 @@ Either endpoint may be set independently. The other keeps its GitHub value. If a
 python -m unittest -v
 ```
 
-The SVG includes a UTC Today marker, monthly labels and tooltips for exact dates. The browser CI checks text bounds in Chromium and uploads a screenshot for visual review.
+The SVG includes a UTC Today marker when the current date is visible, monthly or yearly labels depending on the selected period, and tooltips for exact dates. The browser CI checks text bounds in Chromium and uploads a screenshot for visual review.
 
 ### Local Chromium checks
 

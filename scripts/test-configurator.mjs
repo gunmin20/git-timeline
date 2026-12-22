@@ -24,12 +24,14 @@ try {
   await page.click("#load");
   await page.waitForSelector(".repo");
   assert.match(await page.innerHTML("#preview"), /Annual project activity/);
+  assert.equal(await page.locator("#periodCompatibility").isVisible(), false);
   await page.click("#activity");
   await page.waitForFunction(() => document.querySelector("#activityMessage").textContent === "Activity details loaded.");
   assert.match(await page.innerHTML("#preview"), /stable \+2<\/text>/);
   await page.uncheck("#includePrereleases");
   assert.match(await page.innerHTML("#preview"), /stable \+1<\/text>/);
   await page.selectOption("#period", "multi-year");
+  assert.equal(await page.locator("#periodCompatibility").isVisible(), true);
   await page.fill("#firstYear", String(year-1));
   await page.locator("#firstYear").blur();
   assert.match(await page.innerHTML("#preview"), new RegExp((year-1)+"–"+year));
@@ -41,6 +43,7 @@ try {
   await page.locator("#lastYear").blur();
   await page.selectOption("#period", "all-time");
   assert.equal(JSON.parse(await page.inputValue("#config")).period, "all-time");
+  assert.equal(await page.locator("#periodCompatibility").isVisible(), true);
   await page.selectOption("#period", "annual");
   await page.fill("#firstYear", String(year));
   await page.locator("#firstYear").blur();
