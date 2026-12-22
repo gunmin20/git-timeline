@@ -6,8 +6,7 @@
 
 **Your projects. Your progress. One timeline.**
 
-Show the development history of your GitHub projects in a single SVG.<br>
-Customize your timeline online and keep it up to date with GitHub Actions.
+Visualize your GitHub development history with customizable, self-updating SVG timelines.
 
 [![Stars](https://img.shields.io/github/stars/gunmin20/git-timeline?style=flat-square&logo=github)](https://github.com/gunmin20/git-timeline/stargazers)
 [![Release](https://img.shields.io/github/v/release/gunmin20/git-timeline?style=flat-square)](https://github.com/gunmin20/git-timeline/releases/latest)
