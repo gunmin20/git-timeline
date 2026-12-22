@@ -6,9 +6,41 @@ from xml.etree import ElementTree
 from unittest.mock import patch
 YEAR = datetime.now(timezone.utc).year
 
-from timeline import api, render, collect, configure, add_releases, collect_selected_private
+from timeline import timeline_bounds, add_commit_gaps, api, render, collect, configure, add_releases, collect_selected_private
 
 class TimelineTests(unittest.TestCase):
+    def test_multi_year_bounds_and_render(self):
+        today = date(2026, 6, 1)
+        p = dict(name="Historical", start=date(2023, 12, 31), end=date(2024, 2, 29),
+                 releases=[dict(date=date(2024, 2, 29), tag="leap-release")])
+        bounds = timeline_bounds([p], {"period": "multi-year", "start_year": 2023, "end_year": 2024}, today)
+        self.assertEqual(bounds, (date(2023, 1, 1), date(2025, 1, 1)))
+        for theme in ("dark", "light"):
+            svg = render([p], theme, bounds=bounds)
+            ElementTree.fromstring(svg)
+            self.assertIn("2023–2024", svg)
+            self.assertIn("leap-release", svg)
+            self.assertIn("Historical", svg)
+            self.assertNotIn('id="today-marker"', svg)
+        self.assertEqual(timeline_bounds([p], {"period": "all-time"}, today),
+                         (date(2023, 1, 1), date(2027, 1, 1)))
+        self.assertEqual(timeline_bounds([], {}, today), (date(2026, 1, 1), date(2027, 1, 1)))
+
+    def test_invalid_periods(self):
+        for config in ({"period": "invalid"}, {"start_year": True},
+                       {"period": "multi-year", "start_year": 2026, "end_year": 2025},
+                       {"start_year": 9999}, {"start_year": 99}):
+            with self.assertRaises(ValueError):
+                timeline_bounds([], config, date(2026, 1, 1))
+
+    @patch("timeline.api")
+    def test_historical_commit_query(self, mock_api):
+        mock_api.return_value = []
+        p = dict(name="demo", start=date(2023, 1, 1), end=date(2024, 12, 31))
+        add_commit_gaps("owner", [p], bounds=(date(2024, 1, 1), date(2025, 1, 1)))
+        self.assertIn("since=2024-01-01", mock_api.call_args.args[0])
+        self.assertIn("until=2024-12-31", mock_api.call_args.args[0])
+
     def test_empty(self):
         self.assertIn("No matching", render([]))
         ElementTree.fromstring(render([]))
