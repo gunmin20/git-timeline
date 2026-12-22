@@ -29,7 +29,7 @@ Visualize your GitHub development history with customizable, self-updating SVG t
 
 ## What is GitTimeline?
 
-GitHub contribution graphs show when you contributed. GitTimeline shows how your individual projects span the year, from repository creation to the latest push, with release milestones and optional activity gaps.
+GitHub contribution graphs show when you contributed. GitTimeline shows each project's history from repository creation to the latest push, with release milestones and optional activity gaps.
 
 It generates standalone SVG images for GitHub profiles, portfolio websites and project documentation. No external Python packages or hosted image service are required.
 
@@ -37,7 +37,7 @@ It generates standalone SVG images for GitHub profiles, portfolio websites and p
 
 | Feature | Description |
 | --- | --- |
-| Project timelines | Visualize repository lifetimes in an annual view. |
+| Project timelines | Show one year, a range of years or the full project history. |
 | Release milestones | Display published release tags as diamond markers. |
 | Activity gaps | Highlight gaps between observed default-branch commits. |
 | Customization | Select projects, rename them, override dates and choose light or dark themes. |
@@ -53,15 +53,15 @@ Display the same project data in dark or light mode.
 | --- | --- |
 | ![Dark theme](docs/assets/timeline-dark.svg?v=2) | ![Light theme](docs/assets/timeline-light.svg?v=2) |
 
-## Timeline periods (v1.3.0 preview)
+## Timeline periods
 
-The development version supports three period modes: annual (current or selected year), multi-year (an inclusive year range), and all-time (from the earliest selected project year through at least the current year).
+GitTimeline v1.3.0 supports three options under **Period**. **Annual** shows the current UTC year by default or a year you choose. **Multi-year** includes both the start and end years. **All-time** covers the selected projects' dates and always includes the current UTC year.
 
 ![Multi-year timeline with fictional projects](docs/assets/timeline-multi-year-dark.svg)
 
 [Light theme sample](docs/assets/timeline-multi-year-light.svg) · [Period configuration](docs/guide.md#timeline-periods)
 
-The preview above uses fictional projects. Multi-year generation requires the upcoming v1.3.0 action or the current development checkout. The exported installer still uses the stable v1.2.0 action until the new release.
+The example above uses fictional projects. The exported workflow uses `gunmin20/git-timeline@v1.3.0` and reads the selected period from `config.json`. Existing configurations without period or year settings still show the current UTC year.
 
 ## Web configurator
 
@@ -118,7 +118,7 @@ cd git-timeline
 python timeline.py YOUR_USERNAME --output timeline.svg --releases
 ```
 
-**GitHub Action:** use `gunmin20/git-timeline@v1.2.0` with the [example workflow](examples/use-gittimeline.example.yml).
+**GitHub Action:** use `gunmin20/git-timeline@v1.3.0` with the [example workflow](examples/use-gittimeline.example.yml).
 
 ## Documentation
 

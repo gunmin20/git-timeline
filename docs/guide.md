@@ -8,10 +8,10 @@ By default, GitTimeline shows public, non-empty repositories that are not forks.
 
 ## Timeline periods
 
-Available in the development checkout for v1.3.0. The stable v1.2.0 action still supports only the current annual timeline.
+GitTimeline v1.3.0 reads the following period settings from `config.json`. Existing configurations with no period or year settings continue to show the current UTC year.
 
-- `"period": "annual"`: defaults to the current UTC year. Optionally set `start_year` to display a specific year.
-- `"period": "multi-year"`: set an inclusive `start_year` and `end_year`, for example:
+- **Annual** (`"period": "annual"`) is the default. Set `start_year` to display a specific year. The action ignores `end_year`. The configurator omits `start_year` for the current UTC year so the timeline advances each January.
+- **Multi-year** (`"period": "multi-year"`) includes both `start_year` and `end_year`. The configurator exports both values. In a hand-written configuration, each missing year defaults to the current UTC year.
 
   ```json
   {
@@ -21,13 +21,13 @@ Available in the development checkout for v1.3.0. The stable v1.2.0 action still
   }
   ```
 
-- `"period": "all-time"`: automatically spans the oldest selected project dates through at least the current UTC year. Explicit year settings are ignored.
+- **All-time** (`"period": "all-time"`) spans the earliest through the latest year among the selected project dates and the current UTC year. It ignores explicit year settings. With no project dates, it shows the current UTC year.
 
 Years must be integers from 100 to 9998; the start year cannot exceed the end year. Annual ranges use monthly labels; broader ranges use adaptive year labels. Projects and release markers outside the selected period are excluded, and Today appears only when the current date is inside the range. The selected range also limits default-branch commit activity queries.
 
 Choose **Period** in the web configurator to preview and export these options. Reload activity details after changing the selected period. For local generation, pass the saved configuration to `python timeline.py YOUR_USERNAME --config config.json`. The [dark](assets/timeline-multi-year-dark.svg) and [light](assets/timeline-multi-year-light.svg) examples use fictional projects and can be regenerated with `python scripts/generate-multi-year-samples.py`.
 
-The generated installation workflow remains pinned to v1.2.0 until v1.3.0 is released; its SVG will not yet use the new period settings.
+To upgrade an existing installation, change the GitTimeline step to `uses: gunmin20/git-timeline@v1.3.0` and commit the updated workflow. Keep `config.json` at the root of the repository that runs the workflow.
 
 ## Profile integration
 
@@ -78,7 +78,7 @@ The generated workflow runs daily at 03:17 UTC or on manual dispatch. It commits
 
 ## Reusable GitHub Action
 
-The [example workflow](../examples/use-gittimeline.example.yml) and the configurator both use `gunmin20/git-timeline@v1.2.0`. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
+The [example workflow](../examples/use-gittimeline.example.yml) and the configurator both use `gunmin20/git-timeline@v1.3.0`. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
 
 The [composite action](../action.yml) reads `config.json` when present and creates any missing directories for the output file. Use `contents: read` for generation alone. The commit step requires `contents: write`. The smoke test invokes the local action and checks its SVG output.
 
