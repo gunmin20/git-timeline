@@ -51,7 +51,7 @@ GitHub 프로필, 포트폴리오 웹사이트 및 프로젝트 문서에 사용
 
 | 다크 테마 | 라이트 테마 |
 | --- | --- |
-| ![다크 테마](assets/timeline-dark.svg) | ![라이트 테마](assets/timeline-light.svg) |
+| ![다크 테마](assets/timeline-dark.svg?v=2) | ![라이트 테마](assets/timeline-light.svg?v=2) |
 
 ## 타임라인 기간 (v1.3.0 미리보기)
 
