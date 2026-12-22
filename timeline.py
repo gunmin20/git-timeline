@@ -159,21 +159,21 @@ def find_commit_gaps(commit_dates, threshold=30):
     return [(a, b) for a, b in zip(days, days[1:]) if (b-a).days >= threshold]
 
 
-def add_commit_gaps(owner, projects, threshold=30):
+def add_commit_gaps(owner, projects, threshold=30, bounds=None):
     """Inspect default-branch history, including the last commit before this year."""
     today = datetime.now(timezone.utc).date()
-    start = date(today.year, 1, 1)
+    start, end = bounds or (date(today.year, 1, 1), date(today.year+1, 1, 1))
     for p in projects:
         if p.get("private"):
             # Preserve the existing private-project metadata-only policy.
             continue
-        if (p.get("end") or start) < start:
+        if (p.get("end") or start) < start or (p.get("start") or start) >= end:
             continue
         repo = quote(p.get("repository", p["name"]), safe="")
         path = f"repos/{quote(owner, safe='')}/{repo}/commits"
         dates = []
         for page in range(1, 101):
-            batch = api(f"{path}?since={start.isoformat()}T00:00:00Z&per_page=100&page={page}")
+            batch = api(f"{path}?since={start.isoformat()}T00:00:00Z&until={(end-date.resolution).isoformat()}T23:59:59Z&per_page=100&page={page}")
             dates.extend(day(c["commit"]["committer"]["date"]) for c in batch)
             if len(batch) < 100:
                 break
@@ -209,10 +209,28 @@ def wrap_project_name(name):
     return [name[:n].rstrip(), rest[:k].rstrip()+"..."]
 
 
-def render(projects, theme="dark", show_version_labels=True):
+def timeline_bounds(projects, config, today):
+    mode = config.get("period", "annual")
+    if mode == "all-time":
+        years = [d.year for p in projects for d in (p.get("start"), p.get("end")) if d]
+        first, last = min(years + [today.year]), max(years + [today.year])
+    elif mode in ("annual", "multi-year"):
+        first = config.get("start_year", today.year)
+        last = first if mode == "annual" else config.get("end_year", today.year)
+    else:
+        raise ValueError("Invalid period")
+    if type(first) is not int or type(last) is not int or not 1 <= first <= last <= 9998:
+        raise ValueError("Invalid timeline year range")
+    return date(first, 1, 1), date(last+1, 1, 1)
+
+
+def render(projects, theme="dark", show_version_labels=True, bounds=None):
     bg, fg, muted, grid, blue, gold = ("#0d1117", "#e6edf3", "#9198a1", "#30363d", "#58a6ff", "#e3b341") if theme == "dark" else ("#ffffff", "#1f2328", "#59636e", "#d1d9e0", "#0969da", "#9a6700")
     today = datetime.now(timezone.utc).date()
-    start, end = date(today.year, 1, 1), date(today.year + 1, 1, 1)
+    start, end = bounds or timeline_bounds(projects, {}, today)
+    annual = end.year == start.year + 1
+    show_today = start <= today < end
+    period_label = f"{start.year} · Annual project activity" if annual else f"{start.year}–{end.year-1} · Project activity"
     span = (end - start).days
     def x(d):
         return 204 + 588 * (min(end, max(start, d)) - start).days / span
@@ -254,10 +272,11 @@ def render(projects, theme="dark", show_version_labels=True):
             label += suffix
             width = text_width(label) + 8
             center = min(792 - width/2, max(204 + width/2, xx))
-            if center-width/2 < tx+6 and center+width/2 > tx-6:
+            if show_today and center-width/2 < tx+6 and center+width/2 > tx-6:
                 candidates = [v for v in (tx-6-width/2, tx+6+width/2)
                               if 204+width/2 <= v <= 792-width/2]
-                center = min(candidates, key=lambda v: abs(v-xx))
+                if candidates:
+                    center = min(candidates, key=lambda v: abs(v-xx))
             left, right = center-width/2, center+width/2
             lane = next((i for i, intervals in enumerate(lanes)
                          if all(right <= l or left >= r for l, r in intervals)), len(lanes))
@@ -277,17 +296,21 @@ def render(projects, theme="dark", show_version_labels=True):
            f'<defs><pattern id="no-commits" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="{bg}"/><path d="M0 0V6" stroke="{blue}" stroke-width="2" opacity=".5"/></pattern></defs>',
            f'<g font-family="Arial,sans-serif" fill="{fg}">',
            '<text x="24" y="27" font-size="19" font-weight="bold">Project Development Timeline</text>',
-           f'<text x="24" y="44" font-size="12" fill="{muted}">{today.year} · Annual project activity</text>']
-    for month in range(1, 13):
-        tick = date(today.year, month, 1)
-        nxt = end if month == 12 else date(today.year, month+1, 1)
+           f'<text x="24" y="44" font-size="12" fill="{muted}">{period_label}</text>']
+    if annual:
+        ticks = [date(start.year, m, 1) for m in range(1, 13)]
+    else:
+        step = max(1, (end.year-start.year+11)//12)
+        ticks = [date(y, 1, 1) for y in range(start.year, end.year, step)]
+    for tick, nxt in zip(ticks, ticks[1:]+[end]):
         xx = x(tick)
         out.append(f'<line x1="{xx:.1f}" x2="{xx:.1f}" y1="74" y2="{bottom}" stroke="{grid}" stroke-dasharray="3 4"/>')
-        out.append(f'<text x="{(xx+x(nxt))/2:.1f}" y="65" text-anchor="middle" font-size="11" fill="{muted}">{tick.strftime("%b")}</text>')
+        out.append(f'<text x="{(xx+x(nxt))/2:.1f}" y="65" text-anchor="middle" font-size="11" fill="{muted}">{tick.strftime("%b") if annual else tick.year}</text>')
     out.append(f'<line x1="792" x2="792" y1="74" y2="{bottom}" stroke="{grid}" stroke-dasharray="3 4"/>')
     tx = x(today)
-    out.append(f'<line id="today-marker" x1="{tx:.1f}" x2="{tx:.1f}" y1="74" y2="{bottom}" stroke="{gold}" stroke-dasharray="3 3"/>')
-    out.append(f'<text x="{tx:.1f}" y="49" text-anchor="{"end" if tx > 750 else "start"}" font-size="10" fill="{gold}">Today</text>')
+    if show_today:
+        out.append(f'<line id="today-marker" x1="{tx:.1f}" x2="{tx:.1f}" y1="74" y2="{bottom}" stroke="{gold}" stroke-dasharray="3 3"/>')
+        out.append(f'<text x="{tx:.1f}" y="49" text-anchor="{"end" if tx > 750 else "start"}" font-size="10" fill="{gold}">Today</text>')
     for p, y, groups, labels in rows:
         name = p["name"]
         lines = wrap_project_name(name)
@@ -369,11 +392,12 @@ def main():
         show_gaps = config.get("show_commit_gaps", True)
         if not isinstance(show_gaps, bool):
             raise ValueError("show_commit_gaps must be a boolean")
+        bounds = timeline_bounds(projects, config, datetime.now(timezone.utc).date())
         if show_gaps:
-            projects = add_commit_gaps(args.owner, projects, threshold)
+            projects = add_commit_gaps(args.owner, projects, threshold, bounds)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
-    svg = render(projects, theme, config.get("show_version_labels", True))
+    svg = render(projects, theme, config.get("show_version_labels", True), bounds)
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(svg, encoding="utf-8")
