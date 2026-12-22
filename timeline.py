@@ -219,7 +219,7 @@ def timeline_bounds(projects, config, today):
         last = first if mode == "annual" else config.get("end_year", today.year)
     else:
         raise ValueError("Invalid period")
-    if type(first) is not int or type(last) is not int or not 1 <= first <= last <= 9998:
+    if type(first) is not int or type(last) is not int or not 100 <= first <= last <= 9998:
         raise ValueError("Invalid timeline year range")
     return date(first, 1, 1), date(last+1, 1, 1)
 
@@ -349,7 +349,7 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None):
     out.extend([f'<line x1="24" x2="796" y1="{bottom+5}" y2="{bottom+5}" stroke="{grid}"/>',
                 f'<rect x="40" y="{ly}" width="22" height="10" rx="3" fill="{blue}"/><text x="70" y="{ly+9}" font-size="11" fill="{muted}">Project period</text>',
                 f'<rect x="190" y="{ly}" width="22" height="10" fill="url(#no-commits)" stroke="{blue}"/><text x="220" y="{ly+9}" font-size="11" fill="{muted}">No commits</text>',
-                f'<path d="M350 {ly} H372 V{ly+10} H350 L344 {ly+5} Z" fill="{blue}"/><text x="380" y="{ly+9}" font-size="11" fill="{muted}">Continued from previous year</text>',
+                f'<path d="M350 {ly} H372 V{ly+10} H350 L344 {ly+5} Z" fill="{blue}"/><text x="380" y="{ly+9}" font-size="11" fill="{muted}">Continued from earlier period</text>',
                 f'<path d="M635 {ly-2} l7 7 -7 7 -7 -7 Z" fill="{bg}" stroke="{fg}"/><text x="651" y="{ly+9}" font-size="11" fill="{muted}">Release</text>'])
     return "\n".join(out + ["</g></svg>"]) + "\n"
 
