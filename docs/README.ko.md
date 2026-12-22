@@ -6,8 +6,7 @@
 
 **나의 프로젝트, 나의 발전 과정, 하나의 타임라인.**
 
-GitHub 프로젝트의 개발 기록을 하나의 SVG로 보여주세요.<br>
-웹에서 타임라인을 설정하고 GitHub Actions로 최신 상태를 유지하세요.
+자동으로 갱신되는 맞춤형 SVG 타임라인으로 GitHub 개발 기록을 시각화하세요.
 
 [![Stars](https://img.shields.io/github/stars/gunmin20/git-timeline?style=flat-square&logo=github)](https://github.com/gunmin20/git-timeline/stargazers)
 [![Release](https://img.shields.io/github/v/release/gunmin20/git-timeline?style=flat-square)](https://github.com/gunmin20/git-timeline/releases/latest)
