@@ -67,7 +67,7 @@ The preview above uses fictional projects. Multi-year generation requires the up
 
 Customize your timeline and preview the result directly in your browser.
 
-[![Web configurator screenshot](docs/assets/configurator.png?v=3)](https://gunmin20.github.io/git-timeline/)
+[![Web configurator screenshot](docs/assets/configurator-example.png)](https://gunmin20.github.io/git-timeline/)
 
 ## Showcase
 

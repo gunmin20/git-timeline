@@ -67,7 +67,7 @@ GitHub 프로필, 포트폴리오 웹사이트 및 프로젝트 문서에 사용
 
 브라우저에서 타임라인의 디자인을 설정하고 결과를 미리 확인하세요.
 
-[![웹 설정 도구 화면](assets/configurator.png?v=3)](https://gunmin20.github.io/git-timeline/)
+[![웹 설정 도구 화면](assets/configurator-example.png)](https://gunmin20.github.io/git-timeline/)
 
 ## 적용 사례
 
