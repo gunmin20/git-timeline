@@ -51,7 +51,7 @@ Display the same project data in dark or light mode.
 
 | Dark theme | Light theme |
 | --- | --- |
-| ![Dark theme](docs/assets/timeline-dark.svg) | ![Light theme](docs/assets/timeline-light.svg) |
+| ![Dark theme](docs/assets/timeline-dark.svg?v=2) | ![Light theme](docs/assets/timeline-light.svg?v=2) |
 
 ## Timeline periods (v1.3.0 preview)
 
