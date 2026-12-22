@@ -45,6 +45,26 @@ It generates standalone SVG images for GitHub profiles, portfolio websites and p
 | Automatic updates | Regenerate the SVG daily through GitHub Actions. |
 | Web configurator | Preview and export setup files without installing Python locally. |
 
+## Themes
+
+Display the same project data in dark or light mode.
+
+| Dark theme | Light theme |
+| --- | --- |
+| ![Dark theme](docs/assets/timeline-dark.svg) | ![Light theme](docs/assets/timeline-light.svg) |
+
+## Web configurator
+
+Customize your timeline and preview the result directly in your browser.
+
+[![Web configurator screenshot](docs/assets/configurator.png)](https://gunmin20.github.io/git-timeline/)
+
+## Showcase
+
+GitTimeline in use on [gunmin20's GitHub profile](https://github.com/gunmin20).
+
+[![GitHub profile integration](docs/assets/profile.png)](https://github.com/gunmin20)
+
 ## Quick start — no local installation required
 
 1. Create a public GitHub profile repository named exactly after your username, if you do not already have one (for example, `alice/alice`).
