@@ -37,7 +37,7 @@ It generates standalone SVG images for GitHub profiles, portfolio websites and p
 
 | Feature | Description |
 | --- | --- |
-| Project timelines | Visualize repository lifetimes in an annual view. |
+| Project timelines | Visualize repository lifetimes in annual, multi-year, or all-time views. |
 | Release milestones | Display published release tags as diamond markers. |
 | Activity gaps | Highlight gaps between observed default-branch commits. |
 | Customization | Select projects, rename them, override dates and choose light or dark themes. |
@@ -53,15 +53,15 @@ Display the same project data in dark or light mode.
 | --- | --- |
 | ![Dark theme](docs/assets/timeline-dark.svg) | ![Light theme](docs/assets/timeline-light.svg) |
 
-## Timeline periods (v1.3.0 preview)
+## Timeline periods
 
-The development version supports three period modes: annual (current or selected year), multi-year (an inclusive year range), and all-time (from the earliest selected project year through at least the current year).
+GitTimeline v1.3.0 supports three period modes: annual (current or selected year), multi-year (an inclusive year range), and all-time (from the earliest selected project year through at least the current year).
 
 ![Multi-year timeline with fictional projects](docs/assets/timeline-multi-year-dark.svg)
 
 [Light theme sample](docs/assets/timeline-multi-year-light.svg) · [Period configuration](docs/guide.md#timeline-periods)
 
-The preview above uses fictional projects. Multi-year generation requires the upcoming v1.3.0 action or the current development checkout. The exported installer still uses the stable v1.2.0 action until the new release.
+The example above uses fictional projects. The generated installation workflow uses v1.3.0 and supports all three modes. Existing users can upgrade their workflow to v1.3.0 without changing annual configurations.
 
 ## Web configurator
 
@@ -118,7 +118,7 @@ cd git-timeline
 python timeline.py YOUR_USERNAME --output timeline.svg --releases
 ```
 
-**GitHub Action:** use `gunmin20/git-timeline@v1.2.0` with the [example workflow](examples/use-gittimeline.example.yml).
+**GitHub Action:** use `gunmin20/git-timeline@v1.3.0` with the [example workflow](examples/use-gittimeline.example.yml).
 
 ## Documentation
 
