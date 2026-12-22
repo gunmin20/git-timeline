@@ -45,6 +45,26 @@ GitHub 프로필, 포트폴리오 웹사이트 및 프로젝트 문서에 사용
 | 자동 갱신 | GitHub Actions를 통해 매일 SVG를 다시 생성합니다. |
 | 웹 설정 도구 | Python을 설치하지 않고 미리보기를 확인하고 설정 파일을 내보낼 수 있습니다. |
 
+## 테마
+
+동일한 프로젝트 데이터를 다크 및 라이트 테마로 표시할 수 있습니다.
+
+| 다크 테마 | 라이트 테마 |
+| --- | --- |
+| ![다크 테마](assets/timeline-dark.svg) | ![라이트 테마](assets/timeline-light.svg) |
+
+## 웹 설정 도구
+
+브라우저에서 타임라인의 디자인을 설정하고 결과를 미리 확인하세요.
+
+[![웹 설정 도구 화면](assets/configurator.png)](https://gunmin20.github.io/git-timeline/)
+
+## 적용 사례
+
+[gunmin20의 GitHub 프로필](https://github.com/gunmin20)에 적용된 타임라인입니다.
+
+[![GitHub 프로필 적용 화면](assets/profile.png)](https://github.com/gunmin20)
+
 ## 빠른 시작 — 로컬 설치 불필요
 
 1. 아직 프로필 저장소가 없다면 자신의 GitHub 사용자 이름과 정확히 동일한 이름의 공개 저장소를 생성합니다 (예: `alice/alice`).
