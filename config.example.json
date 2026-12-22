@@ -1,5 +1,6 @@
 {
   "theme": "dark",
+  "period": "annual",
   "show_release_markers": true,
   "show_version_labels": true,
   "include_prereleases": true,
