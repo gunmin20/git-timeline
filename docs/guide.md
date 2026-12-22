@@ -141,4 +141,29 @@ node scripts/test-configurator.mjs
 
 ## License
 
-[MIT](../LICENSE)
+GitTimeline is open-source software released under the [MIT License](../LICENSE).
+
+Copyright © 2026 gunmin20.
+
+### Permissions
+
+The MIT License permits you to:
+
+- Use GitTimeline for personal, educational, and commercial purposes.
+- Copy, modify, merge, publish, and redistribute the software.
+- Incorporate the software into open-source or proprietary projects.
+- Sublicense or sell copies of the software.
+
+### Conditions
+
+Include the original copyright notice and MIT permission notice in all copies or substantial portions of the software. Modified versions are not required to be published or licensed under the MIT License, provided the original notices are preserved where required.
+
+### Generated timelines
+
+You may use generated SVG timelines in GitHub profiles, portfolios, documentation, and commercial projects. Using a generated timeline does not by itself require you to open-source your project. Repository names, third-party content, and other data displayed in a timeline may be subject to separate rights or restrictions.
+
+### Warranty and liability
+
+GitTimeline is provided "as is", without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, and noninfringement. The authors and copyright holders disclaim liability as stated in the license.
+
+This section is an explanatory summary. The full [MIT License](../LICENSE) is the authoritative license text.
