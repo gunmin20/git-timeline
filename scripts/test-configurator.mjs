@@ -14,7 +14,7 @@ try {
       {tag_name:"stable",published_at:year+"-01-02T18:00:00Z",draft:false,prerelease:false},
       {tag_name:"zeta",published_at:year+"-01-01T10:00:00Z",draft:false,prerelease:false},
       {tag_name:"alpha",published_at:year+"-01-01T08:00:00Z",draft:false,prerelease:true}
-    ] : url.includes("/commits?") ? [] : [
+    ] : url.includes("/commits?") ? [{commit:{committer:{date:year+"-01-02T08:00:00Z"}}}] : [
       {name:"public-demo",size:1,created_at:year+"-01-01",pushed_at:year+"-02-01"}
     ];
     return route.fulfill({json});
@@ -76,11 +76,34 @@ try {
     assert.equal(download.suggestedFilename(), file);
     assert.equal(await readFile(await download.path(), "utf8"), await page.inputValue(source));
   }
+  for (const [id, key, legend] of [
+    ["density", "show_commit_density", "Blue intensity"],
+    ["archives", "show_archived", "Archived"],
+    ["majors", "highlight_major_releases", "Gold diamond"],
+  ]) {
+    assert.equal(JSON.parse(await page.inputValue("#config"))[key], false);
+    await page.check("#" + id);
+    assert.equal(JSON.parse(await page.inputValue("#config"))[key], true);
+    assert.ok((await page.textContent("#preview")).includes(legend));
+    await page.uncheck("#" + id);
+  }
+  assert.ok(await page.isDisabled("#contrast"));
+  await page.check("#density");
+  assert.equal(await page.inputValue("#contrast"), "balanced");
+  await page.click("#activity");
+  await page.waitForFunction(() => document.querySelector("#activityMessage").textContent === "Activity details loaded.");
+  for (const [style, opacity] of [["soft", "0.4500"], ["balanced", "0.3000"], ["strong", "0.1500"]]) {
+    await page.selectOption("#contrast", style);
+    assert.equal(JSON.parse(await page.inputValue("#config")).density_style, style);
+    assert.equal(await page.locator("#preview stop").first().getAttribute("stop-opacity"), opacity);
+  }
+  await page.uncheck("#density");
+  assert.equal(await page.locator("#preview stop").count(), 0);
   const workflow = parse(await page.inputValue("#workflow"));
   const example = parse(await readFile("examples/use-gittimeline.example.yml", "utf8"));
   assert.equal(workflow.jobs.timeline.steps[0].uses, example.jobs.timeline.steps[0].uses);
   for (const installer of [workflow, example]) {
-    assert.equal(installer.jobs.timeline.steps[1].uses, "gunmin20/git-timeline@v1.3.0");
+    assert.equal(installer.jobs.timeline.steps[1].uses, "gunmin20/git-timeline@v1.4.0");
   }
   assert.ok(Object.hasOwn(workflow.on, "workflow_dispatch"));
   assert.equal(workflow.permissions.contents, "write");

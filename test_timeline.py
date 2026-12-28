@@ -6,7 +6,7 @@ from xml.etree import ElementTree
 from unittest.mock import patch
 YEAR = datetime.now(timezone.utc).year
 
-from timeline import timeline_bounds, add_commit_gaps, api, render, collect, configure, add_releases, collect_selected_private
+from timeline import weekly_stops, timeline_bounds, add_commit_gaps, api, render, collect, configure, add_releases, collect_selected_private
 
 class TimelineTests(unittest.TestCase):
     def test_multi_year_bounds_and_render(self):
@@ -226,6 +226,71 @@ class TimelineTests(unittest.TestCase):
         self.assertIn("HTTP 404", log.getvalue())
         self.assertNotIn("confidential-name", log.getvalue())
         self.assertNotIn("other-secret", render(configure(projects, {})))
+
+
+class ActivityTests(unittest.TestCase):
+    start = date(2026, 1, 1)
+    bounds = (start, date(2027, 1, 1))
+
+    def setUp(self):
+        self.project = dict(name="Sample", start=date(2025, 10, 1),
+                            end=date(2026, 8, 1), archived=True)
+
+    def svg(self, **options):
+        svg = render([self.project], bounds=self.bounds, **options)
+        ElementTree.fromstring(svg)
+        return svg
+
+    def test_only_crossing_gap_hatches_tip(self):
+        tip = 'Z" fill="url(#no-commits)"'
+        for end in (self.start, self.start + timedelta(days=1)):
+            self.project["commit_gaps"] = [(date(2025, 11, 1), end)]
+            self.assertEqual(tip in self.svg(), end > self.start)
+            self.assertNotIn(tip, self.svg(show_commit_gaps=False))
+
+    @patch("timeline.api")
+    def test_daily_counts_exclude_previous_commit(self, api):
+        def commit(day):
+            return {"commit": {"committer": {"date": day + "T00:00:00Z"}}}
+        api.side_effect = [[commit("2026-03-01")] * 10, [commit("2025-11-01")]]
+        add_commit_gaps("sample", [self.project], bounds=self.bounds)
+        self.assertEqual(self.project["daily_commits"], {date(2026, 3, 1): 10})
+        self.assertNotIn("<linearGradient", self.svg())
+        svg = self.svg(show_commit_density=True, show_commit_gaps=False)
+        self.assertIn('stop-opacity="0.4750"', svg)
+        self.assertNotIn("No commits:", svg)
+
+    def test_weekly_totals_and_monday_boundary(self):
+        counts = {date(2026, 1, 3): 3, date(2026, 1, 4): 3, date(2026, 1, 5): 51,
+                  date(2025, 12, 31): 99}
+        stops = list(weekly_stops(counts, *self.bounds, self.start,
+                                  date(2026, 1, 18), "balanced"))
+        self.assertEqual([round(value, 4) for _, value in stops], [.475, 1, .3])
+        self.assertTrue(all(0 < offset < 1 for offset, _ in stops))
+
+    def test_weekly_contrast_thresholds(self):
+        for style, floor in [("soft", .45), ("balanced", .30), ("strong", .15)]:
+            for n, level in [(1, 0), (5, 0), (6, 1), (15, 1), (16, 2),
+                             (30, 2), (31, 3), (50, 3), (51, 4)]:
+                self.project["daily_commits"] = {self.start: n}
+                svg = self.svg(show_commit_density=True, density_style=style)
+                expected = floor + (1 - floor) * level / 4
+                self.assertIn(f'stop-opacity="{expected:.4f}"', svg)
+
+    def test_private_row_has_no_density(self):
+        self.project.update(private=True, daily_commits={self.start: 5})
+        self.assertNotIn("<linearGradient", self.svg(show_commit_density=True))
+
+    def test_archived_is_optional(self):
+        self.assertNotIn("<title>Archived", self.svg())
+        self.assertIn("<title>Archived", self.svg(show_archived=True, theme="light"))
+
+    def test_major_release_marker(self):
+        for tag, pre, major in [("v2.0.0", False, True), ("1.0.0", False, True),
+                                ("v2.0.0", True, False), ("2.0.1", False, False)]:
+            self.project["releases"] = [dict(date=self.start, tag=tag, prerelease=pre)]
+            self.assertNotIn("Major release:", self.svg())
+            self.assertEqual("Major release:" in self.svg(highlight_major_releases=True), major)
 
 if __name__ == "__main__":
     unittest.main()

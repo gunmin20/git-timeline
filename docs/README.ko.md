@@ -55,13 +55,21 @@ GitHub 프로필, 포트폴리오 웹사이트 및 프로젝트 문서에 사용
 
 ## 타임라인 기간
 
-GitTimeline v1.3.0에서는 **Period**에서 세 가지 표시 방식을 선택할 수 있습니다. **단일 연도(Annual)**는 기본적으로 현재 UTC 연도를 표시하며 원하는 연도를 지정할 수도 있습니다. **다중 연도(Multi-year)**는 시작 연도와 종료 연도를 모두 포함합니다. **전체 기간(All-time)**은 선택한 프로젝트의 날짜와 현재 UTC 연도를 모두 포함합니다.
+GitTimeline v1.4.0에서는 **Period**에서 세 가지 표시 방식을 선택할 수 있습니다. **단일 연도(Annual)**는 기본적으로 현재 UTC 연도를 표시하며 원하는 연도를 지정할 수도 있습니다. **다중 연도(Multi-year)**는 시작 연도와 종료 연도를 모두 포함합니다. **전체 기간(All-time)**은 선택한 프로젝트의 날짜와 현재 UTC 연도를 모두 포함합니다.
 
 ![가상 프로젝트를 사용한 다중 연도 타임라인](assets/timeline-multi-year-dark.svg)
 
 [라이트 테마 예시](assets/timeline-multi-year-light.svg) · [기간 설정 방법](guide.md#timeline-periods)
 
-위 예시는 가상의 프로젝트를 사용합니다. 내보낸 워크플로는 `gunmin20/git-timeline@v1.3.0`을 사용하며 `config.json`에서 선택한 기간을 읽습니다. 기간과 연도를 지정하지 않은 기존 설정은 이전과 같이 현재 UTC 연도를 표시합니다.
+위 예시는 가상의 프로젝트를 사용합니다. 내보낸 워크플로는 `gunmin20/git-timeline@v1.4.0`을 사용하며 `config.json`에서 선택한 기간을 읽습니다. 기간과 연도를 지정하지 않은 기존 설정은 이전과 같이 현재 UTC 연도를 표시합니다.
+
+## 활동 시각화
+
+커밋 공백이 차트 시작일을 가로지르면 연결 삼각형에도 빗금이 표시됩니다. 다음 `config.json` 옵션의 기본값은 모두 `false`입니다. 웹 설정에서 **Load activity details**를 누르면 공개 저장소의 활동을 미리 볼 수 있습니다.
+
+- `show_commit_density`로 주간 커밋 밀도를 켭니다. `density_style`은 `soft`(45~100%), `balanced`(기본, 30~100%), `strong`(15~100%) 중 선택합니다. 공개 저장소 기본 브랜치에서 표시 기간에 포함된 월요일~일요일(UTC)의 커밋 수를 1~5개, 6~15개, 16~30개, 31~50개, 51개 이상으로 나누고 농도를 부드럽게 연결합니다. 커밋이 없는 주는 최소 농도로 표시하며 빗금은 별도로 설정합니다. 비공개 커밋 내역은 조회하지 않습니다.
+- `show_archived`는 보관된 프로젝트 이름 옆에 상자 아이콘을 표시합니다.
+- `highlight_major_releases`는 릴리스 마커가 켜져 있을 때 v2.0.0이나 2.0.0 같은 정식 메이저 릴리스를 큰 금색 마름모로 표시합니다.
 
 ## 웹 설정 도구
 
@@ -118,7 +126,7 @@ cd git-timeline
 python timeline.py YOUR_USERNAME --output timeline.svg --releases
 ```
 
-**GitHub Action:** [예제 워크플로](../examples/use-gittimeline.example.yml)와 함께 `gunmin20/git-timeline@v1.3.0`을 사용하세요.
+**GitHub Action:** [예제 워크플로](../examples/use-gittimeline.example.yml)와 함께 `gunmin20/git-timeline@v1.4.0`을 사용하세요.
 
 ## 문서
 
