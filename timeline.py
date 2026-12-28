@@ -226,19 +226,31 @@ def timeline_bounds(projects, config, today):
     return date(first, 1, 1), date(last+1, 1, 1)
 
 
-def density_bins(counts, first, last, x, left, right):
-    """Keep the busiest UTC day in each two-pixel column."""
-    peaks = {}
+DENSITY_MIN = {"soft": .45, "balanced": .30, "strong": .15}
+
+
+def weekly_stops(counts, start, end, first, last, mode):
+    """Place each UTC Monday–Sunday total at the midpoint of its visible days."""
+    weeks = Counter()
     for day_, count in counts.items():
-        if first <= day_ <= last:
-            column = min(right - 2, left + 2 * int((x(day_) - left) / 2))
-            peaks[column] = max(peaks.get(column, 0), count)
-    return sorted(peaks.items())
+        if start <= day_ < end and first <= day_ <= last:
+            weeks[day_.toordinal() - day_.weekday()] += count
+    floor = DENSITY_MIN[mode]
+    # A zero week beside an active week brings the gradient back to baseline.
+    anchors = {m + delta for m in weeks for delta in (-7, 0, 7)}
+    for monday in sorted(anchors):
+        lo = max(monday, start.toordinal(), first.toordinal())
+        hi = min(monday + 7, end.toordinal(), last.toordinal() + 1)
+        if hi <= lo:
+            continue
+        level = sum(weeks[monday] > n for n in (5, 15, 30, 50))
+        offset = ((lo + hi) / 2 - start.toordinal()) / (end - start).days
+        yield offset, floor + (1 - floor) * level / 4
 
 
 def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
            show_commit_density=False, show_archived=False, highlight_major_releases=False,
-           show_commit_gaps=True):
+           show_commit_gaps=True, density_style="balanced"):
     bg, fg, muted, grid, blue, gold = ("#0d1117", "#e6edf3", "#9198a1", "#30363d", "#58a6ff", "#e3b341") if theme == "dark" else ("#ffffff", "#1f2328", "#59636e", "#d1d9e0", "#0969da", "#9a6700")
     today = datetime.now(timezone.utc).date()
     start, end = bounds or timeline_bounds(projects, {}, today)
@@ -306,7 +318,7 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
     bottom = max(112, cursor)
     notes = []
     if show_commit_density:
-        notes.append("Blue intensity · daily commits   1–3 / 4–9 / 10+")
+        notes.append("Blue intensity · weekly commits   1–5 / 6–15 / 16–30 / 31–50 / 51+")
     if show_archived:
         notes.append("Box · Archived")
     if highlight_major_releases:
@@ -348,25 +360,26 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
             left = min(787, x(first or last))
             right = min(792, max(left+5, x(last or first)))
             period = f"{first or 'unknown'} to {last or 'unknown'}"
+            fill = blue
+            if show_commit_density and not p.get("private") and p.get("daily_commits"):
+                stops = list(weekly_stops(p["daily_commits"], start, end,
+                                          first or start, last or end, density_style))
+                if stops:
+                    fill = f"url(#density-{y})"
+                    out.append(f'<defs><linearGradient id="density-{y}" gradientUnits="userSpaceOnUse" x1="204" x2="792">')
+                    for offset, opacity in stops:
+                        out.append(f'<stop offset="{offset:.8f}" stop-color="{blue}" stop-opacity="{opacity:.4f}"/>')
+                    out.append('</linearGradient></defs>')
             if first and first < start:
-                out.append(f'<path d="M204 {y} H{right:.1f} V{y+12} H204 L196 {y+6} Z" fill="{blue}"><title>{period}</title></path>')
+                out.append(f'<path d="M204 {y} H{right:.1f} V{y+12} H204 L196 {y+6} Z" fill="{fill}"><title>{period}</title></path>')
             else:
-                out.append(f'<rect x="{left:.1f}" y="{y}" width="{right-left:.1f}" height="12" rx="4" fill="{blue}"><title>{period}</title></rect>')
-            bins = []
-            counts = p.get("daily_commits")
-            if show_commit_density and counts and not p.get("private"):
-                bins = density_bins(counts, max(first or start, start), min(last or end, end-date.resolution), x, left, right)
-                if bins:
-                    out.append(f'<rect x="{left:.1f}" y="{y}" width="{right-left:.1f}" height="12" fill="{bg}" opacity=".75"/>')
+                out.append(f'<rect x="{left:.1f}" y="{y}" width="{right-left:.1f}" height="12" rx="4" fill="{fill}"><title>{period}</title></rect>')
             for gap_start, gap_end in (p.get("commit_gaps", []) if show_commit_gaps else []):
                 gl, gr = max(left, x(gap_start)), min(right, x(gap_end))
                 if first and first < start and gap_start < start < gap_end:
                     out.append(f'<path d="M204 {y} L196 {y+6} L204 {y+12} Z" fill="url(#no-commits)" stroke="{blue}" stroke-opacity=".45"/>')
                 if gr > gl:
                     out.append(f'<rect x="{gl:.1f}" y="{y}" width="{gr-gl:.1f}" height="12" fill="url(#no-commits)" stroke="{blue}" stroke-opacity=".45"><title>No commits: {gap_start} to {gap_end}</title></rect>')
-            for column, count in bins:
-                opacity = 1 if count >= 10 else .65 if count >= 4 else .32
-                out.append(f'<rect x="{column:.1f}" y="{y}" width="2" height="12" fill="{blue}" opacity="{opacity}"><title>Peak daily commits: {count}</title></rect>')
         for xx, center, lane, label, tag, when in labels:
             ly = y - 5 - lane*14
             if lane or abs(xx-center) > 1:
@@ -440,6 +453,10 @@ def main():
         for key, value in options.items():
             if not isinstance(value, bool):
                 raise ValueError(f"{key} must be a boolean")
+        style = config.get("density_style", "balanced")
+        if not isinstance(style, str) or style not in DENSITY_MIN:
+            raise ValueError("density_style must be soft, balanced or strong")
+        options["density_style"] = style
         if show_gaps or options["show_commit_density"]:
             projects = add_commit_gaps(args.owner, projects, threshold, bounds)
     except (ValueError, OSError, RuntimeError) as exc:
