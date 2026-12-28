@@ -6,7 +6,7 @@ from xml.etree import ElementTree
 from unittest.mock import patch
 YEAR = datetime.now(timezone.utc).year
 
-from timeline import timeline_bounds, add_commit_gaps, api, render, collect, configure, add_releases, collect_selected_private
+from timeline import weekly_stops, timeline_bounds, add_commit_gaps, api, render, collect, configure, add_releases, collect_selected_private
 
 class TimelineTests(unittest.TestCase):
     def test_multi_year_bounds_and_render(self):
@@ -255,14 +255,31 @@ class ActivityTests(unittest.TestCase):
         api.side_effect = [[commit("2026-03-01")] * 10, [commit("2025-11-01")]]
         add_commit_gaps("sample", [self.project], bounds=self.bounds)
         self.assertEqual(self.project["daily_commits"], {date(2026, 3, 1): 10})
-        self.assertNotIn("Peak daily", self.svg())
+        self.assertNotIn("<linearGradient", self.svg())
         svg = self.svg(show_commit_density=True, show_commit_gaps=False)
-        self.assertIn("Peak daily commits: 10", svg)
+        self.assertIn('stop-opacity="0.4750"', svg)
         self.assertNotIn("No commits:", svg)
+
+    def test_weekly_totals_and_monday_boundary(self):
+        counts = {date(2026, 1, 3): 3, date(2026, 1, 4): 3, date(2026, 1, 5): 51,
+                  date(2025, 12, 31): 99}
+        stops = list(weekly_stops(counts, *self.bounds, self.start,
+                                  date(2026, 1, 18), "balanced"))
+        self.assertEqual([round(value, 4) for _, value in stops], [.475, 1, .3])
+        self.assertTrue(all(0 < offset < 1 for offset, _ in stops))
+
+    def test_weekly_contrast_thresholds(self):
+        for style, floor in [("soft", .45), ("balanced", .30), ("strong", .15)]:
+            for n, level in [(1, 0), (5, 0), (6, 1), (15, 1), (16, 2),
+                             (30, 2), (31, 3), (50, 3), (51, 4)]:
+                self.project["daily_commits"] = {self.start: n}
+                svg = self.svg(show_commit_density=True, density_style=style)
+                expected = floor + (1 - floor) * level / 4
+                self.assertIn(f'stop-opacity="{expected:.4f}"', svg)
 
     def test_private_row_has_no_density(self):
         self.project.update(private=True, daily_commits={self.start: 5})
-        self.assertNotIn("Peak daily", self.svg(show_commit_density=True))
+        self.assertNotIn("<linearGradient", self.svg(show_commit_density=True))
 
     def test_archived_is_optional(self):
         self.assertNotIn("<title>Archived", self.svg())
