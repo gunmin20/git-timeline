@@ -5,7 +5,12 @@
 </style>
 <main><h1>GitTimeline</h1><p>Configure your project timeline without installing anything.</p>
 <section><h2>1. Select projects</h2><div class="toolbar"><input id="owner" aria-label="GitHub username" placeholder="GitHub username"><button id="load" class="primary">Load public repositories</button><button id="all">Select all</button><button id="none">Clear selection</button></div><p id="message" role="status"></p><div id="repos"></div><h3>Private projects</h3><p>Enter names manually. Private names are exported separately for Actions Secrets, never in public config.json. No access token is requested.</p><div class="toolbar"><input id="privateName" placeholder="Repository name" aria-label="Private repository name"><input id="alias" placeholder="Public display alias" aria-label="Public alias"><button id="add">Add private project</button></div></section>
-<section><h2>2. Appearance</h2><label>Period <select id="period"><option value="annual">Annual</option><option value="multi-year">Multi-year</option><option value="all-time">All-time</option></select></label><label id="firstYearLabel">Start year <input id="firstYear" type="number" min="100" max="9998"></label><label id="lastYearLabel">End year <input id="lastYear" type="number" min="100" max="9998"></label><label>Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label><label><input type="checkbox" id="showGaps" checked> Show commit inactivity gaps</label><label><input type="checkbox" id="density"> Show commit density</label>
+<section><h2>2. Appearance</h2><label>Period <select id="period"><option value="annual">Annual</option><option value="multi-year">Multi-year</option><option value="all-time">All-time</option></select></label><label id="firstYearLabel">Start year <input id="firstYear" type="number" min="100" max="9998"></label><label id="lastYearLabel">End year <input id="lastYear" type="number" min="100" max="9998"></label><label>Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label><label><input type="checkbox" id="showGaps" checked> Show commit inactivity gaps</label><label><input type="checkbox" id="density"> Show weekly commit density</label>
+<label>Density contrast <select id="contrast" disabled>
+<option value="soft">Soft · 45–100%</option>
+<option value="balanced" selected>Balanced · 30–100%</option>
+<option value="strong">Strong · 15–100%</option>
+</select></label>
 <label><input type="checkbox" id="archives"> Mark archived repositories</label>
 <label><input type="checkbox" id="majors"> Highlight major releases</label>
 <label>Minimum inactivity days <input id="gapDays" type="number" min="1" max="366" value="30"></label><label><input type="checkbox" id="showReleases" checked> Show release markers</label><label><input type="checkbox" id="showVersions" checked> Show version labels</label><label><input type="checkbox" id="includePrereleases" checked> Include pre-releases</label><p id="periodCompatibility" role="status" hidden>The v1.4.0 workflow reads the selected period from config.json. Save it at the repository root.</p><p>Preview uses actual public repository dates and illustrative private dates. Use Load activity details to preview public releases and default-branch commit gaps and density. GitHub API limits apply.</p><button id="activity">Load activity details</button><p id="activityMessage" role="status"></p><div id="preview"></div></section>
@@ -28,6 +33,7 @@ function bounds(selected,config){
  return [first,last];
 }
 function update(){
+  $('contrast').disabled=!$('density').checked;
   const selected=repos.filter(r=>r.selected), pub=repos.filter(r=>!r.private);
   const projects=Object.create(null), secret=Object.create(null);
   const owner=$('owner').value.trim();
@@ -57,7 +63,7 @@ function update(){
     if(r.alias.trim()&&r.alias!==r.name)p.name=r.alias.trim();
     if(Object.keys(p).length)projects[r.name]=p;
   }
-  const config={...pc,show_commit_density:$('density').checked,show_archived:$('archives').checked,highlight_major_releases:$('majors').checked,theme:$('theme').value,show_release_markers:$('showReleases').checked,show_version_labels:$('showVersions').checked,include_prereleases:$('includePrereleases').checked,show_commit_gaps:$('showGaps').checked,inactivity_days:Math.max(1,Math.min(366,Math.round(Number($('gapDays').value)||30))),exclude:pub.filter(r=>!r.selected).map(r=>r.name),projects};
+  const config={...pc,show_commit_density:$('density').checked,density_style:$('contrast').value,show_archived:$('archives').checked,highlight_major_releases:$('majors').checked,theme:$('theme').value,show_release_markers:$('showReleases').checked,show_version_labels:$('showVersions').checked,include_prereleases:$('includePrereleases').checked,show_commit_gaps:$('showGaps').checked,inactivity_days:Math.max(1,Math.min(366,Math.round(Number($('gapDays').value)||30))),exclude:pub.filter(r=>!r.selected).map(r=>r.name),projects};
   $('config').value=JSON.stringify(config,null,2);
   $('secret').value=JSON.stringify(secret,null,2);
   const hasPrivate=Object.keys(secret).length>0;const privateInputs=hasPrivate?`          private-token: \${{ secrets.TIMELINE_PRIVATE_TOKEN }}\n          private-projects: \${{ secrets.TIMELINE_PRIVATE_PROJECTS }}\n`:`          # private-token: \${{ secrets.TIMELINE_PRIVATE_TOKEN }}\n          # private-projects: \${{ secrets.TIMELINE_PRIVATE_PROJECTS }}\n`;const workflow=`name: Update GitTimeline
@@ -112,7 +118,7 @@ function drawPreview(selected,config){
  const xx=x(date),w=width(label)+8;let c=Math.min(792-w/2,Math.max(204+w/2,xx));if(showToday&&c-w/2<tx+6&&c+w/2>tx-6){const candidates=[tx-6-w/2,tx+6+w/2].filter(v=>v>=204+w/2&&v<=792-w/2);if(candidates.length)c=candidates.sort((a,b)=>Math.abs(a-xx)-Math.abs(b-xx))[0]}const l=c-w/2,right=c+w/2;let lane=lanes.findIndex(intervals=>intervals.every(([a,b])=>right<=a||l>=b));if(lane<0)lane=lanes.length;if(lane>=2)continue;if(lane===lanes.length)lanes.push([]);lanes[lane].push([l,right]);labels.push({xx,c,lane,label,tag:ordered.map(r=>r.tag+' ('+new Date(r.date).toISOString().slice(0,10)+')').join(', '),date})}
  const y=cursor+Math.max(6,14*lanes.length+4);layout.push({r,y,groups,labels});cursor=y+(wrapProjectName(r.alias||r.name).length>1?30:24)}
  const notes=[];
- if(config.show_commit_density)notes.push('Blue intensity · daily commits   1–3 / 4–9 / 10+');
+ if(config.show_commit_density)notes.push('Blue intensity · weekly commits   1–5 / 6–15 / 16–30 / 31–50 / 51+');
  if(config.show_archived)notes.push('Box · Archived');
  if(config.highlight_major_releases)notes.push('Gold diamond · Major release');
  const bottom=Math.max(112,cursor),h=bottom+(notes.length?60:40);
@@ -121,29 +127,36 @@ function drawPreview(selected,config){
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  const ticks=annual?Array.from({length:12},(_,i)=>[Date.UTC(first,i,1),months[i]]):Array.from({length:Math.ceil((last-first+1)/Math.ceil((last-first+1)/12))},(_,i)=>{const y=first+i*Math.ceil((last-first+1)/12);return [Date.UTC(y,0,1),String(y)]});ticks.push([end,""]);for(let i=0;i<ticks.length;i++){const xx=x(ticks[i][0]);out+='<line x1="'+xx+'" x2="'+xx+'" y1="74" y2="'+bottom+'" stroke="'+grid+'" stroke-dasharray="3 4"/>';if(i<ticks.length-1)out+='<text x="'+((xx+x(ticks[i+1][0]))/2)+'" y="65" text-anchor="middle" font-size="11" fill="'+muted+'">'+ticks[i][1]+'</text>'}
  if(showToday)out+='<line id="today-marker" x1="'+tx+'" x2="'+tx+'" y1="74" y2="'+bottom+'" stroke="'+gold+'" stroke-dasharray="3 3"/><text x="'+tx+'" y="49" text-anchor="'+(tx>750?'end':'start')+'" font-size="10" fill="'+gold+'">Today</text>';
- layout.forEach(({r,y,groups,labels})=>{const l=Math.min(787,x(r.start)),right=Math.min(792,Math.max(l+5,x(r.end))),name=r.alias||r.name,lines=wrapProjectName(name);out+='<text x="24" y="'+(y+(lines.length===1?10:3))+'" font-size="12"><title>'+esc(name)+'</title>'+lines.map((line,j)=>'<tspan x="24" dy="'+(j?14:0)+'">'+esc(line)+'</tspan>').join('')+'</text>';out+=r.start<start?'<path d="M204 '+y+' H'+right+' V'+(y+12)+' H204 L196 '+(y+6)+' Z" fill="'+blue+'"/>':'<rect x="'+l+'" y="'+y+'" width="'+(right-l)+'" height="12" rx="4" fill="'+blue+'"/>';
+ layout.forEach(({r,y,groups,labels})=>{const l=Math.min(787,x(r.start)),right=Math.min(792,Math.max(l+5,x(r.end))),name=r.alias||r.name,lines=wrapProjectName(name);out+='<text x="24" y="'+(y+(lines.length===1?10:3))+'" font-size="12"><title>'+esc(name)+'</title>'+lines.map((line,j)=>'<tspan x="24" dy="'+(j?14:0)+'">'+esc(line)+'</tspan>').join('')+'</text>';
+ let fill=blue;
+ if(config.show_commit_density&&!r.private&&r.commits?.length){
+   const day=86400000,week=7*day,totals=new Map(),anchors=new Set();
+   for(const d of r.commits){
+     if(d<start||d>=end||d<r.start||d>r.end)continue;
+     const monday=d-((new Date(d).getUTCDay()+6)%7)*day;
+     totals.set(monday,(totals.get(monday)||0)+1);
+     for(const delta of [-week,0,week])anchors.add(monday+delta);
+   }
+   const floor={soft:.45,balanced:.30,strong:.15}[config.density_style];
+   let stops='';
+   for(const monday of [...anchors].sort((a,b)=>a-b)){
+     const lo=Math.max(monday,start,r.start),hi=Math.min(monday+week,end,r.end+day);
+     if(hi<=lo)continue;
+     const level=[5,15,30,50].filter(n=>(totals.get(monday)||0)>n).length;
+     const offset=((lo+hi)/2-start)/(end-start);
+     stops+=`<stop offset="${offset.toFixed(8)}" stop-color="${blue}" stop-opacity="${(floor+(1-floor)*level/4).toFixed(4)}"/>`;
+   }
+   if(stops){
+     fill=`url(#density-${y})`;
+     out+=`<defs><linearGradient id="density-${y}" gradientUnits="userSpaceOnUse" x1="204" x2="792">${stops}</linearGradient></defs>`;
+   }
+ }
+ out+=r.start<start?'<path d="M204 '+y+' H'+right+' V'+(y+12)+' H204 L196 '+(y+6)+' Z" fill="'+fill+'"/>':'<rect x="'+l+'" y="'+y+'" width="'+(right-l)+'" height="12" rx="4" fill="'+fill+'"/>';
  if(config.show_archived&&r.status==='archived')
    out+=`<path transform="translate(8 ${y})" d="M0 1H12V4H0Z M1 4V11H11V4 M4 7H8" fill="none" stroke="${muted}"><title>Archived</title></path>`;
- const peaks=new Map();
- if(config.show_commit_density&&r.commits&&!r.private){
-   const counts=new Map();
-   for(const d of r.commits){
-     if(d<Math.max(start,r.start)||d>=end||d>r.end)continue;
-     counts.set(d,(counts.get(d)||0)+1);
-   }
-   for(const [d,n] of counts){
-     const col=Math.min(right-2,l+2*Math.floor((x(d)-l)/2));
-     peaks.set(col,Math.max(n,peaks.get(col)||0));
-   }
-   if(peaks.size)out+=`<rect x="${l}" y="${y}" width="${right-l}" height="12" fill="${bg}" opacity=".75"/>`;
- }
  if(config.show_commit_gaps&&r.commits){const ds=[...new Set(r.commits)].sort((a,b)=>a-b);for(let j=1;j<ds.length;j++){if((ds[j]-ds[j-1])/86400000<config.inactivity_days)continue;const a=Math.max(l,x(ds[j-1])),b=Math.min(right,x(ds[j]));if(r.start<start&&ds[j-1]<start&&start<ds[j])
    out+=`<path d="M204 ${y} L196 ${y+6} L204 ${y+12} Z" fill="url(#preview-gap)" stroke="${blue}" stroke-opacity=".45"/>`;
  if(b>a)out+='<rect x="'+a+'" y="'+y+'" width="'+(b-a)+'" height="12" fill="url(#preview-gap)" stroke="'+blue+'"/>'}}
- for(const [col,n] of peaks){
-   const opacity=n>=10?1:n>=4?.65:.32;
-   out+=`<rect x="${col}" y="${y}" width="2" height="12" fill="${blue}" opacity="${opacity}"><title>Peak daily commits: ${n}</title></rect>`;
- }
  for(const {xx,c,lane,label,tag,date} of labels){const ly=y-5-lane*14;if(lane||Math.abs(xx-c)>1)out+='<path d="M'+xx+' '+y+' V'+(ly+3)+' H'+c+'" fill="none" stroke="'+muted+'" opacity=".6"/>';out+='<text x="'+c+'" y="'+ly+'" font-size="9" text-anchor="middle"><title>'+esc(tag)+' | '+new Date(date).toISOString().slice(0,10)+'</title>'+esc(label)+'</text>'}
  for(const [date,tags] of groups){const xx=x(date);
  if(config.highlight_major_releases&&tags.some(t=>!t.pre&&/^[vV]?[1-9][0-9]*[.]0[.]0$/.test(t.tag))){
@@ -166,7 +179,7 @@ $('owner').oninput=update;
 $('destination').oninput=update;
 $('load').onclick=async()=>{const owner=$('owner').value.trim();if(!/^[a-zA-Z0-9-]+$/.test(owner)){$('message').textContent='Enter a valid username.';return}$('load').disabled=true;$('message').textContent='Loading…';try{let result=[];for(let page=1;page<=100;page++){const res=await fetch('https://api.github.com/users/'+encodeURIComponent(owner)+'/repos?type=owner&per_page=100&page='+page);if(!res.ok)throw Error('GitHub API returned '+res.status);const batch=await res.json();result.push(...batch);if(batch.length<100)break;if(page===100)throw Error('Repository limit exceeded')}repos=[...result.filter(r=>!r.private&&!r.fork&&r.size>0).map(r=>({name:r.name,alias:r.name,selected:true,status:r.archived?'archived':'auto',start:Date.parse(r.created_at.slice(0,10)),end:Date.parse((r.pushed_at||r.created_at).slice(0,10))})),...repos.filter(r=>r.private)];drawRows();$('message').textContent='Loaded '+repos.filter(r=>!r.private).length+' public repositories.'}catch(e){$('message').textContent=e.message}finally{$('load').disabled=false}};
 $('add').onclick=()=>{const name=$('privateName').value.trim(),alias=$('alias').value.trim();if(!/^[A-Za-z0-9_.-]+$/.test(name)||name==='.'||name==='..'||!alias||repos.some(r=>r.name.toLowerCase()===name.toLowerCase())){$('message').textContent='Enter a unique repository name and public alias.';return}repos.push({name,alias,private:true,selected:true,status:'auto',start:Date.now()-30*86400000,end:Date.now()});$('privateName').value='';$('alias').value='';drawRows()};
-$('all').onclick=()=>{repos.forEach(r=>r.selected=true);drawRows()};$('none').onclick=()=>{repos.forEach(r=>r.selected=false);drawRows()};$('theme').onchange=update;$('showGaps').onchange=update;$('gapDays').oninput=update;for(const id of ['density','archives','majors','showReleases','showVersions','includePrereleases'])$(id).onchange=update;
+$('all').onclick=()=>{repos.forEach(r=>r.selected=true);drawRows()};$('none').onclick=()=>{repos.forEach(r=>r.selected=false);drawRows()};$('theme').onchange=update;$('showGaps').onchange=update;$('gapDays').oninput=update;for(const id of ['contrast','density','archives','majors','showReleases','showVersions','includePrereleases'])$(id).onchange=update;
 $('workflowDownload').onclick=()=>{const url=URL.createObjectURL(new Blob([$('workflow').value],{type:'text/yaml'}));const a=document.createElement('a');a.href=url;a.download='gittimeline.yml';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('markdownCopy').onclick=()=>copy('markdown');$('download').onclick=()=>{const url=URL.createObjectURL(new Blob([$('config').value],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='config.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 async function copy(id){try{await navigator.clipboard.writeText($(id).value);$('exportMessage').textContent='Copied.'}catch{$(id).select();$('exportMessage').textContent='Select and copy manually.'}}$('copy').onclick=()=>copy('config');$('copySecret').onclick=()=>copy('secret');
 async function copyName(name){try{await navigator.clipboard.writeText(name);$('exportMessage').textContent='Copied '+name+'.'}catch{$('exportMessage').textContent='Copy this name manually: '+name}}
