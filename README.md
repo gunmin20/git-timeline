@@ -55,13 +55,21 @@ Display the same project data in dark or light mode.
 
 ## Timeline periods
 
-GitTimeline v1.3.0 supports three options under **Period**. **Annual** shows the current UTC year by default or a year you choose. **Multi-year** includes both the start and end years. **All-time** covers the selected projects' dates and always includes the current UTC year.
+GitTimeline v1.4.0 supports three options under **Period**. **Annual** shows the current UTC year by default or a year you choose. **Multi-year** includes both the start and end years. **All-time** covers the selected projects' dates and always includes the current UTC year.
 
 ![Multi-year timeline with fictional projects](docs/assets/timeline-multi-year-dark.svg)
 
 [Light theme sample](docs/assets/timeline-multi-year-light.svg) · [Period configuration](docs/guide.md#timeline-periods)
 
-The example above uses fictional projects. The exported workflow uses `gunmin20/git-timeline@v1.3.0` and reads the selected period from `config.json`. Existing configurations without period or year settings still show the current UTC year.
+The example above uses fictional projects. The exported workflow uses `gunmin20/git-timeline@v1.4.0` and reads the selected period from `config.json`. Existing configurations without period or year settings still show the current UTC year.
+
+## Activity visualization
+
+A continuation triangle inherits hatching when a measured commit gap spans the left boundary. The following optional `config.json` settings default to `false`. In the configurator, use **Load activity details** to preview public activity.
+
+- `show_commit_density` shades public default-branch commits by UTC day (1–3, 4–9, 10+). Each two-pixel column shows its busiest day. Works independently of gap display. Private history stays unavailable.
+- `show_archived` adds a box icon beside archived projects.
+- `highlight_major_releases` marks stable releases such as v2.0.0 or 2.0.0 with a larger gold diamond when release markers are enabled.
 
 ## Web configurator
 
@@ -118,7 +126,7 @@ cd git-timeline
 python timeline.py YOUR_USERNAME --output timeline.svg --releases
 ```
 
-**GitHub Action:** use `gunmin20/git-timeline@v1.3.0` with the [example workflow](examples/use-gittimeline.example.yml).
+**GitHub Action:** use `gunmin20/git-timeline@v1.4.0` with the [example workflow](examples/use-gittimeline.example.yml).
 
 ## Documentation
 
