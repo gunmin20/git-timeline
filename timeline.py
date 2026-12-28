@@ -1,5 +1,6 @@
 """Generate an SVG timeline of public GitHub repositories."""
 import argparse
+from collections import Counter
 import json
 import os
 import re
@@ -179,6 +180,7 @@ def add_commit_gaps(owner, projects, threshold=30, bounds=None):
                 break
         else:
             raise RuntimeError("Commit pagination limit exceeded")
+        p["daily_commits"] = Counter(dates)
         if dates and (p.get("start") or start) < start:
             previous = api(f"{path}?until={date.fromordinal(start.toordinal()-1).isoformat()}T23:59:59Z&per_page=1")
             dates.extend(day(c["commit"]["committer"]["date"]) for c in previous)
@@ -224,7 +226,19 @@ def timeline_bounds(projects, config, today):
     return date(first, 1, 1), date(last+1, 1, 1)
 
 
-def render(projects, theme="dark", show_version_labels=True, bounds=None):
+def density_bins(counts, first, last, x, left, right):
+    """Keep the busiest UTC day in each two-pixel column."""
+    peaks = {}
+    for day_, count in counts.items():
+        if first <= day_ <= last:
+            column = min(right - 2, left + 2 * int((x(day_) - left) / 2))
+            peaks[column] = max(peaks.get(column, 0), count)
+    return sorted(peaks.items())
+
+
+def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
+           show_commit_density=False, show_archived=False, highlight_major_releases=False,
+           show_commit_gaps=True):
     bg, fg, muted, grid, blue, gold = ("#0d1117", "#e6edf3", "#9198a1", "#30363d", "#58a6ff", "#e3b341") if theme == "dark" else ("#ffffff", "#1f2328", "#59636e", "#d1d9e0", "#0969da", "#9a6700")
     today = datetime.now(timezone.utc).date()
     start, end = bounds or timeline_bounds(projects, {}, today)
@@ -290,7 +304,14 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None):
         rows.append((p, y, groups, labels))
         cursor = y + (30 if len(wrap_project_name(p['name'])) > 1 else 24)
     bottom = max(112, cursor)
-    height = bottom + 40
+    notes = []
+    if show_commit_density:
+        notes.append("Blue intensity · daily commits   1–3 / 4–9 / 10+")
+    if show_archived:
+        notes.append("Box · Archived")
+    if highlight_major_releases:
+        notes.append("Gold diamond · Major release")
+    height = bottom + (60 if notes else 40)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="820" height="{height}" viewBox="0 0 820 {height}" role="img" aria-label="Project development timeline">',
            f'<rect x="1" y="1" width="818" height="{height-2}" rx="12" fill="{bg}" stroke="{grid}"/>',
            f'<defs><pattern id="no-commits" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="{bg}"/><path d="M0 0V6" stroke="{blue}" stroke-width="2" opacity=".5"/></pattern></defs>',
@@ -313,6 +334,8 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None):
         out.append(f'<text x="{tx:.1f}" y="49" text-anchor="{"end" if tx > 750 else "start"}" font-size="10" fill="{gold}">Today</text>')
     for p, y, groups, labels in rows:
         name = p["name"]
+        if show_archived and (p.get("archived") or p.get("status") == "archived"):
+            out.append(f'<path transform="translate(8 {y})" d="M0 1H12V4H0Z M1 4V11H11V4 M4 7H8" fill="none" stroke="{muted}"><title>Archived</title></path>')
         lines = wrap_project_name(name)
         out.append(f'<text x="24" y="{y+10 if len(lines)==1 else y+3}" font-size="12"><title>{escape(name)}</title>')
         for i, line in enumerate(lines):
@@ -329,10 +352,21 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None):
                 out.append(f'<path d="M204 {y} H{right:.1f} V{y+12} H204 L196 {y+6} Z" fill="{blue}"><title>{period}</title></path>')
             else:
                 out.append(f'<rect x="{left:.1f}" y="{y}" width="{right-left:.1f}" height="12" rx="4" fill="{blue}"><title>{period}</title></rect>')
-            for gap_start, gap_end in p.get("commit_gaps", []):
+            bins = []
+            counts = p.get("daily_commits")
+            if show_commit_density and counts and not p.get("private"):
+                bins = density_bins(counts, max(first or start, start), min(last or end, end-date.resolution), x, left, right)
+                if bins:
+                    out.append(f'<rect x="{left:.1f}" y="{y}" width="{right-left:.1f}" height="12" fill="{bg}" opacity=".75"/>')
+            for gap_start, gap_end in (p.get("commit_gaps", []) if show_commit_gaps else []):
                 gl, gr = max(left, x(gap_start)), min(right, x(gap_end))
+                if first and first < start and gap_start < start < gap_end:
+                    out.append(f'<path d="M204 {y} L196 {y+6} L204 {y+12} Z" fill="url(#no-commits)" stroke="{blue}" stroke-opacity=".45"/>')
                 if gr > gl:
                     out.append(f'<rect x="{gl:.1f}" y="{y}" width="{gr-gl:.1f}" height="12" fill="url(#no-commits)" stroke="{blue}" stroke-opacity=".45"><title>No commits: {gap_start} to {gap_end}</title></rect>')
+            for column, count in bins:
+                opacity = 1 if count >= 10 else .65 if count >= 4 else .32
+                out.append(f'<rect x="{column:.1f}" y="{y}" width="2" height="12" fill="{blue}" opacity="{opacity}"><title>Peak daily commits: {count}</title></rect>')
         for xx, center, lane, label, tag, when in labels:
             ly = y - 5 - lane*14
             if lane or abs(xx-center) > 1:
@@ -341,6 +375,12 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None):
         for when, releases in groups.items():
             xx = x(when)
             title = escape(", ".join(f'{r["tag"]} ({r["date"]})' for r in releases))
+            if highlight_major_releases and any(
+                not r.get("prerelease") and re.fullmatch(r"[vV]?[1-9][0-9]*[.]0[.]0", r["tag"])
+                for r in releases
+            ):
+                out.append(f'<path d="M{xx:.1f} {y-1} l7 7 -7 7 -7 -7 Z" fill="{gold}" stroke="{fg}"><title>Major release: {title}</title></path>')
+                continue
             out.append(f'<path d="M{xx:.1f} {y} l6 6 -6 6 -6 -6 Z" fill="{bg}" stroke="{fg}" stroke-width="1.6"><title>{title} | {when}</title></path>')
         out.append(f'<line x1="24" x2="792" y1="{y+(25 if len(lines)>1 else 18)}" y2="{y+(25 if len(lines)>1 else 18)}" stroke="{grid}" opacity=".3"/>')
     if not rows:
@@ -351,6 +391,8 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None):
                 f'<rect x="190" y="{ly}" width="22" height="10" fill="url(#no-commits)" stroke="{blue}"/><text x="220" y="{ly+9}" font-size="11" fill="{muted}">No commits</text>',
                 f'<path d="M350 {ly} H372 V{ly+10} H350 L344 {ly+5} Z" fill="{blue}"/><text x="380" y="{ly+9}" font-size="11" fill="{muted}">Continued from earlier period</text>',
                 f'<path d="M635 {ly-2} l7 7 -7 7 -7 -7 Z" fill="{bg}" stroke="{fg}"/><text x="651" y="{ly+9}" font-size="11" fill="{muted}">Release</text>'])
+    if notes:
+        out.append(f'<text x="40" y="{bottom+48}" font-size="11" fill="{muted}">{"     |     ".join(notes)}</text>')
     return "\n".join(out + ["</g></svg>"]) + "\n"
 
 def main():
@@ -393,11 +435,16 @@ def main():
         if not isinstance(show_gaps, bool):
             raise ValueError("show_commit_gaps must be a boolean")
         bounds = timeline_bounds(projects, config, datetime.now(timezone.utc).date())
-        if show_gaps:
+        options = {key: config.get(key, False) for key in
+                   ("show_commit_density", "show_archived", "highlight_major_releases")}
+        for key, value in options.items():
+            if not isinstance(value, bool):
+                raise ValueError(f"{key} must be a boolean")
+        if show_gaps or options["show_commit_density"]:
             projects = add_commit_gaps(args.owner, projects, threshold, bounds)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
-    svg = render(projects, theme, config.get("show_version_labels", True), bounds)
+    svg = render(projects, theme, config.get("show_version_labels", True), bounds, show_commit_gaps=show_gaps, **options)
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(svg, encoding="utf-8")
