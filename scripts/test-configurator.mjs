@@ -76,11 +76,22 @@ try {
     assert.equal(download.suggestedFilename(), file);
     assert.equal(await readFile(await download.path(), "utf8"), await page.inputValue(source));
   }
+  for (const [id, key, legend] of [
+    ["density", "show_commit_density", "Blue intensity"],
+    ["archives", "show_archived", "Archived"],
+    ["majors", "highlight_major_releases", "Gold diamond"],
+  ]) {
+    assert.equal(JSON.parse(await page.inputValue("#config"))[key], false);
+    await page.check("#" + id);
+    assert.equal(JSON.parse(await page.inputValue("#config"))[key], true);
+    assert.ok((await page.textContent("#preview")).includes(legend));
+    await page.uncheck("#" + id);
+  }
   const workflow = parse(await page.inputValue("#workflow"));
   const example = parse(await readFile("examples/use-gittimeline.example.yml", "utf8"));
   assert.equal(workflow.jobs.timeline.steps[0].uses, example.jobs.timeline.steps[0].uses);
   for (const installer of [workflow, example]) {
-    assert.equal(installer.jobs.timeline.steps[1].uses, "gunmin20/git-timeline@v1.3.0");
+    assert.equal(installer.jobs.timeline.steps[1].uses, "gunmin20/git-timeline@v1.4.0");
   }
   assert.ok(Object.hasOwn(workflow.on, "workflow_dispatch"));
   assert.equal(workflow.permissions.contents, "write");
