@@ -420,7 +420,7 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
 
     def item(column, icon, label):
         x0 = (40, 258, 475)[column]
-        out.append(f'<g transform="translate({x0} {ly})">{icon}<text x="32" y="4">{label}</text></g>')
+        out.append(f'<g transform="translate({x0} {ly})">{icon}</g><text x="{x0+32}" y="{ly+4}">{label}</text>')
 
     item(0, f'<rect y="-5" width="22" height="10" rx="3" fill="{blue}"/>', "Project period")
     if show_commit_gaps:
