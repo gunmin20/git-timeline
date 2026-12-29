@@ -21,7 +21,7 @@ Visualize your GitHub development history with customizable, self-updating SVG t
 
 <br>
 
-<img src="docs/assets/timeline-dark.svg?v=2" alt="Example GitTimeline showing project development periods and release markers" width="820">
+<img src="docs/assets/timeline-dark.svg?v=15" alt="Example GitTimeline showing project development periods and release markers" width="820">
 
 <sub>Example SVG timeline with fictional project data.</sub>
 
@@ -51,17 +51,17 @@ Display the same project data in dark or light mode.
 
 | Dark theme | Light theme |
 | --- | --- |
-| ![Dark theme](docs/assets/timeline-dark.svg?v=2) | ![Light theme](docs/assets/timeline-light.svg?v=2) |
+| ![Dark theme](docs/assets/timeline-dark.svg?v=15) | ![Light theme](docs/assets/timeline-light.svg?v=15) |
 
 ## Timeline periods
 
-GitTimeline v1.4.0 supports three options under **Period**. **Annual** shows the current UTC year by default or a year you choose. **Multi-year** includes both the start and end years. **All-time** covers the selected projects' dates and always includes the current UTC year.
+GitTimeline v1.5.0 supports three options under **Period**. **Annual** shows the current UTC year by default or a year you choose. **Multi-year** includes both the start and end years. **All-time** covers the selected projects' dates and always includes the current UTC year.
 
 ![Multi-year timeline with fictional projects](docs/assets/timeline-multi-year-dark.svg)
 
 [Light theme sample](docs/assets/timeline-multi-year-light.svg) · [Period configuration](docs/guide.md#timeline-periods)
 
-The example above uses fictional projects. The exported workflow uses `gunmin20/git-timeline@v1.4.0` and reads the selected period from `config.json`. Existing configurations without period or year settings still show the current UTC year.
+The example above uses fictional projects. The exported workflow uses `gunmin20/git-timeline@v1.5.0` and reads the selected period from `config.json`. Existing configurations without period or year settings still show the current UTC year.
 
 ## Activity visualization
 
@@ -103,6 +103,8 @@ GitTimeline in use on [gunmin20's GitHub profile](https://github.com/gunmin20).
 5. In your repository, open **Actions → Update GitTimeline → Run workflow**. Wait for the workflow to finish and generate the SVG.
 6. Copy the Markdown provided by the configurator into your profile README.
 
+Keep the exported image line and its `<!-- gittimeline -->` comment together. In the same repository, the next workflow run updates the marked link to the commit containing the latest SVG. A separate image repository keeps the branch URL.
+
 Your timeline will then update automatically each day. You do not need to fork this repository or create a personal access token for public repositories.
 
 > If the workflow cannot commit the SVG, check that GitHub Actions is enabled and the workflow has `contents: write` permission. If you use a separate public SVG repository, upload the configuration and workflow there instead.
@@ -127,7 +129,7 @@ cd git-timeline
 python timeline.py YOUR_USERNAME --output timeline.svg --releases
 ```
 
-**GitHub Action:** use `gunmin20/git-timeline@v1.4.0` with the [example workflow](examples/use-gittimeline.example.yml).
+**GitHub Action:** use `gunmin20/git-timeline@v1.5.0` with the [example workflow](examples/use-gittimeline.example.yml).
 
 ## Documentation
 
