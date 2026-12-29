@@ -207,7 +207,7 @@ function drawPreview(selected,config){
  let ly=bottom+24;
  out+=`<line x1="24" x2="796" y1="${bottom+5}" y2="${bottom+5}" stroke="${grid}"/><g id="legend" fill="${muted}" font-size="12">`;
  function item(column,icon,label){
-   out+=`<g transform="translate(${[40,258,475][column]} ${ly})">${icon}<text x="32" y="4">${label}</text></g>`;
+   out+=`<g transform="translate(${[40,258,475][column]} ${ly})">${icon}</g><text x="${[72,290,507][column]}" y="${ly+4}">${label}</text>`;
  }
  item(0,`<rect y="-5" width="22" height="10" rx="3" fill="${blue}"/>`,'Project period');
  if(config.show_commit_gaps)item(1,`<rect y="-5" width="22" height="10" fill="url(#preview-gap)" stroke="${blue}"/>`,'No commits');
