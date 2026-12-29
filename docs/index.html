@@ -149,11 +149,9 @@ function drawPreview(selected,config){
  layout.push({r,y,groups,labels,summary,sep});
  cursor=sep+6;
  }
- const notes=[];
- if(config.show_commit_density)notes.push('Blue intensity · weekly commits   1–5 / 6–15 / 16–30 / 31–50 / 51+');
- if(config.show_archived)notes.push('Box · Archived');
- if(config.highlight_major_releases)notes.push('Gold diamond · Major release');
- const bottom=Math.max(112,cursor),h=bottom+(notes.length?60:40);
+ const markerRow=config.show_release_markers||config.show_archived;
+ const bottom=Math.max(112,cursor),h=bottom+40+(markerRow?23:0)+(config.show_commit_density?25:0);
+ const floor={soft:.45,balanced:.30,strong:.15}[config.density_style];
  let out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 '+h+'"><rect x="1" y="1" width="818" height="'+(h-2)+'" rx="12" fill="'+bg+'" stroke="'+grid+'"/><g fill="'+fg+'" font-family="Arial,sans-serif"><text x="24" y="27" font-size="19" font-weight="bold">Project Development Timeline</text><text x="24" y="44" font-size="12" fill="'+muted+'">'+(annual?first+' · Annual project activity':first+'–'+last+' · Project activity')+'</text>';
  out+='<defs><pattern id="preview-gap" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="'+bg+'"/><path d="M0 0V6" stroke="'+blue+'" stroke-width="2" opacity=".5"/></pattern></defs>';
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -172,7 +170,7 @@ function drawPreview(selected,config){
      totals.set(monday,(totals.get(monday)||0)+1);
      for(const delta of [-week,0,week])anchors.add(monday+delta);
    }
-   const floor={soft:.45,balanced:.30,strong:.15}[config.density_style];
+
    let stops='';
    for(const monday of [...anchors].sort((a,b)=>a-b)){
      const lo=Math.max(monday,start,r.start),hi=Math.min(monday+week,end,r.end+day);
@@ -206,9 +204,39 @@ function drawPreview(selected,config){
 
  out+='<line x1="24" x2="792" y1="'+sep+'" y2="'+sep+'" stroke="'+grid+'" opacity=".3"/>'});
  if(!rows.length)out+='<text x="24" y="98" font-size="13">No matching repositories.</text>';
- const ly=bottom+19;out+='<line x1="24" x2="796" y1="'+(bottom+5)+'" y2="'+(bottom+5)+'" stroke="'+grid+'"/><rect x="40" y="'+ly+'" width="22" height="10" rx="3" fill="'+blue+'"/><text x="70" y="'+(ly+9)+'" font-size="11" fill="'+muted+'">Project period</text><path d="M350 '+ly+' H372 V'+(ly+10)+' H350 L344 '+(ly+5)+' Z" fill="'+blue+'"/><text x="380" y="'+(ly+9)+'" font-size="11" fill="'+muted+'">Continued from earlier period</text>';
- out+='<rect x="190" y="'+ly+'" width="22" height="10" fill="url(#preview-gap)" stroke="'+blue+'"/><text x="220" y="'+(ly+9)+'" font-size="11" fill="'+muted+'">No commits</text><path d="M635 '+(ly-2)+' l7 7 -7 7 -7 -7 Z" fill="'+bg+'" stroke="'+fg+'"/><text x="651" y="'+(ly+9)+'" font-size="11" fill="'+muted+'">Release</text>';
- if(notes.length)out+='<text x="40" y="'+(bottom+48)+'" font-size="11" fill="'+muted+'">'+notes.join(' | ')+'</text>';
+ let ly=bottom+24;
+ out+=`<line x1="24" x2="796" y1="${bottom+5}" y2="${bottom+5}" stroke="${grid}"/><g id="legend" fill="${muted}" font-size="12">`;
+ function item(column,icon,label){
+   out+=`<g transform="translate(${[40,258,475][column]} ${ly})">${icon}</g><text x="${[72,290,507][column]}" y="${ly+4}">${label}</text>`;
+ }
+ item(0,`<rect y="-5" width="22" height="10" rx="3" fill="${blue}"/>`,'Project period');
+ if(config.show_commit_gaps)item(1,`<rect y="-5" width="22" height="10" fill="url(#preview-gap)" stroke="${blue}"/>`,'No commits');
+ item(config.show_commit_gaps?2:1,`<path d="M4 -5H22V5H4L-2 0Z" fill="${blue}"/>`,'Continued from earlier period');
+ if(markerRow){
+   ly+=23;
+   let column=0;
+   if(config.show_release_markers){
+     item(0,`<path d="M11 -4 l4 4 -4 4 -4 -4 Z" fill="${bg}" stroke="${fg}" stroke-width="1.6"/>`,config.highlight_major_releases?'Regular release':'Release');
+     column=1;
+     if(config.highlight_major_releases){
+       item(1,`<path d="M11 -7 l7 7 -7 7 -7 -7 Z" fill="${gold}" stroke="${fg}"/>`,'Major release');
+       column=2;
+     }
+   }
+   if(config.show_archived)item(column,`<path transform="translate(5 -6)" d="M0 1H12V4H0Z M1 4V11H11V4 M4 7H8" fill="none" stroke="${muted}"/>`,'Archived');
+ }
+ if(config.show_commit_density){
+   ly+=25;
+   out+=`<text x="40" y="${ly+4}">Weekly commits</text><defs><linearGradient id="weekly-scale">`;
+   const opacity=k=>(floor+(1-floor)*k/4).toFixed(4);
+   for(let k=0;k<5;k++)out+=`<stop offset="${k*25}%" stop-color="${blue}" stop-opacity="${opacity(k)}"/>`;
+   out+=`</linearGradient></defs><rect x="180" y="${ly-5}" width="160" height="10" rx="3" fill="url(#weekly-scale)"/>`;
+   ['1–5','6–15','16–30','31–50','51+'].forEach((label,k)=>{
+     const x0=367+86*k;
+     out+=`<rect x="${x0}" y="${ly-5}" width="17" height="10" rx="2" fill="${blue}" opacity="${opacity(k)}"/><text x="${x0+23}" y="${ly+4}">${label}</text>`;
+   });
+ }
+ out+='</g>';
  $('preview').innerHTML=out+'</g></svg>';
 }
 

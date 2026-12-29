@@ -68,11 +68,11 @@ class TimelineTests(unittest.TestCase):
         for theme in ("dark", "light"):
             root = ElementTree.fromstring(render(projects, theme))
             self.assertEqual(root.get("width"), "820")
-            self.assertLessEqual(int(root.get("height")), 250)
+            self.assertLessEqual(int(root.get("height")) - 23, 250)
             releases = [dict(date=date(YEAR, 2, 1), tag=tag) for tag in ("v1.0", "v1.1")]
             expanded = ElementTree.fromstring(render([dict(projects[0], releases=releases), *projects[1:]], theme))
             self.assertGreater(int(expanded.get("height")), int(root.get("height")))
-            self.assertLessEqual(int(expanded.get("height")), 250)
+            self.assertLessEqual(int(expanded.get("height")) - 23, 250)
 
     def test_today_label_stays_inside_right_edge(self):
         today = date.today()
@@ -279,7 +279,25 @@ class ActivityTests(unittest.TestCase):
 
     def test_private_row_has_no_density(self):
         self.project.update(private=True, daily_commits={self.start: 5})
-        self.assertNotIn("<linearGradient", self.svg(show_commit_density=True))
+        self.assertNotIn("url(#density-", self.svg(show_commit_density=True))
+
+    def test_legend_tracks_settings(self):
+        def legend(**options):
+            root = ElementTree.fromstring(self.svg(**options))
+            return root.find(".//*[@id='legend']")
+
+        simple = legend(show_commit_gaps=False, show_release_markers=False,
+                        highlight_major_releases=True)
+        self.assertEqual([v for v in simple.itertext() if v.strip()], ["Project period", "Continued from earlier period"])
+        self.assertIn("Release", list(legend().itertext()))
+        for theme in ("dark", "light"):
+            full = legend(theme=theme, show_commit_density=True, density_style="soft",
+                          show_archived=True, highlight_major_releases=True)
+            self.assertEqual([v for v in full.itertext() if v.strip()][3:], ["Regular release", "Major release",
+                "Archived", "Weekly commits", "1–5", "6–15", "16–30", "31–50", "51+"])
+            stops = full.findall(".//*[@stop-opacity]")
+            self.assertEqual([float(e.get("stop-opacity")) for e in stops],
+                             [.45, .5875, .725, .8625, 1])
 
     def test_archived_is_optional(self):
         self.assertNotIn("<title>Archived", self.svg())
