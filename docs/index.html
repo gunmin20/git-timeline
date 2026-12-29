@@ -110,13 +110,45 @@ function drawPreview(selected,config){
  const now=new Date(),year=now.getUTCFullYear(),[first,last]=bounds(selected,config),annual=first===last,start=Date.UTC(first,0,1),end=Date.UTC(last+1,0,1),showToday=year>=first&&year<=last,x=t=>204+588*(Math.min(end,Math.max(start,t))-start)/(end-start);
  const tx=x(Date.UTC(year,now.getUTCMonth(),now.getUTCDate()));
  const rows=selected.filter(r=>r.end>=start&&r.start<end).sort((a,b)=>a.start-b.start||a.name.localeCompare(b.name)),layout=[];let cursor=76;
- for(const r of rows){let groups=new Map();const lanes=[],labels=[];if(config.show_release_markers)for(const rel of r.releases||[]){if(rel.date<start||rel.date>=end||(!config.include_prereleases&&rel.pre))continue;if(!groups.has(rel.date))groups.set(rel.date,[]);groups.get(rel.date).push(rel)}
+ for(const r of rows){let groups=new Map();const lanes=[[],[]],labels=[];if(config.show_release_markers)for(const rel of r.releases||[]){if(rel.date<start||rel.date>=end||(!config.include_prereleases&&rel.pre))continue;if(!groups.has(rel.date))groups.set(rel.date,[]);groups.get(rel.date).push(rel)}
  const clustered=new Map();let anchor=null;for(const [date,releases] of [...groups].sort((a,b)=>b[0]-a[0])){if(anchor===null||x(anchor)-x(date)>=12){anchor=date;clustered.set(anchor,[])}clustered.get(anchor).push(...releases)}groups=clustered;
- if(config.show_version_labels)for(const [date,releases] of [...groups].sort((a,b)=>b[0]-a[0])){
- const ordered=[...releases].sort((a,b)=>b.date-a.date||(b.published||0)-(a.published||0)||(a.tag<b.tag?1:a.tag>b.tag?-1:0)),tag=ordered[0].tag,suffix=ordered.length>1?' +'+(ordered.length-1):'',width=s=>Array.from(s).reduce((n,c)=>n+(c.codePointAt(0)>127?12:7),0);
- let chars=Array.from(tag),label=tag;while(width(label+suffix)>252){chars.pop();label=chars.join('')+'...'}label+=suffix;
- const xx=x(date),w=width(label)+8;let c=Math.min(792-w/2,Math.max(204+w/2,xx));if(showToday&&c-w/2<tx+6&&c+w/2>tx-6){const candidates=[tx-6-w/2,tx+6+w/2].filter(v=>v>=204+w/2&&v<=792-w/2);if(candidates.length)c=candidates.sort((a,b)=>Math.abs(a-xx)-Math.abs(b-xx))[0]}const l=c-w/2,right=c+w/2;let lane=lanes.findIndex(intervals=>intervals.every(([a,b])=>right<=a||l>=b));if(lane<0)lane=lanes.length;if(lane>=2)continue;if(lane===lanes.length)lanes.push([]);lanes[lane].push([l,right]);labels.push({xx,c,lane,label,tag:ordered.map(r=>r.tag+' ('+new Date(r.date).toISOString().slice(0,10)+')').join(', '),date})}
- const y=cursor+Math.max(6,14*lanes.length+4);layout.push({r,y,groups,labels});cursor=y+(wrapProjectName(r.alias||r.name).length>1?30:24)}
+ const isMajor=t=>!t.pre&&/^[vV]?[1-9][0-9]*[.]0[.]0$/.test(t.tag);
+ const width=s=>Array.from(s).reduce((n,c)=>n+(c.codePointAt(0)>127?12:7),0);
+ const latest=groups.keys().next().value;
+ let summary='';
+ if(config.show_version_labels)for(const [date,releases] of groups){
+   const ordered=[...releases].sort((a,b)=>b.date-a.date||(b.published||0)-(a.published||0)||(a.tag<b.tag?1:a.tag>b.tag?-1:0));
+   const major=config.highlight_major_releases&&ordered.find(isMajor);
+   if(config.highlight_major_releases&&date===latest){
+     const count=[...groups.values()].reduce((n,list)=>n+list.length,0);
+     const version=ordered[0].tag;
+     summary=(width(version)>80?Array.from(version).slice(0,6).join('')+'...':version)+' · '+count+(count===1?' release':' releases');
+   }
+   if(config.highlight_major_releases&&date!==latest&&!major)continue;
+   const suffix=!config.highlight_major_releases&&ordered.length>1?' +'+(ordered.length-1):'';
+   let label=(major||ordered[0]).tag;
+   if(width(label+suffix)>224)label=Array.from(label).slice(0,16).join('')+'...';
+   label+=suffix;
+   const xx=x(date),w=width(label)+10;
+   let dir=xx>498?-1:1;
+   if(showToday&&dir*(tx-xx)>0&&dir*(tx-xx)<w+36&&xx-dir*(w+30)>=204&&xx-dir*(w+30)<=792)dir*=-1;
+   const far=xx+dir*(30+w),left=Math.min(xx,far),right=Math.max(xx,far);
+   if(far<204||far>792||(showToday&&dir*(tx-xx)>=26&&dir*(tx-xx)<=w+36))continue;
+   const pair=date===latest&&[...groups].some(([d,rs])=>xx>x(d)&&xx-x(d)<w+30&&(!config.highlight_major_releases||rs.some(isMajor)));
+   for(const lane of pair?[1,0]:[0,1]){
+     if(lanes[lane].every(([l,r])=>right<=l||left>=r)){
+       lanes[lane].push([left,right]);
+       labels.push({xx,dir,lane,label,ink:major?gold:fg});
+       break;
+     }
+   }
+ }
+ const wrapped=wrapProjectName(r.alias||r.name).length>1;
+ const y=cursor+(lanes[0].length?20:6);
+ const sep=y+Math.max(lanes[1].length?37:18,18+(wrapped?7:0)+(summary?14:0));
+ layout.push({r,y,groups,labels,summary,sep});
+ cursor=sep+6;
+ }
  const notes=[];
  if(config.show_commit_density)notes.push('Blue intensity · weekly commits   1–5 / 6–15 / 16–30 / 31–50 / 51+');
  if(config.show_archived)notes.push('Box · Archived');
@@ -127,7 +159,10 @@ function drawPreview(selected,config){
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  const ticks=annual?Array.from({length:12},(_,i)=>[Date.UTC(first,i,1),months[i]]):Array.from({length:Math.ceil((last-first+1)/Math.ceil((last-first+1)/12))},(_,i)=>{const y=first+i*Math.ceil((last-first+1)/12);return [Date.UTC(y,0,1),String(y)]});ticks.push([end,""]);for(let i=0;i<ticks.length;i++){const xx=x(ticks[i][0]);out+='<line x1="'+xx+'" x2="'+xx+'" y1="74" y2="'+bottom+'" stroke="'+grid+'" stroke-dasharray="3 4"/>';if(i<ticks.length-1)out+='<text x="'+((xx+x(ticks[i+1][0]))/2)+'" y="65" text-anchor="middle" font-size="11" fill="'+muted+'">'+ticks[i][1]+'</text>'}
  if(showToday)out+='<line id="today-marker" x1="'+tx+'" x2="'+tx+'" y1="74" y2="'+bottom+'" stroke="'+gold+'" stroke-dasharray="3 3"/><text x="'+tx+'" y="49" text-anchor="'+(tx>750?'end':'start')+'" font-size="10" fill="'+gold+'">Today</text>';
- layout.forEach(({r,y,groups,labels})=>{const l=Math.min(787,x(r.start)),right=Math.min(792,Math.max(l+5,x(r.end))),name=r.alias||r.name,lines=wrapProjectName(name);out+='<text x="24" y="'+(y+(lines.length===1?10:3))+'" font-size="12"><title>'+esc(name)+'</title>'+lines.map((line,j)=>'<tspan x="24" dy="'+(j?14:0)+'">'+esc(line)+'</tspan>').join('')+'</text>';
+ layout.forEach(({r,y,groups,labels,summary,sep})=>{const l=Math.min(787,x(r.start)),right=Math.min(792,Math.max(l+5,x(r.end))),name=r.alias||r.name,lines=wrapProjectName(name);out+='<text x="24" y="'+(y+(lines.length===1?10:3))+'" font-size="12"><title>'+esc(name)+'</title>'+lines.map((line,j)=>'<tspan x="24" dy="'+(j?14:0)+'">'+esc(line)+'</tspan>').join('')+'</text>';
+ if(showToday&&([...groups.keys()].some(d=>Math.abs(x(d)-tx)<=9)||labels.some(({dir,xx})=>dir*(tx-xx)>0&&dir*(tx-xx)<=30)))
+   out+=`<rect class="today-break" x="${tx-1}" y="${y-16}" width="2" height="44" fill="${bg}"/>`;
+ if(summary)out+=`<text x="24" y="${y+(lines.length>1?31:24)}" font-size="11" fill="${muted}">${esc(summary)}</text>`;
  let fill=blue;
  if(config.show_commit_density&&!r.private&&r.commits?.length){
    const day=86400000,week=7*day,totals=new Map(),anchors=new Set();
@@ -157,15 +192,19 @@ function drawPreview(selected,config){
  if(config.show_commit_gaps&&r.commits){const ds=[...new Set(r.commits)].sort((a,b)=>a-b);for(let j=1;j<ds.length;j++){if((ds[j]-ds[j-1])/86400000<config.inactivity_days)continue;const a=Math.max(l,x(ds[j-1])),b=Math.min(right,x(ds[j]));if(r.start<start&&ds[j-1]<start&&start<ds[j])
    out+=`<path d="M204 ${y} L196 ${y+6} L204 ${y+12} Z" fill="url(#preview-gap)" stroke="${blue}" stroke-opacity=".45"/>`;
  if(b>a)out+='<rect x="'+a+'" y="'+y+'" width="'+(b-a)+'" height="12" fill="url(#preview-gap)" stroke="'+blue+'"/>'}}
- for(const {xx,c,lane,label,tag,date} of labels){const ly=y-5-lane*14;if(lane||Math.abs(xx-c)>1)out+='<path d="M'+xx+' '+y+' V'+(ly+3)+' H'+c+'" fill="none" stroke="'+muted+'" opacity=".6"/>';out+='<text x="'+c+'" y="'+ly+'" font-size="9" text-anchor="middle"><title>'+esc(tag)+' | '+new Date(date).toISOString().slice(0,10)+'</title>'+esc(label)+'</text>'}
+ for(const {xx,dir,lane,label,ink} of labels){
+   const ly=y+(lane?24:-12);
+   out+=`<path d="M${xx} ${y+6} L${xx+dir*18} ${ly} H${xx+dir*26}" fill="none" stroke="${ink}" stroke-width="1"/>`;
+   out+=`<text x="${xx+dir*30}" y="${ly+4}" font-size="11" text-anchor="${dir<0?'end':'start'}" fill="${ink}">${esc(label)}</text>`;
+ }
  for(const [date,tags] of groups){const xx=x(date);
  if(config.highlight_major_releases&&tags.some(t=>!t.pre&&/^[vV]?[1-9][0-9]*[.]0[.]0$/.test(t.tag))){
    out+=`<path d="M${xx} ${y-1} l7 7 -7 7 -7 -7 Z" fill="${gold}" stroke="${fg}"><title>Major release: ${esc(tags.map(t=>t.tag).join(', '))}</title></path>`;
    continue;
  }
- out+='<path d="M'+xx+' '+y+' l6 6 -6 6 -6 -6 Z" fill="'+bg+'" stroke="'+fg+'" stroke-width="1.6"><title>'+esc(tags.map(r=>r.tag+' ('+new Date(r.date).toISOString().slice(0,10)+')').join(', '))+' | '+new Date(date).toISOString().slice(0,10)+'</title></path>'}
+ out+='<path d="M'+xx+' '+(y+2)+' l4 4 -4 4 -4 -4 Z" fill="'+bg+'" stroke="'+fg+'" stroke-width="1.6"><title>'+esc(tags.map(r=>r.tag+' ('+new Date(r.date).toISOString().slice(0,10)+')').join(', '))+' | '+new Date(date).toISOString().slice(0,10)+'</title></path>'}
 
- out+='<line x1="24" x2="792" y1="'+(y+(lines.length>1?25:18))+'" y2="'+(y+(lines.length>1?25:18))+'" stroke="'+grid+'" opacity=".3"/>'});
+ out+='<line x1="24" x2="792" y1="'+sep+'" y2="'+sep+'" stroke="'+grid+'" opacity=".3"/>'});
  if(!rows.length)out+='<text x="24" y="98" font-size="13">No matching repositories.</text>';
  const ly=bottom+19;out+='<line x1="24" x2="796" y1="'+(bottom+5)+'" y2="'+(bottom+5)+'" stroke="'+grid+'"/><rect x="40" y="'+ly+'" width="22" height="10" rx="3" fill="'+blue+'"/><text x="70" y="'+(ly+9)+'" font-size="11" fill="'+muted+'">Project period</text><path d="M350 '+ly+' H372 V'+(ly+10)+' H350 L344 '+(ly+5)+' Z" fill="'+blue+'"/><text x="380" y="'+(ly+9)+'" font-size="11" fill="'+muted+'">Continued from earlier period</text>';
  out+='<rect x="190" y="'+ly+'" width="22" height="10" fill="url(#preview-gap)" stroke="'+blue+'"/><text x="220" y="'+(ly+9)+'" font-size="11" fill="'+muted+'">No commits</text><path d="M635 '+(ly-2)+' l7 7 -7 7 -7 -7 Z" fill="'+bg+'" stroke="'+fg+'"/><text x="651" y="'+(ly+9)+'" font-size="11" fill="'+muted+'">Release</text>';
