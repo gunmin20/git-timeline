@@ -254,7 +254,7 @@ def is_major(r):
 
 def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
            show_commit_density=False, show_archived=False, highlight_major_releases=False,
-           show_commit_gaps=True, density_style="balanced"):
+           show_commit_gaps=True, density_style="balanced", show_release_markers=True):
     bg, fg, muted, grid, blue, gold = ("#0d1117", "#e6edf3", "#9198a1", "#30363d", "#58a6ff", "#e3b341") if theme == "dark" else ("#ffffff", "#1f2328", "#59636e", "#d1d9e0", "#0969da", "#9a6700")
     today = datetime.now(timezone.utc).date()
     start, end = bounds or timeline_bounds(projects, {}, today)
@@ -274,7 +274,7 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
     cursor = 76
     for p in projects:
         groups = {}
-        for release in p.get("releases", []):
+        for release in (p.get("releases", []) if show_release_markers else []):
             if start <= release["date"] < end:
                 groups.setdefault(release["date"], []).append(release)
         # Bound each cluster by the newest marker, not the previous member.
@@ -335,14 +335,8 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
         rows.append((p, y, groups, labels, summary, sep))
         cursor = sep + 6
     bottom = max(112, cursor)
-    notes = []
-    if show_commit_density:
-        notes.append("Blue intensity · weekly commits   1–5 / 6–15 / 16–30 / 31–50 / 51+")
-    if show_archived:
-        notes.append("Box · Archived")
-    if highlight_major_releases:
-        notes.append("Gold diamond · Major release")
-    height = bottom + (60 if notes else 40)
+    marker_row = show_release_markers or show_archived
+    height = bottom + 40 + 23 * marker_row + 25 * show_commit_density
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="820" height="{height}" viewBox="0 0 820 {height}" role="img" aria-label="Project development timeline">',
            f'<rect x="1" y="1" width="818" height="{height-2}" rx="12" fill="{bg}" stroke="{grid}"/>',
            f'<defs><pattern id="no-commits" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="{bg}"/><path d="M0 0V6" stroke="{blue}" stroke-width="2" opacity=".5"/></pattern></defs>',
@@ -420,14 +414,44 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
         out.append(f'<line x1="24" x2="792" y1="{sep}" y2="{sep}" stroke="{grid}" opacity=".3"/>')
     if not rows:
         out.append('<text x="24" y="98" font-size="13">No matching repositories.</text>')
-    ly = bottom + 19
-    out.extend([f'<line x1="24" x2="796" y1="{bottom+5}" y2="{bottom+5}" stroke="{grid}"/>',
-                f'<rect x="40" y="{ly}" width="22" height="10" rx="3" fill="{blue}"/><text x="70" y="{ly+9}" font-size="11" fill="{muted}">Project period</text>',
-                f'<rect x="190" y="{ly}" width="22" height="10" fill="url(#no-commits)" stroke="{blue}"/><text x="220" y="{ly+9}" font-size="11" fill="{muted}">No commits</text>',
-                f'<path d="M350 {ly} H372 V{ly+10} H350 L344 {ly+5} Z" fill="{blue}"/><text x="380" y="{ly+9}" font-size="11" fill="{muted}">Continued from earlier period</text>',
-                f'<path d="M635 {ly-2} l7 7 -7 7 -7 -7 Z" fill="{bg}" stroke="{fg}"/><text x="651" y="{ly+9}" font-size="11" fill="{muted}">Release</text>'])
-    if notes:
-        out.append(f'<text x="40" y="{bottom+48}" font-size="11" fill="{muted}">{"     |     ".join(notes)}</text>')
+    ly = bottom + 24
+    out.append(f'<line x1="24" x2="796" y1="{bottom+5}" y2="{bottom+5}" stroke="{grid}"/>')
+    out.append(f'<g id="legend" fill="{muted}" font-size="12">')
+
+    def item(column, icon, label):
+        x0 = (40, 258, 475)[column]
+        out.append(f'<g transform="translate({x0} {ly})">{icon}<text x="32" y="4">{label}</text></g>')
+
+    item(0, f'<rect y="-5" width="22" height="10" rx="3" fill="{blue}"/>', "Project period")
+    if show_commit_gaps:
+        item(1, f'<rect y="-5" width="22" height="10" fill="url(#no-commits)" stroke="{blue}"/>', "No commits")
+    item(2 if show_commit_gaps else 1, f'<path d="M4 -5H22V5H4L-2 0Z" fill="{blue}"/>', "Continued from earlier period")
+    if marker_row:
+        ly += 23
+        column = 0
+        if show_release_markers:
+            item(0, f'<path d="M11 -4 l4 4 -4 4 -4 -4 Z" fill="{bg}" stroke="{fg}" stroke-width="1.6"/>',
+                 "Regular release" if highlight_major_releases else "Release")
+            column = 1
+            if highlight_major_releases:
+                item(1, f'<path d="M11 -7 l7 7 -7 7 -7 -7 Z" fill="{gold}" stroke="{fg}"/>', "Major release")
+                column = 2
+        if show_archived:
+            item(column, f'<path transform="translate(5 -6)" d="M0 1H12V4H0Z M1 4V11H11V4 M4 7H8" fill="none" stroke="{muted}"/>', "Archived")
+    if show_commit_density:
+        ly += 25
+        floor = DENSITY_MIN[density_style]
+        out.append(f'<text x="40" y="{ly+4}">Weekly commits</text>')
+        out.append('<defs><linearGradient id="weekly-scale">')
+        for k in range(5):
+            out.append(f'<stop offset="{k*25}%" stop-color="{blue}" stop-opacity="{floor+(1-floor)*k/4:.4f}"/>')
+        out.append('</linearGradient></defs>')
+        out.append(f'<rect x="180" y="{ly-5}" width="160" height="10" rx="3" fill="url(#weekly-scale)"/>')
+        for k, label in enumerate(("1–5", "6–15", "16–30", "31–50", "51+")):
+            x0 = 367 + 86*k
+            out.append(f'<rect x="{x0}" y="{ly-5}" width="17" height="10" rx="2" fill="{blue}" opacity="{floor+(1-floor)*k/4:.4f}"/>')
+            out.append(f'<text x="{x0+23}" y="{ly+4}">{label}</text>')
+    out.append('</g>')
     return "\n".join(out + ["</g></svg>"]) + "\n"
 
 def main():
@@ -458,7 +482,8 @@ def main():
         for option in ("show_release_markers", "show_version_labels", "include_prereleases"):
             if not isinstance(config.get(option, True), bool):
                 raise ValueError(f"{option} must be a boolean")
-        if args.releases and config.get("show_release_markers", True):
+        markers = args.releases and config.get("show_release_markers", True)
+        if markers:
             projects = add_releases(args.owner, projects)
             if not config.get("include_prereleases", True):
                 for project in projects:
@@ -483,7 +508,8 @@ def main():
             projects = add_commit_gaps(args.owner, projects, threshold, bounds)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
-    svg = render(projects, theme, config.get("show_version_labels", True), bounds, show_commit_gaps=show_gaps, **options)
+    svg = render(projects, theme, config.get("show_version_labels", True), bounds,
+                 show_commit_gaps=show_gaps, show_release_markers=markers, **options)
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(svg, encoding="utf-8")
