@@ -1,48 +1,298 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="242" viewBox="0 0 820 242" role="img" aria-label="Project development timeline">
-<rect x="1" y="1" width="818" height="240" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="338" viewBox="0 0 820 338" role="img" aria-label="Project development timeline">
+<rect x="1" y="1" width="818" height="336" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
 <defs><pattern id="no-commits" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffffff"/><path d="M0 0V6" stroke="#0969da" stroke-width="2" opacity=".5"/></pattern></defs>
 <g font-family="Arial,sans-serif" fill="#1f2328">
 <text x="24" y="27" font-size="19" font-weight="bold">Project Development Timeline</text>
 <text x="24" y="44" font-size="12" fill="#59636e">2023–2025 · Project activity</text>
-<line x1="204.0" x2="204.0" y1="74" y2="202" stroke="#d1d9e0" stroke-dasharray="3 4"/>
+<line x1="204.0" x2="204.0" y1="74" y2="250" stroke="#d1d9e0" stroke-dasharray="3 4"/>
 <text x="301.9" y="65" text-anchor="middle" font-size="11" fill="#59636e">2023</text>
-<line x1="399.8" x2="399.8" y1="74" y2="202" stroke="#d1d9e0" stroke-dasharray="3 4"/>
+<line x1="399.8" x2="399.8" y1="74" y2="250" stroke="#d1d9e0" stroke-dasharray="3 4"/>
 <text x="498.0" y="65" text-anchor="middle" font-size="11" fill="#59636e">2024</text>
-<line x1="596.2" x2="596.2" y1="74" y2="202" stroke="#d1d9e0" stroke-dasharray="3 4"/>
+<line x1="596.2" x2="596.2" y1="74" y2="250" stroke="#d1d9e0" stroke-dasharray="3 4"/>
 <text x="694.1" y="65" text-anchor="middle" font-size="11" fill="#59636e">2025</text>
-<line x1="792" x2="792" y1="74" y2="202" stroke="#d1d9e0" stroke-dasharray="3 4"/>
-<text x="24" y="104" font-size="12"><title>Project 1</title>
+<line x1="792" x2="792" y1="74" y2="250" stroke="#d1d9e0" stroke-dasharray="3 4"/>
+<path transform="translate(8 96)" d="M0 1H12V4H0Z M1 4V11H11V4 M4 7H8" fill="none" stroke="#59636e"><title>Archived</title></path>
+<text x="24" y="106" font-size="12"><title>Project 1</title>
 <tspan x="24" dy="0">Project 1</tspan>
 </text>
-<path d="M204 94 H464.7 V106 H204 L196 100 Z" fill="#0969da"><title>2022-08-01 to 2024-05-01</title></path>
-<text x="453.5" y="89" font-size="9" text-anchor="middle"><title>v1.2.0 (2024-04-10) | 2024-04-10</title>v1.2.0</text>
-<text x="273.2" y="89" font-size="9" text-anchor="middle"><title>v1.0.0 (2023-05-10) | 2023-05-10</title>v1.0.0</text>
-<path d="M453.5 94 l6 6 -6 6 -6 -6 Z" fill="#ffffff" stroke="#1f2328" stroke-width="1.6"><title>v1.2.0 (2024-04-10) | 2024-04-10</title></path>
-<path d="M273.2 94 l6 6 -6 6 -6 -6 Z" fill="#ffffff" stroke="#1f2328" stroke-width="1.6"><title>v1.0.0 (2023-05-10) | 2023-05-10</title></path>
-<line x1="24" x2="792" y1="112" y2="112" stroke="#d1d9e0" opacity=".3"/>
-<text x="24" y="146" font-size="12"><title>Project 2</title>
+<text x="24" y="120" font-size="11" fill="#59636e">v1.2.0 · 2 releases</text>
+<defs><linearGradient id="density-96" gradientUnits="userSpaceOnUse" x1="204" x2="792">
+<stop offset="0.00045620" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.00410584" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.01049270" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.01687956" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.02326642" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.02965328" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.03604015" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.04242701" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.04881387" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.05520073" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.06158759" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.06797445" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.07436131" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.08074818" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.08713504" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.09352190" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.09990876" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.10629562" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.11268248" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.11906934" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.12545620" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.13184307" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.13822993" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.14461679" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.15100365" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.15739051" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.16377737" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.17016423" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.17655109" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.18293796" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.18932482" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.19571168" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.20209854" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.20848540" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.21487226" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.22125912" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.22764599" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.23403285" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.24041971" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.24680657" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.25319343" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.25958029" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.26596715" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.27235401" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.27874088" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.28512774" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.29151460" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.29790146" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.30428832" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.31067518" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.31706204" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.32344891" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.32983577" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.33622263" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.34260949" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.34899635" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.35538321" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.36177007" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.36815693" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.37454380" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.38093066" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.38731752" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.39370438" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.40009124" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.40647810" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.41286496" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.41925182" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.42563869" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.43202555" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.43841241" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.44297445" stop-color="#0969da" stop-opacity="0.6500"/>
+</linearGradient></defs>
+<path d="M204 96 H464.7 V108 H204 L196 102 Z" fill="url(#density-96)"><title>2022-08-01 to 2024-05-01</title></path>
+<path d="M453.5 102 L471.5 84 H479.5" fill="none" stroke="#1f2328" stroke-width="1"/>
+<text x="483.5" y="88" font-size="11" text-anchor="start" fill="#1f2328">v1.2.0</text>
+<path d="M273.2 102 L291.2 84 H299.2" fill="none" stroke="#b58a00" stroke-width="1"/>
+<text x="303.2" y="88" font-size="11" text-anchor="start" fill="#374151">v1.0.0</text>
+<path d="M453.5 98 l4 4 -4 4 -4 -4 Z" fill="#ffffff" stroke="#1f2328" stroke-width="1.6"><title>v1.2.0 (2024-04-10) | 2024-04-10</title></path>
+<path d="M273.2 95 l7 7 -7 7 -7 -7 Z" fill="#ffcc24" stroke="#1f2328"><title>Major release: v1.0.0 (2023-05-10)</title></path>
+<line x1="24" x2="792" y1="128" y2="128" stroke="#d1d9e0" opacity=".3"/>
+<text x="24" y="164" font-size="12"><title>Project 2</title>
 <tspan x="24" dy="0">Project 2</tspan>
 </text>
-<rect x="334.4" y="136" width="353.0" height="12" rx="4" fill="#0969da"><title>2023-09-01 to 2025-06-20</title></rect>
-<rect x="432.0" y="136" width="65.5" height="12" fill="url(#no-commits)" stroke="#0969da" stroke-opacity=".45"><title>No commits: 2024-03-01 to 2024-07-01</title></rect>
-<text x="687.4" y="131" font-size="9" text-anchor="middle"><title>v1.1.0 (2025-06-20) | 2025-06-20</title>v1.1.0</text>
-<text x="546.8" y="131" font-size="9" text-anchor="middle"><title>v1.0.0 (2024-10-01) | 2024-10-01</title>v1.0.0</text>
-<path d="M687.4 136 l6 6 -6 6 -6 -6 Z" fill="#ffffff" stroke="#1f2328" stroke-width="1.6"><title>v1.1.0 (2025-06-20) | 2025-06-20</title></path>
-<path d="M546.8 136 l6 6 -6 6 -6 -6 Z" fill="#ffffff" stroke="#1f2328" stroke-width="1.6"><title>v1.0.0 (2024-10-01) | 2024-10-01</title></path>
-<line x1="24" x2="792" y1="154" y2="154" stroke="#d1d9e0" opacity=".3"/>
-<text x="24" y="188" font-size="12"><title>Project 3</title>
+<text x="24" y="178" font-size="11" fill="#59636e">v1.1.0 · 2 releases</text>
+<defs><linearGradient id="density-154" gradientUnits="userSpaceOnUse" x1="204" x2="792">
+<stop offset="0.22308394" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.22764599" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.23403285" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.24041971" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.24680657" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.25319343" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.25958029" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.26596715" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.27235401" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.27874088" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.28512774" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.29151460" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.29790146" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.30428832" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.31067518" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.31706204" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.32344891" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.32983577" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.33622263" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.34260949" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.34899635" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.35538321" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.36177007" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.36815693" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.37454380" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.38093066" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.38731752" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.39370438" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.49589416" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.50228102" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.50866788" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.51505474" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.52144161" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.52782847" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.53421533" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.54060219" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.54698905" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.55337591" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.55976277" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.56614964" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.57253650" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.57892336" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.58531022" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.59169708" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.59808394" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.60447080" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.61085766" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.61724453" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.62363139" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.63001825" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.63640511" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.64279197" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.64917883" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.65556569" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.66195255" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.66833942" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.67472628" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.68111314" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.68750000" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.69388686" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.70027372" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.70666058" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.71304745" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.71943431" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.72582117" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.73220803" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.73859489" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.74498175" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.75136861" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.75775547" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.76414234" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.77052920" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.77691606" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.78330292" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.78968978" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.79607664" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.80246350" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.80885036" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.81523723" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.82071168" stop-color="#0969da" stop-opacity="0.3000"/>
+</linearGradient></defs>
+<rect x="334.4" y="154" width="353.0" height="12" rx="4" fill="url(#density-154)"><title>2023-09-01 to 2025-06-20</title></rect>
+<rect x="432.0" y="154" width="65.5" height="12" fill="url(#no-commits)" stroke="#0969da" stroke-opacity=".45"><title>No commits: 2024-03-01 to 2024-07-01</title></rect>
+<path d="M687.4 160 L669.4 142 H661.4" fill="none" stroke="#1f2328" stroke-width="1"/>
+<text x="657.4" y="146" font-size="11" text-anchor="end" fill="#1f2328">v1.1.0</text>
+<path d="M546.8 160 L528.8 142 H520.8" fill="none" stroke="#b58a00" stroke-width="1"/>
+<text x="516.8" y="146" font-size="11" text-anchor="end" fill="#374151">v1.0.0</text>
+<path d="M687.4 156 l4 4 -4 4 -4 -4 Z" fill="#ffffff" stroke="#1f2328" stroke-width="1.6"><title>v1.1.0 (2025-06-20) | 2025-06-20</title></path>
+<path d="M546.8 153 l7 7 -7 7 -7 -7 Z" fill="#ffcc24" stroke="#1f2328"><title>Major release: v1.0.0 (2024-10-01)</title></path>
+<line x1="24" x2="792" y1="186" y2="186" stroke="#d1d9e0" opacity=".3"/>
+<text x="24" y="222" font-size="12"><title>Project 3</title>
 <tspan x="24" dy="0">Project 3</tspan>
 </text>
-<rect x="538.2" y="178" width="231.2" height="12" rx="4" fill="#0969da"><title>2024-09-15 to 2025-11-20</title></rect>
-<path d="M769.5 178 V176 H767.0" fill="none" stroke="#59636e" opacity=".6"/>
-<text x="767.0" y="173" font-size="9" text-anchor="middle"><title>v1.0.0 (2025-11-20) | 2025-11-20</title>v1.0.0</text>
-<text x="620.3" y="173" font-size="9" text-anchor="middle"><title>v0.1.0 (2025-02-15) | 2025-02-15</title>v0.1.0</text>
-<path d="M769.5 178 l6 6 -6 6 -6 -6 Z" fill="#ffffff" stroke="#1f2328" stroke-width="1.6"><title>v1.0.0 (2025-11-20) | 2025-11-20</title></path>
-<path d="M620.3 178 l6 6 -6 6 -6 -6 Z" fill="#ffffff" stroke="#1f2328" stroke-width="1.6"><title>v0.1.0 (2025-02-15) | 2025-02-15</title></path>
-<line x1="24" x2="792" y1="196" y2="196" stroke="#d1d9e0" opacity=".3"/>
-<line x1="24" x2="796" y1="207" y2="207" stroke="#d1d9e0"/>
-<rect x="40" y="221" width="22" height="10" rx="3" fill="#0969da"/><text x="70" y="230" font-size="11" fill="#59636e">Project period</text>
-<rect x="190" y="221" width="22" height="10" fill="url(#no-commits)" stroke="#0969da"/><text x="220" y="230" font-size="11" fill="#59636e">No commits</text>
-<path d="M350 221 H372 V231 H350 L344 226 Z" fill="#0969da"/><text x="380" y="230" font-size="11" fill="#59636e">Continued from earlier period</text>
-<path d="M635 219 l7 7 -7 7 -7 -7 Z" fill="#ffffff" stroke="#1f2328"/><text x="651" y="230" font-size="11" fill="#59636e">Release</text>
+<text x="24" y="236" font-size="11" fill="#59636e">v1.0.0 · 2 releases</text>
+<defs><linearGradient id="density-212" gradientUnits="userSpaceOnUse" x1="204" x2="792">
+<stop offset="0.56888686" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.57253650" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.57892336" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.58531022" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.59169708" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.59808394" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.60447080" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.61085766" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.61724453" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.62363139" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.63001825" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.63640511" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.64279197" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.64917883" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.65556569" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.66195255" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.66833942" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.67472628" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.68111314" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.68750000" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.69388686" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.70027372" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.70666058" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.71304745" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.71943431" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.72582117" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.73220803" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.73859489" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.74498175" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.75136861" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.75775547" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.76414234" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.77052920" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.77691606" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.78330292" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.78968978" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.79607664" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.80246350" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.80885036" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.81523723" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.82162409" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.82801095" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.83439781" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.84078467" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.84717153" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="0.85355839" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.85994526" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.86633212" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="0.87271898" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.87910584" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.88549270" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.89187956" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.89826642" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.90465328" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.91104015" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.91742701" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.92381387" stop-color="#0969da" stop-opacity="1.0000"/>
+<stop offset="0.93020073" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.93658759" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.94297445" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="0.94936131" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.95574818" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="0.96076642" stop-color="#0969da" stop-opacity="0.3000"/>
+</linearGradient></defs>
+<rect x="538.2" y="212" width="231.2" height="12" rx="4" fill="url(#density-212)"><title>2024-09-15 to 2025-11-20</title></rect>
+<path d="M769.5 218 L751.5 200 H743.5" fill="none" stroke="#b58a00" stroke-width="1"/>
+<text x="739.5" y="204" font-size="11" text-anchor="end" fill="#374151">v1.0.0</text>
+<path d="M769.5 211 l7 7 -7 7 -7 -7 Z" fill="#ffcc24" stroke="#1f2328"><title>Major release: v1.0.0 (2025-11-20)</title></path>
+<path d="M620.3 214 l4 4 -4 4 -4 -4 Z" fill="#ffffff" stroke="#1f2328" stroke-width="1.6"><title>v0.1.0 (2025-02-15) | 2025-02-15</title></path>
+<line x1="24" x2="792" y1="244" y2="244" stroke="#d1d9e0" opacity=".3"/>
+<line x1="24" x2="796" y1="255" y2="255" stroke="#d1d9e0"/>
+<g id="legend" fill="#59636e" font-size="12">
+<g transform="translate(40 274)"><rect y="-5" width="22" height="10" rx="3" fill="#0969da"/></g><text x="72" y="278">Project period</text>
+<g transform="translate(258 274)"><rect y="-5" width="22" height="10" fill="url(#no-commits)" stroke="#0969da"/></g><text x="290" y="278">No commits</text>
+<g transform="translate(475 274)"><path d="M4 -5H22V5H4L-2 0Z" fill="#0969da"/></g><text x="507" y="278">Continued from earlier period</text>
+<g transform="translate(40 297)"><path d="M11 -4 l4 4 -4 4 -4 -4 Z" fill="#ffffff" stroke="#1f2328" stroke-width="1.6"/></g><text x="72" y="301">Regular release</text>
+<g transform="translate(258 297)"><path d="M11 -7 l7 7 -7 7 -7 -7 Z" fill="#ffcc24" stroke="#1f2328"/></g><text x="290" y="301">Major release</text>
+<g transform="translate(475 297)"><path transform="translate(5 -6)" d="M0 1H12V4H0Z M1 4V11H11V4 M4 7H8" fill="none" stroke="#59636e"/></g><text x="507" y="301">Archived</text>
+<text x="40" y="326">Weekly commits</text>
+<defs><linearGradient id="weekly-scale">
+<stop offset="0%" stop-color="#0969da" stop-opacity="0.3000"/>
+<stop offset="25%" stop-color="#0969da" stop-opacity="0.4750"/>
+<stop offset="50%" stop-color="#0969da" stop-opacity="0.6500"/>
+<stop offset="75%" stop-color="#0969da" stop-opacity="0.8250"/>
+<stop offset="100%" stop-color="#0969da" stop-opacity="1.0000"/>
+</linearGradient></defs>
+<rect x="180" y="317" width="160" height="10" rx="3" fill="url(#weekly-scale)"/>
+<rect x="367" y="317" width="17" height="10" rx="2" fill="#0969da" opacity="0.3000"/>
+<text x="390" y="326">1–5</text>
+<rect x="453" y="317" width="17" height="10" rx="2" fill="#0969da" opacity="0.4750"/>
+<text x="476" y="326">6–15</text>
+<rect x="539" y="317" width="17" height="10" rx="2" fill="#0969da" opacity="0.6500"/>
+<text x="562" y="326">16–30</text>
+<rect x="625" y="317" width="17" height="10" rx="2" fill="#0969da" opacity="0.8250"/>
+<text x="648" y="326">31–50</text>
+<rect x="711" y="317" width="17" height="10" rx="2" fill="#0969da" opacity="1.0000"/>
+<text x="734" y="326">51+</text>
+</g>
 </g></svg>

@@ -8,7 +8,7 @@ By default, GitTimeline shows public, non-empty repositories that are not forks.
 
 ## Timeline periods
 
-GitTimeline v1.3.0 reads the following period settings from `config.json`. Existing configurations with no period or year settings continue to show the current UTC year.
+GitTimeline v1.5.0 reads the following period settings from `config.json`. Existing configurations with no period or year settings continue to show the current UTC year.
 
 - **Annual** (`"period": "annual"`) is the default. Set `start_year` to display a specific year. The action ignores `end_year`. The configurator omits `start_year` for the current UTC year so the timeline advances each January.
 - **Multi-year** (`"period": "multi-year"`) includes both `start_year` and `end_year`. The configurator exports both values. In a hand-written configuration, each missing year defaults to the current UTC year.
@@ -27,14 +27,14 @@ Years must be integers from 100 to 9998; the start year cannot exceed the end ye
 
 Choose **Period** in the web configurator to preview and export these options. Reload activity details after changing the selected period. For local generation, pass the saved configuration to `python timeline.py YOUR_USERNAME --config config.json`. The [dark](assets/timeline-multi-year-dark.svg) and [light](assets/timeline-multi-year-light.svg) examples use fictional projects and can be regenerated with `python scripts/generate-multi-year-samples.py`.
 
-To upgrade an existing installation, change the GitTimeline step to `uses: gunmin20/git-timeline@v1.3.0` and commit the updated workflow. Keep `config.json` at the root of the repository that runs the workflow.
+To upgrade an existing installation, change the GitTimeline step to `uses: gunmin20/git-timeline@v1.5.0` and commit the updated workflow. Keep `config.json` at the root of the repository that runs the workflow.
 
 ## Profile integration
 
 Paste the Markdown exported by the configurator into your profile README, or adapt this example:
 
 ```markdown
-![Project timeline](https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_USERNAME/main/timeline.svg)
+![Project Development Timeline](https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_USERNAME/main/timeline.svg) <!-- gittimeline -->
 ```
 
 Adjust the repository and branch if needed. The configurator stores unchecked public repositories in an exclusion list so newly created eligible repositories appear automatically. Private project preview dates are illustrative. The browser never requests a token and is subject to unauthenticated GitHub API limits.
@@ -65,6 +65,9 @@ python timeline.py YOUR_USERNAME --config config.json
 - `theme`: dark or light; CLI --theme overrides this setting.
 - `projects`: per-repository display name and optional date overrides. Legacy status and color settings are accepted but no longer affect rendering.
 - `show_release_markers`, `show_version_labels`, `include_prereleases`: boolean options, default true.
+- `show_private_badge` publicly marks visible private aliases with locks. Private activity history stays excluded.
+- `show_archived` shows an archive icon. `highlight_major_releases` uses gold diamonds for stable major tags and adds a visible-period release summary when labels are enabled.
+- `show_commit_density` shades weekly public commits. Set `density_style` to `soft`, `balanced` (default), or `strong`. These visualization switches default to false.
 - `show_commit_gaps`: boolean, default true.
 - `inactivity_days`: minimum gap between observed default-branch commit dates, default 30 (1–366). Hatched intervals are bounded by two commits, not inferred from the last push. Other branches are not inspected.
 
@@ -72,13 +75,13 @@ Private repositories are excluded by default.
 
 ## Release markers and automation
 
-Run `python timeline.py YOUR_USERNAME --releases` to fetch published releases and draw diamond markers. Draft releases are excluded. Release tags appear above hollow diamonds. Same-day releases and releases whose diamonds overlap (less than 12 SVG units from the newest marker, approximately seven days for an annual view; a longer interval for broader ranges) share a marker and show the most recently published tag plus the number of additional releases (for example, `v1.1.4 +3`). Arbitrary tag names are supported. At most two label lanes are used per project; recent dates take priority, and all markers retain full tag and date tooltips.
+Run `python timeline.py YOUR_USERNAME --releases` to fetch published releases and draw diamond markers. Draft releases are excluded. Version labels use thin diagonal lines above or below their markers. Same-day releases and releases whose diamonds overlap (less than 12 SVG units from the newest marker, approximately seven days for an annual view; a longer interval for broader ranges) share a marker. With major highlighting disabled they show the most recently published tag plus the number of additional releases (for example, `v1.1.4 +3`). Arbitrary tag names are supported. At most two label lanes are used per project; recent dates take priority, and all markers retain full tag and date tooltips.
 
-The generated workflow runs daily at 03:17 UTC or on manual dispatch. It commits `timeline.svg` only when the image changes.
+The generated workflow runs daily at 03:17 UTC or on manual dispatch. It commits `timeline.svg` only when the image changes. For automatic cache refresh, install the updated workflow and paste the complete marked image line exactly as exported in the same repository’s root README.md. The next run pins that link to the SVG commit and later changes refresh it in a second commit pushed together with the image. Unmarked links and separate repositories keep their existing URLs. The stable `timeline.svg` remains available. Removing the marker stops automatic link changes. Restore the branch URL if you want an unpinned image.
 
 ## Reusable GitHub Action
 
-The [example workflow](../examples/use-gittimeline.example.yml) and the configurator both use `gunmin20/git-timeline@v1.3.0`. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
+The [example workflow](../examples/use-gittimeline.example.yml) and the configurator both use `gunmin20/git-timeline@v1.5.0`. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
 
 The [composite action](../action.yml) reads `config.json` when present and creates any missing directories for the output file. Use `contents: read` for generation alone. The commit step requires `contents: write`. The smoke test invokes the local action and checks its SVG output.
 

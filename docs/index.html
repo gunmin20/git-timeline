@@ -14,8 +14,8 @@
 <label><input type="checkbox" id="archives"> Mark archived repositories</label>
 <label><input type="checkbox" id="privateBadge"> Show a lock beside private aliases (visible to everyone)</label>
 <label><input type="checkbox" id="majors"> Highlight major releases</label>
-<label>Minimum inactivity days <input id="gapDays" type="number" min="1" max="366" value="30"></label><label><input type="checkbox" id="showReleases" checked> Show release markers</label><label><input type="checkbox" id="showVersions" checked> Show version labels</label><label><input type="checkbox" id="includePrereleases" checked> Include pre-releases</label><p id="periodCompatibility" role="status" hidden>The v1.4.0 workflow reads the selected period from config.json. Save it at the repository root.</p><p>Preview uses actual public repository dates and illustrative private dates. Use Load activity details to preview public releases and default-branch commit gaps and density. GitHub API limits apply.</p><button id="activity">Load activity details</button><p id="activityMessage" role="status"></p><div id="preview"></div></section>
-<section><h2>3. Install</h2><p>Download a ready-to-use GitHub Actions workflow and profile embed snippet. Save config.json at the repository root and gittimeline.yml in .github/workflows/. Commit both to main. In Actions, choose Update GitTimeline and Run workflow. After it succeeds, paste the Markdown into your profile README. The SVG must be publicly accessible.</p><div class="toolbar"><label>SVG repository (optional, defaults to your username)<input id="destination" placeholder="Repository name"></label><button class="primary" id="workflowDownload">Download workflow YAML</button><button id="markdownCopy">Copy profile Markdown</button></div><textarea id="workflow" readonly aria-label="Generated workflow YAML"></textarea><textarea id="markdown" readonly aria-label="Profile Markdown"></textarea></section><section><h2>4. Export</h2><p>Save config.json to the same profile repository where you add the generated workflow. This is where timeline.svg will be created. For private projects, copy the separate JSON into the TIMELINE_PRIVATE_PROJECTS secret and grant metadata access using TIMELINE_PRIVATE_TOKEN.</p><div class="toolbar"><button class="primary" id="download">Download config.json</button><button id="copy">Copy config</button></div><textarea id="config" readonly aria-label="Public configuration"></textarea><label>Private selection secret (keep confidential)</label><textarea id="secret" readonly aria-label="Private selection JSON"></textarea><button id="copySecret">Copy private selection</button><details><summary>Private repository setup</summary><ol><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token</a>. Select only the intended repositories and Metadata read-only access.</li><li>Open <a id="secretSettings" href="https://github.com/settings" target="_blank" rel="noopener noreferrer">destination repository Actions secrets</a>. Add <code>TIMELINE_PRIVATE_TOKEN</code> <button id="copyTokenName">Copy name</button> with the token value.</li><li>Add <code>TIMELINE_PRIVATE_PROJECTS</code> <button id="copyProjectsName">Copy name</button> with the JSON above.</li><li>Install the generated workflow and run it manually. Check logs for skipped private projects.</li></ol><p>Never paste a token into this page. Public SVGs reveal aliases and dates, including in Git history.</p></details><p id="exportMessage" role="status"></p></section></main>
+<label>Minimum inactivity days <input id="gapDays" type="number" min="1" max="366" value="30"></label><label><input type="checkbox" id="showReleases" checked> Show release markers</label><label><input type="checkbox" id="showVersions" checked> Show version labels</label><label><input type="checkbox" id="includePrereleases" checked> Include pre-releases</label><p id="periodCompatibility" role="status" hidden>The v1.5.0 workflow reads the selected period from config.json. Save it at the repository root.</p><p>Preview uses actual public repository dates and illustrative private dates. Use Load activity details to preview public releases and default-branch commit gaps and density. GitHub API limits apply.</p><button id="activity">Load activity details</button><p id="activityMessage" role="status"></p><div id="preview"></div></section>
+<section><h2>3. Install</h2><p>Download a ready-to-use GitHub Actions workflow and profile embed snippet. Save config.json at the repository root and gittimeline.yml in .github/workflows/. Commit both to main. In Actions, choose Update GitTimeline and Run workflow. After it succeeds, paste the Markdown into your profile README. Keep the gittimeline comment on the image line for automatic URL updates in the same repository. The SVG must be publicly accessible.</p><div class="toolbar"><label>SVG repository (optional, defaults to your username)<input id="destination" placeholder="Repository name"></label><button class="primary" id="workflowDownload">Download workflow YAML</button><button id="markdownCopy">Copy profile Markdown</button></div><textarea id="workflow" readonly aria-label="Generated workflow YAML"></textarea><textarea id="markdown" readonly aria-label="Profile Markdown"></textarea></section><section><h2>4. Export</h2><p>Save config.json to the same profile repository where you add the generated workflow. This is where timeline.svg will be created. For private projects, copy the separate JSON into the TIMELINE_PRIVATE_PROJECTS secret and grant metadata access using TIMELINE_PRIVATE_TOKEN.</p><div class="toolbar"><button class="primary" id="download">Download config.json</button><button id="copy">Copy config</button></div><textarea id="config" readonly aria-label="Public configuration"></textarea><label>Private selection secret (keep confidential)</label><textarea id="secret" readonly aria-label="Private selection JSON"></textarea><button id="copySecret">Copy private selection</button><details><summary>Private repository setup</summary><ol><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token</a>. Select only the intended repositories and Metadata read-only access.</li><li>Open <a id="secretSettings" href="https://github.com/settings" target="_blank" rel="noopener noreferrer">destination repository Actions secrets</a>. Add <code>TIMELINE_PRIVATE_TOKEN</code> <button id="copyTokenName">Copy name</button> with the token value.</li><li>Add <code>TIMELINE_PRIVATE_PROJECTS</code> <button id="copyProjectsName">Copy name</button> with the JSON above.</li><li>Install the generated workflow and run it manually. Check logs for skipped private projects.</li></ol><p>Never paste a token into this page. Public SVGs reveal aliases and dates, including in Git history.</p></details><p id="exportMessage" role="status"></p></section></main>
 <script>
 const $=id=>document.getElementById(id), colors={development:'#58a6ff','pre-release':'#a371f7',released:'#3fb950',paused:'#d29922',archived:'#8b949e'};
 let repos=[];const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -80,7 +80,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Generate timeline
-        uses: gunmin20/git-timeline@${config.show_private_badge||config.highlight_major_releases?'ed52f09cdda4d684295aee134afa0c48fc92f605':'v1.4.0'}
+        uses: gunmin20/git-timeline@v1.5.0
         with:
           owner: '${owner}'
           github-token: \${{ secrets.GITHUB_TOKEN }}
@@ -89,11 +89,36 @@ ${privateInputs.trimEnd()}\n      - name: Commit SVG
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add timeline.svg
+          export SVG_CHANGED=0
           if ! git diff --cached --quiet; then
             git commit -m "Update project timeline"
-            git push
+            export SVG_CHANGED=1
           fi
-`;$('workflow').value=validOwner?workflow:'';if(hasPrivate){$('exportMessage').textContent='Private projects selected: add TIMELINE_PRIVATE_TOKEN and TIMELINE_PRIVATE_PROJECTS as Actions secrets before running this workflow.';}$('markdown').value=!validOwner||!validDestination?'':'![Project Development Timeline](https://raw.githubusercontent.com/'+owner+'/'+destination+'/main/timeline.svg)';drawPreview(selected,config)}
+          export SVG_REV=$(git rev-parse HEAD)
+          python3 - <<'PYTHON'
+          import os, re
+          from pathlib import Path
+          readme = Path("README.md")
+          if not readme.is_file() or readme.is_symlink():
+              raise SystemExit
+          original = readme.read_bytes()
+          changed = os.environ["SVG_CHANGED"] == "1"
+          rev = os.environ["SVG_REV"].encode()
+          prefix = b"https://raw.githubusercontent.com/" + os.environ["GITHUB_REPOSITORY"].encode() + b"/"
+          marker = b"<!-- gittimeline -->"
+          ref = rb'(?:main|[a-f0-9]{40})' if changed else b'main'
+          pattern = rb'(?m)^(!\\[Project Development Timeline\\]\\()' + re.escape(prefix) + ref + rb'/timeline[.]svg\\) ' + marker + rb'(?=\\r?$)'
+          updated = re.sub(pattern, lambda m: m[1] + prefix + rev + b"/timeline.svg) " + marker, original)
+          if updated != original:
+              readme.write_bytes(updated)
+          PYTHON
+          if git ls-files --error-unmatch README.md >/dev/null 2>&1 && ! git diff --quiet -- README.md; then
+            git add README.md
+            git commit -m "Point profile at updated timeline SVG"
+            export SVG_CHANGED=1
+          fi
+          if [ "$SVG_CHANGED" = 1 ]; then git push; fi
+`;$('workflow').value=validOwner?workflow:'';if(hasPrivate){$('exportMessage').textContent='Private projects selected: add TIMELINE_PRIVATE_TOKEN and TIMELINE_PRIVATE_PROJECTS as Actions secrets before running this workflow.';}$('markdown').value=!validOwner||!validDestination?'':'![Project Development Timeline](https://raw.githubusercontent.com/'+owner+'/'+destination+'/main/timeline.svg)'+(owner.toLowerCase()===destination.toLowerCase()?' <!-- gittimeline -->':'');drawPreview(selected,config)}
 function wrapProjectName(name){
  const width=s=>Array.from(s).reduce((n,c)=>n+(c.codePointAt(0)>127?12:" ilI.,:;!|' ".includes(c)?3:"MW@%".includes(c)?10:/[A-Z]/.test(c)?7:6),0);
  name=name.trim();const limit=170;if(width(name)<=limit)return [name];

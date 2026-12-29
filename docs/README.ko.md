@@ -21,7 +21,7 @@
 
 <br>
 
-<img src="assets/timeline-dark.svg?v=2" alt="프로젝트 개발 기간과 릴리스 표시를 보여주는 GitTimeline 예시" width="820">
+<img src="assets/timeline-dark.svg?v=15" alt="프로젝트 개발 기간과 릴리스 표시를 보여주는 GitTimeline 예시" width="820">
 
 <sub>가상의 프로젝트 데이터를 사용한 SVG 타임라인 예시.</sub>
 
@@ -51,17 +51,17 @@ GitHub 프로필, 포트폴리오 웹사이트 및 프로젝트 문서에 사용
 
 | 다크 테마 | 라이트 테마 |
 | --- | --- |
-| ![다크 테마](assets/timeline-dark.svg?v=2) | ![라이트 테마](assets/timeline-light.svg?v=2) |
+| ![다크 테마](assets/timeline-dark.svg?v=15) | ![라이트 테마](assets/timeline-light.svg?v=15) |
 
 ## 타임라인 기간
 
-GitTimeline v1.4.0에서는 **Period**에서 세 가지 표시 방식을 선택할 수 있습니다. **단일 연도(Annual)**는 기본적으로 현재 UTC 연도를 표시하며 원하는 연도를 지정할 수도 있습니다. **다중 연도(Multi-year)**는 시작 연도와 종료 연도를 모두 포함합니다. **전체 기간(All-time)**은 선택한 프로젝트의 날짜와 현재 UTC 연도를 모두 포함합니다.
+GitTimeline v1.5.0에서는 **Period**에서 세 가지 표시 방식을 선택할 수 있습니다. **단일 연도(Annual)**는 기본적으로 현재 UTC 연도를 표시하며 원하는 연도를 지정할 수도 있습니다. **다중 연도(Multi-year)**는 시작 연도와 종료 연도를 모두 포함합니다. **전체 기간(All-time)**은 선택한 프로젝트의 날짜와 현재 UTC 연도를 모두 포함합니다.
 
 ![가상 프로젝트를 사용한 다중 연도 타임라인](assets/timeline-multi-year-dark.svg)
 
 [라이트 테마 예시](assets/timeline-multi-year-light.svg) · [기간 설정 방법](guide.md#timeline-periods)
 
-위 예시는 가상의 프로젝트를 사용합니다. 내보낸 워크플로는 `gunmin20/git-timeline@v1.4.0`을 사용하며 `config.json`에서 선택한 기간을 읽습니다. 기간과 연도를 지정하지 않은 기존 설정은 이전과 같이 현재 UTC 연도를 표시합니다.
+위 예시는 가상의 프로젝트를 사용합니다. 내보낸 워크플로는 `gunmin20/git-timeline@v1.5.0`을 사용하며 `config.json`에서 선택한 기간을 읽습니다. 기간과 연도를 지정하지 않은 기존 설정은 이전과 같이 현재 UTC 연도를 표시합니다.
 
 ## 활동 시각화
 
@@ -103,6 +103,8 @@ GitTimeline v1.4.0에서는 **Period**에서 세 가지 표시 방식을 선택�
 5. 자신의 저장소에서 **Actions → Update GitTimeline → Run workflow**를 실행합니다. 워크플로가 완료되어 SVG가 생성될 때까지 기다립니다.
 6. 웹 설정 도구에서 제공하는 Markdown을 프로필 README에 붙여 넣습니다.
 
+이미지와 `<!-- gittimeline -->` 주석을 같은 줄에 유지하세요. 같은 저장소에서 실행되는 워크플로는 다음 실행부터 해당 링크를 최신 SVG가 담긴 커밋 주소로 갱신합니다. 별도 이미지 저장소를 사용하면 브랜치 주소가 유지됩니다.
+
 이후 타임라인은 매일 자동으로 갱신됩니다. 공개 저장소를 사용하는 경우 이 저장소를 포크하거나 개인 액세스 토큰을 생성할 필요가 없습니다.
 
 > 워크플로가 SVG를 커밋하지 못한다면 GitHub Actions가 활성화되어 있는지, 워크플로에 `contents: write` 권한이 있는지 확인하세요. SVG를 별도의 공개 저장소에 보관한다면 설정 및 워크플로 파일도 해당 저장소에 업로드하세요.
@@ -127,7 +129,7 @@ cd git-timeline
 python timeline.py YOUR_USERNAME --output timeline.svg --releases
 ```
 
-**GitHub Action:** [예제 워크플로](../examples/use-gittimeline.example.yml)와 함께 `gunmin20/git-timeline@v1.4.0`을 사용하세요.
+**GitHub Action:** [예제 워크플로](../examples/use-gittimeline.example.yml)와 함께 `gunmin20/git-timeline@v1.5.0`을 사용하세요.
 
 ## 문서
 
