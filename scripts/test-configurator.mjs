@@ -80,16 +80,23 @@ try {
     assert.equal(download.suggestedFilename(), file);
     assert.equal(await readFile(await download.path(), "utf8"), await page.inputValue(source));
   }
+  const legendText = () => page.textContent("#preview #legend");
+  assert.doesNotMatch(await legendText(), /No commits|release/i);
+  await page.check("#majors");
+  assert.doesNotMatch(await legendText(), /Major release/);
+  await page.uncheck("#majors");
+  await page.check("#showReleases");
   for (const [id, key, legend] of [
-    ["density", "show_commit_density", "Blue intensity"],
+    ["density", "show_commit_density", "Weekly commits"],
     ["archives", "show_archived", "Archived"],
-    ["majors", "highlight_major_releases", "Gold diamond"],
+    ["majors", "highlight_major_releases", "Major release"],
   ]) {
     assert.equal(JSON.parse(await page.inputValue("#config"))[key], false);
     await page.check("#" + id);
     assert.equal(JSON.parse(await page.inputValue("#config"))[key], true);
-    assert.ok((await page.textContent("#preview")).includes(legend));
+    assert.ok((await legendText()).includes(legend));
     await page.uncheck("#" + id);
+    assert.ok(!(await legendText()).includes(legend));
   }
   assert.ok(await page.isDisabled("#contrast"));
   await page.check("#density");
@@ -99,7 +106,9 @@ try {
   for (const [style, opacity] of [["soft", "0.4500"], ["balanced", "0.3000"], ["strong", "0.1500"]]) {
     await page.selectOption("#contrast", style);
     assert.equal(JSON.parse(await page.inputValue("#config")).density_style, style);
-    assert.equal(await page.locator("#preview stop").first().getAttribute("stop-opacity"), opacity);
+    assert.equal(await page.locator("#weekly-scale stop").count(), 5);
+    assert.equal(await page.locator("#weekly-scale stop").first().getAttribute("stop-opacity"), opacity);
+    assert.equal(await page.locator("#preview linearGradient[id^=density-] stop").first().getAttribute("stop-opacity"), opacity);
   }
   await page.uncheck("#density");
   assert.equal(await page.locator("#preview stop").count(), 0);
