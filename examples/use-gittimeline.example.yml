@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Generate timeline
-        uses: gunmin20/git-timeline@v1.4.0
+        uses: gunmin20/git-timeline@v1.5.0
         with:
           owner: ${{ github.repository_owner }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -24,7 +24,32 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add timeline.svg
+          export SVG_CHANGED=0
           if ! git diff --cached --quiet; then
             git commit -m "Update project timeline"
-            git push
+            export SVG_CHANGED=1
           fi
+          export SVG_REV=$(git rev-parse HEAD)
+          python3 - <<'PYTHON'
+          import os, re
+          from pathlib import Path
+          readme = Path("README.md")
+          if not readme.is_file() or readme.is_symlink():
+              raise SystemExit
+          original = readme.read_bytes()
+          changed = os.environ["SVG_CHANGED"] == "1"
+          rev = os.environ["SVG_REV"].encode()
+          prefix = b"https://raw.githubusercontent.com/" + os.environ["GITHUB_REPOSITORY"].encode() + b"/"
+          marker = b"<!-- gittimeline -->"
+          ref = rb'(?:main|[a-f0-9]{40})' if changed else b'main'
+          pattern = rb'(?m)^(!\[Project Development Timeline\]\()' + re.escape(prefix) + ref + rb'/timeline[.]svg\) ' + marker + rb'(?=\r?$)'
+          updated = re.sub(pattern, lambda m: m[1] + prefix + rev + b"/timeline.svg) " + marker, original)
+          if updated != original:
+              readme.write_bytes(updated)
+          PYTHON
+          if git ls-files --error-unmatch README.md >/dev/null 2>&1 && ! git diff --quiet -- README.md; then
+            git add README.md
+            git commit -m "Point profile at updated timeline SVG"
+            export SVG_CHANGED=1
+          fi
+          if [ "$SVG_CHANGED" = 1 ]; then git push; fi
