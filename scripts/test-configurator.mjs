@@ -113,10 +113,12 @@ try {
   await page.uncheck("#density");
   assert.equal(await page.locator("#preview stop").count(), 0);
   const workflow = parse(await page.inputValue("#workflow"));
+  assert.ok((await page.inputValue("#markdown")).endsWith(" <!-- gittimeline -->"));
   const example = parse(await readFile("examples/use-gittimeline.example.yml", "utf8"));
   assert.equal(workflow.jobs.timeline.steps[0].uses, example.jobs.timeline.steps[0].uses);
+  assert.equal(workflow.jobs.timeline.steps[2].run, example.jobs.timeline.steps[2].run);
   for (const installer of [workflow, example]) {
-    assert.equal(installer.jobs.timeline.steps[1].uses, "gunmin20/git-timeline@v1.4.0");
+    assert.equal(installer.jobs.timeline.steps[1].uses, "gunmin20/git-timeline@v1.5.0");
   }
   assert.ok(Object.hasOwn(workflow.on, "workflow_dispatch"));
   assert.equal(workflow.permissions.contents, "write");
@@ -131,7 +133,7 @@ try {
   assert.deepEqual(JSON.parse(await page.inputValue("#secret")), {"hidden-fixture":"Alias"});
   assert.doesNotMatch(await legendText(), /Private/);
   await page.check("#privateBadge");
-  assert.match(await page.inputValue("#workflow"), /git-timeline@ed52f09cdda4d684295aee134afa0c48fc92f605/);
+  assert.match(await page.inputValue("#workflow"), /git-timeline@v1[.]5[.]0/);
   assert.equal(JSON.parse(await page.inputValue("#config")).show_private_badge, true);
   assert.match(await legendText(), /Private/);
   assert.equal(await page.locator('#preview path[d^="M3 5V3.7"]').count(), 2);
