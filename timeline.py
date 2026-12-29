@@ -248,6 +248,10 @@ def weekly_stops(counts, start, end, first, last, mode):
         yield offset, floor + (1 - floor) * level / 4
 
 
+def is_major(r):
+    return not r.get("prerelease") and re.fullmatch(r"[vV]?[1-9][0-9]*[.]0[.]0", r["tag"])
+
+
 def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
            show_commit_density=False, show_archived=False, highlight_major_releases=False,
            show_commit_gaps=True, density_style="balanced"):
@@ -282,39 +286,54 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
                 clustered[anchor] = []
             clustered[anchor].extend(groups[when])
         groups = clustered
-        lanes = []
+        lanes = [[], []]
         labels = []
-        # Prioritize recent dates; retain every marker and its full tooltip.
-        for when, releases in sorted(groups.items(), reverse=True):
+        summary = ""
+        latest = next(iter(groups), None)
+        for when, releases in groups.items():
             if not show_version_labels:
                 break
             xx = x(when)
             ordered = sorted(releases, key=lambda r: (r["date"], r.get("published_at", ""), r["tag"]), reverse=True)
-            tag = ordered[0]["tag"]
-            suffix = f" +{len(ordered)-1}" if len(ordered) > 1 else ""
-            label = tag
-            while text_width(label + suffix) > 252:
-                label = label[:-4] + "..." if label.endswith("...") else label[:-1] + "..."
-            label += suffix
-            width = text_width(label) + 8
-            center = min(792 - width/2, max(204 + width/2, xx))
-            if show_today and center-width/2 < tx+6 and center+width/2 > tx-6:
-                candidates = [v for v in (tx-6-width/2, tx+6+width/2)
-                              if 204+width/2 <= v <= 792-width/2]
-                if candidates:
-                    center = min(candidates, key=lambda v: abs(v-xx))
-            left, right = center-width/2, center+width/2
-            lane = next((i for i, intervals in enumerate(lanes)
-                         if all(right <= l or left >= r for l, r in intervals)), len(lanes))
-            if lane >= 2:
+            major = highlight_major_releases and any(map(is_major, ordered))
+            if highlight_major_releases and when == latest:
+                count = sum(map(len, groups.values()))
+                version = ordered[0]["tag"]
+                if text_width(version) > 80:
+                    version = version[:6] + "..."
+                summary = f"{version} · {count} release" + ("s" if count != 1 else "")
+            if highlight_major_releases and when != latest and not major:
                 continue
-            if lane == len(lanes):
-                lanes.append([])
-            lanes[lane].append((left, right))
-            labels.append((xx, center, lane, label, ", ".join(f'{r["tag"]} ({r["date"]})' for r in ordered), when))
-        y = cursor + max(6, 14 * len(lanes) + 4)
-        rows.append((p, y, groups, labels))
-        cursor = y + (30 if len(wrap_project_name(p['name'])) > 1 else 24)
+            label = next(filter(is_major, ordered))["tag"] if major else ordered[0]["tag"]
+            suffix = f" +{len(ordered)-1}" if not highlight_major_releases and len(ordered) > 1 else ""
+            if text_width(label + suffix) > 224:
+                label = label[:16] + "..."
+            label += suffix
+            width = text_width(label) + 10
+            # Reserve the whole connector and label, including the elbow.
+            direction = -1 if xx > 498 else 1
+            if show_today and 0 < direction * (tx - xx) < width + 36:
+                if 204 <= xx - direction * (width + 30) <= 792:
+                    direction *= -1
+            edge = xx + direction * 30
+            far = edge + direction * width
+            left, right = sorted((xx, far))
+            if not 204 <= far <= 792 or (show_today and 26 <= direction*(tx-xx) <= width+36):
+                continue
+            # Most recent marker goes below when a nearby major is above.
+            pair = when == latest and any(0 < xx-x(d) < width+30 and
+                                          (not highlight_major_releases or any(map(is_major, rs)))
+                                          for d, rs in groups.items())
+            for lane in ((1, 0) if pair else (0, 1)):
+                if all(right <= l or left >= r for l, r in lanes[lane]):
+                    lanes[lane].append((left, right))
+                    labels.append((xx, direction, lane, label, gold if major else fg))
+                    break
+        wrapped = len(wrap_project_name(p["name"])) > 1
+        y = cursor + (20 if lanes[0] else 6)
+        sep = y + max(37 if lanes[1] else 18, 18 + 7*wrapped + 14*bool(summary))
+        rows.append((p, y, groups, labels, summary, sep))
+        cursor = sep + 6
     bottom = max(112, cursor)
     notes = []
     if show_commit_density:
@@ -344,7 +363,11 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
     if show_today:
         out.append(f'<line id="today-marker" x1="{tx:.1f}" x2="{tx:.1f}" y1="74" y2="{bottom}" stroke="{gold}" stroke-dasharray="3 3"/>')
         out.append(f'<text x="{tx:.1f}" y="49" text-anchor="{"end" if tx > 750 else "start"}" font-size="10" fill="{gold}">Today</text>')
-    for p, y, groups, labels in rows:
+    for p, y, groups, labels, summary, sep in rows:
+        # Interrupt Today only where a marker or its leader crosses it.
+        if show_today and (any(abs(x(d)-tx) <= 9 for d in groups) or
+                           any(0 < direction*(tx-xx) <= 30 for xx, direction, *_ in labels)):
+            out.append(f'<rect class="today-break" x="{tx-1:.1f}" y="{y-16}" width="2" height="44" fill="{bg}"/>')
         name = p["name"]
         if show_archived and (p.get("archived") or p.get("status") == "archived"):
             out.append(f'<path transform="translate(8 {y})" d="M0 1H12V4H0Z M1 4V11H11V4 M4 7H8" fill="none" stroke="{muted}"><title>Archived</title></path>')
@@ -353,6 +376,8 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
         for i, line in enumerate(lines):
             out.append(f'<tspan x="24" dy="{0 if i==0 else 14}">{escape(line)}</tspan>')
         out.append('</text>')
+        if summary:
+            out.append(f'<text x="24" y="{y+(31 if len(lines)>1 else 24)}" font-size="11" fill="{muted}">{escape(summary)}</text>')
         first, last = p.get("start"), p.get("end")
         if first is None and last is None:
             out.append(f'<text x="224" y="{y+10}" font-size="11" fill="{muted}">Dates unavailable</text>')
@@ -380,22 +405,19 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
                     out.append(f'<path d="M204 {y} L196 {y+6} L204 {y+12} Z" fill="url(#no-commits)" stroke="{blue}" stroke-opacity=".45"/>')
                 if gr > gl:
                     out.append(f'<rect x="{gl:.1f}" y="{y}" width="{gr-gl:.1f}" height="12" fill="url(#no-commits)" stroke="{blue}" stroke-opacity=".45"><title>No commits: {gap_start} to {gap_end}</title></rect>')
-        for xx, center, lane, label, tag, when in labels:
-            ly = y - 5 - lane*14
-            if lane or abs(xx-center) > 1:
-                out.append(f'<path d="M{xx:.1f} {y} V{ly+3} H{center:.1f}" fill="none" stroke="{muted}" opacity=".6"/>')
-            out.append(f'<text x="{center:.1f}" y="{ly}" font-size="9" text-anchor="middle"><title>{escape(tag)} | {when}</title>{escape(label)}</text>')
+        for xx, direction, lane, label, ink in labels:
+            ly = y + (24 if lane else -12)
+            anchor = "end" if direction < 0 else "start"
+            out.append(f'<path d="M{xx:.1f} {y+6} L{xx+direction*18:.1f} {ly} H{xx+direction*26:.1f}" fill="none" stroke="{ink}" stroke-width="1"/>')
+            out.append(f'<text x="{xx+direction*30:.1f}" y="{ly+4}" font-size="11" text-anchor="{anchor}" fill="{ink}">{escape(label)}</text>')
         for when, releases in groups.items():
             xx = x(when)
             title = escape(", ".join(f'{r["tag"]} ({r["date"]})' for r in releases))
-            if highlight_major_releases and any(
-                not r.get("prerelease") and re.fullmatch(r"[vV]?[1-9][0-9]*[.]0[.]0", r["tag"])
-                for r in releases
-            ):
+            if highlight_major_releases and any(map(is_major, releases)):
                 out.append(f'<path d="M{xx:.1f} {y-1} l7 7 -7 7 -7 -7 Z" fill="{gold}" stroke="{fg}"><title>Major release: {title}</title></path>')
                 continue
-            out.append(f'<path d="M{xx:.1f} {y} l6 6 -6 6 -6 -6 Z" fill="{bg}" stroke="{fg}" stroke-width="1.6"><title>{title} | {when}</title></path>')
-        out.append(f'<line x1="24" x2="792" y1="{y+(25 if len(lines)>1 else 18)}" y2="{y+(25 if len(lines)>1 else 18)}" stroke="{grid}" opacity=".3"/>')
+            out.append(f'<path d="M{xx:.1f} {y+2} l4 4 -4 4 -4 -4 Z" fill="{bg}" stroke="{fg}" stroke-width="1.6"><title>{title} | {when}</title></path>')
+        out.append(f'<line x1="24" x2="792" y1="{sep}" y2="{sep}" stroke="{grid}" opacity=".3"/>')
     if not rows:
         out.append('<text x="24" y="98" font-size="13">No matching repositories.</text>')
     ly = bottom + 19

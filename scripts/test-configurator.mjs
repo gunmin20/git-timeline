@@ -28,6 +28,10 @@ try {
   await page.click("#activity");
   await page.waitForFunction(() => document.querySelector("#activityMessage").textContent === "Activity details loaded.");
   assert.match(await page.innerHTML("#preview"), /stable \+2<\/text>/);
+  await page.check("#majors");
+  assert.match(await page.textContent("#preview"), /stable · 3 releases/);
+  assert.equal(await page.locator('#preview path[stroke-width="1"]').count(), 1);
+  await page.uncheck("#majors");
   await page.uncheck("#includePrereleases");
   assert.match(await page.innerHTML("#preview"), /stable \+1<\/text>/);
   await page.selectOption("#period", "multi-year");

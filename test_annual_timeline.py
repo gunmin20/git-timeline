@@ -68,9 +68,15 @@ class AnnualTimelineTests(unittest.TestCase):
                 releases=[dict(date=today, tag=tag)])], theme))
             ns = {"s": "http://www.w3.org/2000/svg"}
             tx = float(root.find(".//s:line[@id='today-marker']", ns).get("x1"))
-            label = next(e for e in root.findall(".//s:text", ns) if any(c.tail == tag for c in e))
-            self.assertEqual(label.get("font-size"), "9")
-            self.assertGreaterEqual(abs(float(label.get("x"))-tx), (len(tag)*7+8)/2+5.9)
+            label = next(e for e in root.findall(".//s:text", ns) if e.text == tag)
+            self.assertEqual(label.get("font-size"), "11")
+            anchor = label.get("text-anchor")
+            self.assertIn(anchor, ("start", "end"))
+            edge = float(label.get("x"))
+            other = edge + len(tag)*7 * (1 if anchor == "start" else -1)
+            left, right = sorted((edge, other))
+            self.assertGreaterEqual(max(left-tx, tx-right), 5.9)
+            self.assertIsNotNone(root.find(".//s:rect[@class='today-break']", ns))
 
     def test_gap_pattern(self):
         a = self.start
