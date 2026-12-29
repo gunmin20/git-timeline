@@ -285,6 +285,28 @@ class ActivityTests(unittest.TestCase):
         self.assertNotIn("<title>Archived", self.svg())
         self.assertIn("<title>Archived", self.svg(show_archived=True, theme="light"))
 
+    def test_split_leaders_and_summary(self):
+        self.project["releases"] = [
+            dict(date=date(2026, 12, day), tag=tag)
+            for day, tag in [(20, "v1.0.0"), (22, "v1.3.0"), (28, "v1.4.0")]
+        ]
+        with patch("timeline.datetime") as clock:
+            clock.now.return_value = datetime(2026, 12, 28, tzinfo=timezone.utc)
+            svg = self.svg(highlight_major_releases=True)
+            self.assertIn('class="today-break"', svg)
+            self.assertIn("v1.4.0 · 3 releases", svg)
+            self.assertNotIn(">v1.3.0</text>", svg)
+            root = ElementTree.fromstring(svg)
+            leaders = [node for node in root.iter() if node.get("stroke-width") == "1"
+                       and " L" in node.get("d", "") and " H" in node.get("d", "")]
+            self.assertEqual(len(leaders), 2)
+            self.assertEqual(len({node.get("stroke") for node in leaders}), 2)
+            for node, dy in zip(leaders, [18, -18]):
+                parts = node.get("d").split()
+                self.assertEqual(float(parts[3])-float(parts[1]), dy)
+            hidden = self.svg(highlight_major_releases=True, show_version_labels=False)
+            self.assertNotIn("3 releases", hidden)
+
     def test_major_release_marker(self):
         for tag, pre, major in [("v2.0.0", False, True), ("1.0.0", False, True),
                                 ("v2.0.0", True, False), ("2.0.1", False, False)]:
