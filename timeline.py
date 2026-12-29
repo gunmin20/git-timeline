@@ -253,9 +253,16 @@ def is_major(r):
 
 
 def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
-           show_commit_density=False, show_archived=False, highlight_major_releases=False,
+           show_commit_density=False, show_archived=False, show_private_badge=False, highlight_major_releases=False,
            show_commit_gaps=True, density_style="balanced", show_release_markers=True):
-    bg, fg, muted, grid, blue, gold = ("#0d1117", "#e6edf3", "#9198a1", "#30363d", "#58a6ff", "#e3b341") if theme == "dark" else ("#ffffff", "#1f2328", "#59636e", "#d1d9e0", "#0969da", "#9a6700")
+    bg, fg, muted, grid, blue, gold = ("#0d1117", "#e6edf3", "#9198a1", "#30363d", "#58a6ff", "#e3b341") if theme == "dark" else ("#ffffff", "#1f2328", "#59636e", "#d1d9e0", "#0969da", "#b58a00")
+    major_fill = gold if theme == "dark" else "#ffcc24"
+    gold_text = gold if theme == "dark" else "#374151"
+
+    def lock_icon(x0, y0):
+        return (f'<g transform="translate({x0} {y0})" fill="none" stroke="{muted}" stroke-width="1.2" stroke-linecap="round">'
+                '<rect x="1" y="5" width="10" height="7" rx="1.5"/><path d="M3 5V3.7a3 3 0 0 1 6 0V5 M6 8v1.5"/></g>')
+
     today = datetime.now(timezone.utc).date()
     start, end = bounds or timeline_bounds(projects, {}, today)
     annual = end.year == start.year + 1
@@ -335,7 +342,8 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
         rows.append((p, y, groups, labels, summary, sep))
         cursor = sep + 6
     bottom = max(112, cursor)
-    marker_row = show_release_markers or show_archived
+    private_visible = show_private_badge and any(row[0].get("private") for row in rows)
+    marker_row = show_release_markers or show_archived or private_visible
     height = bottom + 40 + 23 * marker_row + 25 * show_commit_density
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="820" height="{height}" viewBox="0 0 820 {height}" role="img" aria-label="Project development timeline">',
            f'<rect x="1" y="1" width="818" height="{height-2}" rx="12" fill="{bg}" stroke="{grid}"/>',
@@ -356,15 +364,19 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
     tx = x(today)
     if show_today:
         out.append(f'<line id="today-marker" x1="{tx:.1f}" x2="{tx:.1f}" y1="74" y2="{bottom}" stroke="{gold}" stroke-dasharray="3 3"/>')
-        out.append(f'<text x="{tx:.1f}" y="49" text-anchor="{"end" if tx > 750 else "start"}" font-size="10" fill="{gold}">Today</text>')
+        out.append(f'<text x="{tx:.1f}" y="49" text-anchor="{"end" if tx > 750 else "start"}" font-size="10" fill="{gold_text}">Today</text>')
     for p, y, groups, labels, summary, sep in rows:
         # Interrupt Today only where a marker or its leader crosses it.
         if show_today and (any(abs(x(d)-tx) <= 9 for d in groups) or
                            any(0 < direction*(tx-xx) <= 30 for xx, direction, *_ in labels)):
             out.append(f'<rect class="today-break" x="{tx-1:.1f}" y="{y-16}" width="2" height="44" fill="{bg}"/>')
         name = p["name"]
-        if show_archived and (p.get("archived") or p.get("status") == "archived"):
-            out.append(f'<path transform="translate(8 {y})" d="M0 1H12V4H0Z M1 4V11H11V4 M4 7H8" fill="none" stroke="{muted}"><title>Archived</title></path>')
+        locked = show_private_badge and p.get("private")
+        archived = show_archived and (p.get("archived") or p.get("status") == "archived")
+        if locked:
+            out.append(lock_icon(8, y-7 if archived else y))
+        if archived:
+            out.append(f'<path transform="translate(8 {y+6 if locked else y})" d="M0 1H12V4H0Z M1 4V11H11V4 M4 7H8" fill="none" stroke="{muted}"><title>Archived</title></path>')
         lines = wrap_project_name(name)
         out.append(f'<text x="24" y="{y+10 if len(lines)==1 else y+3}" font-size="12"><title>{escape(name)}</title>')
         for i, line in enumerate(lines):
@@ -403,12 +415,12 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
             ly = y + (24 if lane else -12)
             anchor = "end" if direction < 0 else "start"
             out.append(f'<path d="M{xx:.1f} {y+6} L{xx+direction*18:.1f} {ly} H{xx+direction*26:.1f}" fill="none" stroke="{ink}" stroke-width="1"/>')
-            out.append(f'<text x="{xx+direction*30:.1f}" y="{ly+4}" font-size="11" text-anchor="{anchor}" fill="{ink}">{escape(label)}</text>')
+            out.append(f'<text x="{xx+direction*30:.1f}" y="{ly+4}" font-size="11" text-anchor="{anchor}" fill="{gold_text if ink == gold else ink}">{escape(label)}</text>')
         for when, releases in groups.items():
             xx = x(when)
             title = escape(", ".join(f'{r["tag"]} ({r["date"]})' for r in releases))
             if highlight_major_releases and any(map(is_major, releases)):
-                out.append(f'<path d="M{xx:.1f} {y-1} l7 7 -7 7 -7 -7 Z" fill="{gold}" stroke="{fg}"><title>Major release: {title}</title></path>')
+                out.append(f'<path d="M{xx:.1f} {y-1} l7 7 -7 7 -7 -7 Z" fill="{major_fill}" stroke="{fg}"><title>Major release: {title}</title></path>')
                 continue
             out.append(f'<path d="M{xx:.1f} {y+2} l4 4 -4 4 -4 -4 Z" fill="{bg}" stroke="{fg}" stroke-width="1.6"><title>{title} | {when}</title></path>')
         out.append(f'<line x1="24" x2="792" y1="{sep}" y2="{sep}" stroke="{grid}" opacity=".3"/>')
@@ -419,7 +431,7 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
     out.append(f'<g id="legend" fill="{muted}" font-size="12">')
 
     def item(column, icon, label):
-        x0 = (40, 258, 475)[column]
+        x0 = (40, 258, 475, 648)[column]
         out.append(f'<g transform="translate({x0} {ly})">{icon}</g><text x="{x0+32}" y="{ly+4}">{label}</text>')
 
     item(0, f'<rect y="-5" width="22" height="10" rx="3" fill="{blue}"/>', "Project period")
@@ -434,10 +446,13 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
                  "Regular release" if highlight_major_releases else "Release")
             column = 1
             if highlight_major_releases:
-                item(1, f'<path d="M11 -7 l7 7 -7 7 -7 -7 Z" fill="{gold}" stroke="{fg}"/>', "Major release")
+                item(1, f'<path d="M11 -7 l7 7 -7 7 -7 -7 Z" fill="{major_fill}" stroke="{fg}"/>', "Major release")
                 column = 2
         if show_archived:
             item(column, f'<path transform="translate(5 -6)" d="M0 1H12V4H0Z M1 4V11H11V4 M4 7H8" fill="none" stroke="{muted}"/>', "Archived")
+            column += 1
+        if private_visible:
+            item(column, lock_icon(5, -6), "Private")
     if show_commit_density:
         ly += 25
         floor = DENSITY_MIN[density_style]
@@ -496,7 +511,7 @@ def main():
             raise ValueError("show_commit_gaps must be a boolean")
         bounds = timeline_bounds(projects, config, datetime.now(timezone.utc).date())
         options = {key: config.get(key, False) for key in
-                   ("show_commit_density", "show_archived", "highlight_major_releases")}
+                   ("show_commit_density", "show_archived", "show_private_badge", "highlight_major_releases")}
         for key, value in options.items():
             if not isinstance(value, bool):
                 raise ValueError(f"{key} must be a boolean")

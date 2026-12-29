@@ -68,6 +68,7 @@ The example above uses fictional projects. The exported workflow uses `gunmin20/
 A continuation triangle inherits hatching when a measured commit gap spans the left boundary. The following optional `config.json` settings default to `false`. In the configurator, use **Load activity details** to preview public activity.
 
 - Enable **Show weekly commit density** with `show_commit_density`. Set `density_style` to `soft` (45–100%), `balanced` (default, 30–100%) or `strong` (15–100%). The gradient uses public default-branch totals for visible Monday–Sunday dates in UTC (1–5, 6–15, 16–30, 31–50, 51+). Empty weeks use minimum intensity. Gap hatching is independent. Private history is never fetched.
+- `show_private_badge` adds a lock and a Private legend entry for visible private rows. Off by default. Enabling it makes the private status public while keeping the repository name behind its alias.
 - `show_archived` adds a box icon beside archived projects.
 - `highlight_major_releases` marks stable releases such as v2.0.0 or 2.0.0 with a larger gold diamond when release markers are enabled.
 

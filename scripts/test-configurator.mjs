@@ -129,6 +129,15 @@ try {
   await page.click("#add");
   assert.equal((await inputs())["private-token"], "${{ secrets.TIMELINE_PRIVATE_TOKEN }}");
   assert.deepEqual(JSON.parse(await page.inputValue("#secret")), {"hidden-fixture":"Alias"});
+  assert.doesNotMatch(await legendText(), /Private/);
+  await page.check("#privateBadge");
+  assert.match(await page.inputValue("#workflow"), /git-timeline@ed52f09cdda4d684295aee134afa0c48fc92f605/);
+  assert.equal(JSON.parse(await page.inputValue("#config")).show_private_badge, true);
+  assert.match(await legendText(), /Private/);
+  assert.equal(await page.locator('#preview path[d^="M3 5V3.7"]').count(), 2);
+  assert.doesNotMatch(await page.innerHTML("#preview"), /hidden-fixture/);
+  await page.uncheck("#privateBadge");
+  assert.doesNotMatch(await legendText(), /Private/);
   await page.fill("#privateName", "HIDDEN-FIXTURE");
   await page.fill("#alias", "Duplicate");
   await page.click("#add");

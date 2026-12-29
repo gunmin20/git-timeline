@@ -299,6 +299,28 @@ class ActivityTests(unittest.TestCase):
             self.assertEqual([float(e.get("stop-opacity")) for e in stops],
                              [.45, .5875, .725, .8625, 1])
 
+    def test_private_lock_is_opt_in_and_alias_only(self):
+        self.project.update(private=True, private_alias="Public alias", name="hidden-repo")
+        self.project = configure([self.project], {})[0]
+        self.assertNotIn(">Private<", self.svg())
+        for theme in ("dark", "light"):
+            svg = self.svg(theme=theme, show_private_badge=True, show_archived=True)
+            self.assertIn(">Private<", svg)
+            self.assertIn(">Archived<", svg)
+            self.assertIn("Public alias", svg)
+            self.assertNotIn("hidden-repo", svg)
+            self.assertEqual(svg.count("M3 5V3.7"), 2)
+        self.project["private"] = False
+        self.assertNotIn(">Private<", self.svg(show_private_badge=True))
+
+    def test_light_major_fill_matches_legend(self):
+        self.project["releases"] = [dict(date=self.start, tag="v1.0.0")]
+        svg = self.svg(theme="light", highlight_major_releases=True)
+        self.assertEqual(svg.count('fill="#ffcc24"'), 2)
+        self.assertIn('fill="#374151">v1.0.0', svg)
+        self.assertNotIn("#9a6700", svg)
+        self.assertNotIn("#ffcc24", self.svg(highlight_major_releases=True))
+
     def test_archived_is_optional(self):
         self.assertNotIn("<title>Archived", self.svg())
         self.assertIn("<title>Archived", self.svg(show_archived=True, theme="light"))
