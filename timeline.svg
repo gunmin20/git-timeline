@@ -29,12 +29,12 @@
 <line x1="742.1" x2="742.1" y1="74" y2="243" stroke="#30363d" stroke-dasharray="3 4"/>
 <text x="767.0" y="65" text-anchor="middle" font-size="11" fill="#9198a1">Dec</text>
 <line x1="792" x2="792" y1="74" y2="243" stroke="#30363d" stroke-dasharray="3 4"/>
-<line id="today-marker" x1="787.2" x2="787.2" y1="74" y2="243" stroke="#e3b341" stroke-dasharray="3 3"/>
-<text x="787.2" y="49" text-anchor="end" font-size="10" fill="#e3b341">Today</text>
+<line id="today-marker" x1="788.8" x2="788.8" y1="74" y2="243" stroke="#e3b341" stroke-dasharray="3 3"/>
+<text x="788.8" y="49" text-anchor="end" font-size="10" fill="#e3b341">Today</text>
 <text x="24" y="92" font-size="12"><title>ON CAMERA</title>
 <tspan x="24" dy="0">ON CAMERA</tspan>
 </text>
-<rect x="539.1" y="82" width="246.5" height="12" rx="4" fill="#58a6ff"><title>2026-07-28 to 2026-12-28</title></rect>
+<rect x="539.1" y="82" width="249.7" height="12" rx="4" fill="#58a6ff"><title>2026-07-28 to 2026-12-30</title></rect>
 <line x1="24" x2="792" y1="100" y2="100" stroke="#30363d" opacity=".3"/>
 <text x="24" y="136" font-size="12"><title>AR-Tracing</title>
 <tspan x="24" dy="0">AR-Tracing</tspan>
@@ -51,7 +51,7 @@
 </text>
 <rect x="743.7" y="156" width="41.9" height="12" rx="4" fill="#58a6ff"><title>2026-12-02 to 2026-12-28</title></rect>
 <line x1="24" x2="792" y1="174" y2="174" stroke="#30363d" opacity=".3"/>
-<rect class="today-break" x="786.2" y="184" width="2" height="44" fill="#0d1117"/>
+<rect class="today-break" x="787.8" y="184" width="2" height="44" fill="#0d1117"/>
 <text x="24" y="210" font-size="12"><title>git-timeline</title>
 <tspan x="24" dy="0">git-timeline</tspan>
 </text>
