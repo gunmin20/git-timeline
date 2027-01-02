@@ -77,7 +77,13 @@ def collect_selected_private(owner, config):
 
 STATUS_COLORS = {"development": "#58a6ff", "pre-release": "#a371f7", "released": "#3fb950", "paused": "#d29922", "archived": "#8b949e"}
 
-def configure(projects, config):
+def private_alias(project):
+    if project.get("private"):
+        return project.get("private_alias", "").strip().lower()
+    return ""
+
+
+def configure(projects, config, *, cli_include=None):
     if not isinstance(config, dict):
         raise ValueError("Configuration must be an object")
     include = config.get("include", [])
@@ -88,15 +94,29 @@ def configure(projects, config):
             raise ValueError("include/exclude must be lists of repository names")
     if not isinstance(overrides, dict):
         raise ValueError("projects must be an object")
-    include, exclude = set(map(str.lower, include)), set(map(str.lower, exclude))
+    exclude = {name.strip().lower() for name in exclude}
+    filters = [{name.strip().lower() for name in names}
+               for names in (include, cli_include) if names]
+    # Resolve both filters against the original selection. A narrower filter
+    # must not turn a conflicting alias into a match for a different project.
+    projects = list(projects)
+    names = {p["name"].lower() for p in projects}
+    aliases = Counter(private_alias(p) for p in projects if p.get("private"))
+    for alias, count in aliases.items():
+        if alias and (count > 1 or alias in names) and any(alias in f for f in filters):
+            print("Warning: ambiguous private alias ignored. Use unique aliases "
+                  "that differ from repository names.", file=sys.stderr)
     overrides = {k.lower(): v for k, v in overrides.items()}
     result = []
     for p in projects:
         key = p["name"].lower()
-        if (include and key not in include) or key in exclude:
+        alias = private_alias(p)
+        if key in exclude or (alias and alias in exclude):
             continue
-        # Let public configurations hide a private row without naming its repository.
-        if p.get("private") and str(p.get("private_alias", "")).strip().lower() in exclude:
+        identifiers = {key}
+        if alias and aliases[alias] == 1 and alias not in names:
+            identifiers.add(alias)
+        if any(identifiers.isdisjoint(selection) for selection in filters):
             continue
         settings = overrides.get(key, {})
         if not isinstance(settings, dict):
@@ -478,7 +498,7 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("owner")
-    parser.add_argument("--include", nargs="+", help="Only include these repository names")
+    parser.add_argument("--include", nargs="+", help="Only include these repository names or unique private aliases")
     parser.add_argument("--theme", choices=["dark", "light"])
     parser.add_argument("--output", default="timeline.svg")
     parser.add_argument("--config", type=Path)
@@ -494,9 +514,7 @@ def main():
         if private_config:
             config["private_projects"] = json.loads(private_config)
         projects = collect(args.owner) + collect_selected_private(args.owner, config)
-        if args.include:
-            projects = [p for p in projects if p["name"].lower() in {n.lower() for n in args.include}]
-        projects = configure(projects, config)
+        projects = configure(projects, config, cli_include=args.include)
         theme = args.theme or config.get("theme", "dark")
         if theme not in ("dark", "light"):
             raise ValueError("Invalid theme")
