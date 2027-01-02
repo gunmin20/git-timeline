@@ -154,7 +154,7 @@ Check that Actions is enabled and the workflow has `contents: write` permission.
 
 ## Contributing
 
-Bug reports, feature suggestions and pull requests are welcome. Use [GitHub Issues](https://github.com/gunmin20/git-timeline/issues) to share feedback, or submit a [pull request](https://github.com/gunmin20/git-timeline/pulls). Run the [tests](docs/guide.md#tests) before submitting code changes.
+See the [contribution guide](CONTRIBUTING.md) for local tests, [bug reports and feature requests](https://github.com/gunmin20/git-timeline/issues/new/choose), and pull requests. Read the [security policy](SECURITY.md) before reporting sensitive issues. See the [changelog](CHANGELOG.md) for published changes.
 
 ## License
 

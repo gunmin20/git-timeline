@@ -154,7 +154,7 @@ python timeline.py YOUR_USERNAME --output timeline.svg --releases
 
 ## 기여
 
-버그 제보, 기능 제안 및 Pull Request를 환영합니다. [GitHub Issues](https://github.com/gunmin20/git-timeline/issues)를 통해 의견을 공유하거나 [Pull Request](https://github.com/gunmin20/git-timeline/pulls)를 제출할 수 있습니다. 코드 변경 사항을 제출하기 전에 [테스트](guide.md#tests)를 실행해 주세요.
+[기여 가이드](../CONTRIBUTING.md)에서 로컬 테스트와 PR 작성 방법을 확인하세요. [버그 신고와 기능 제안](https://github.com/gunmin20/git-timeline/issues/new/choose)은 한국어로도 작성할 수 있습니다. 보안 문제는 [보안 정책](../SECURITY.md)에 따라 비공개로 제보해 주세요. 버전별 변경 사항은 [변경 기록](../CHANGELOG.md)에서 확인하세요.
 
 ## 라이선스
 
