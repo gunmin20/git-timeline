@@ -52,6 +52,18 @@ Optional: set `GITHUB_TOKEN` in your environment to increase GitHub API limits. 
 
 All project bars use the same theme-specific blue. Use `--releases` to include published release markers.
 
+## Validate a configuration locally (development version)
+
+From a checkout containing the validation command, run:
+
+```sh
+python timeline.py YOUR_USERNAME --config config.json --validate-config
+```
+
+This checks the file and any `TIMELINE_PRIVATE_PROJECTS` environment mapping without a token, GitHub requests or SVG writes. A valid configuration exits with code 0. Invalid settings exit with code 2. Repository access, existence and dates supplied by GitHub are checked only during generation.
+
+Generation performs the same checks before contacting GitHub. Unknown options, duplicate JSON keys, blank filter entries and invalid project overrides now stop generation, even for excluded repositories. Remove unused custom keys before upgrading. The optional `$schema` key and legacy project status and color fields are accepted.
+
 ## Configuration
 
 Copy `config.example.json` to `config.json`, edit the repository names, then run:
