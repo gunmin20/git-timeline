@@ -101,6 +101,20 @@ The configurator provides direct links to token creation and destination reposit
 
 Do not put confidential repository names in a public config file. Locally, the same JSON can be supplied through the environment or the private_projects config field. Include/exclude filters still apply.
 
+### Select private projects by alias
+
+**Development version only.** The v1.5.0 action accepts aliases in `exclude` but ignores them in `include` and `--include`. On v1.5.0, leave the allowlist empty and use exclusions if you need to keep private names out of public files.
+
+With the development version and the secret mapping above, you can select a public repository and a private alias in `config.json`:
+
+```json
+{"include": ["demo", "Upcoming Project"]}
+```
+
+The CLI equivalent is `--include demo "Upcoming Project"`. When both filters are present, a project must match both. Matching ignores case. Exclusions take priority, and existing repository-name filters still work.
+
+Give each private project a unique alias that differs from repository names. A conflicting alias triggers a warning when selected. Repository names take priority, and a shared alias alone selects none of the private projects.
+
 The public SVG reveals the selected alias, creation date and last push date. Private release tags, commit history and source code are not fetched. Removing a selection does not erase previously published SVGs from Git history. Never select a project whose metadata must remain confidential.
 
 ## Manual project dates
