@@ -4,7 +4,23 @@
 
 ## How the timeline works
 
-By default, GitTimeline shows public, non-empty repositories that are not forks. You can opt in to [selected private projects](#selected-private-projects) using public aliases. Bars run from repository creation to the last push in UTC unless you [override the dates](#manual-project-dates). The annual view uses January–December of the current UTC year. Projects ending before January are hidden; continuing projects have a left arrow. Bars indicate repository lifetime, not continuous activity.
+By default, GitTimeline shows public, non-empty repositories that are not forks. You can opt in to [selected private projects](#selected-private-projects) using public aliases. Bars run from repository creation to the last push in UTC unless you [override the dates](#manual-project-dates). The annual view uses January–December of the current UTC year. In v1.5.0, projects ending before January are hidden. Continuing projects have a left arrow. Bars indicate repository lifetime, not continuous activity.
+
+## Automatic year rollover (development version)
+
+In the development version, the annual view with no fixed `start_year` keeps the January–December axis. When the UTC year changes, earlier rows show their last activity date with no bar until activity resumes. No extra commit history is fetched for those rows.
+
+| Setting | Earlier projects shown after filtering |
+| --- | --- |
+| Omit `keep_past_projects` | Projects ending in the previous calendar year, plus explicitly selected projects from any earlier year |
+| `"keep_past_projects": false` | None |
+| `"keep_past_projects": true` | All |
+
+Explicit selections include repositories in a nonempty `include` list or `--include`, entries in `projects`, and selected private projects. Exclusions always win. An exclusion list alone does not pin the remaining repositories.
+
+For example, a project last pushed in December 2026 remains visible in 2027. In 2028 it drops off unless selected or updated. A manually configured end date takes precedence over the last push.
+
+Fixed annual and multi-year periods still hide earlier rows unless you set `keep_past_projects` to `true`. The v1.5.0 action and the older pinned preview do not apply automatic rollover.
 
 ## Timeline periods
 
