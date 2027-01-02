@@ -4,7 +4,23 @@
 
 ## How the timeline works
 
-By default, GitTimeline shows public, non-empty repositories that are not forks. You can opt in to [selected private projects](#selected-private-projects) using public aliases. Bars run from repository creation to the last push in UTC unless you [override the dates](#manual-project-dates). The annual view uses January–December of the current UTC year. Projects ending before January are hidden; continuing projects have a left arrow. Bars indicate repository lifetime, not continuous activity.
+By default, GitTimeline shows public, non-empty repositories that are not forks. You can opt in to [selected private projects](#selected-private-projects) using public aliases. Bars run from repository creation to the last push in UTC unless you [override the dates](#manual-project-dates). The annual view uses January–December of the current UTC year. In v1.5.0, projects ending before January are hidden. Continuing projects have a left arrow. Bars indicate repository lifetime, not continuous activity.
+
+## Automatic year rollover (development version)
+
+In the development version, the annual view with no fixed `start_year` keeps the January–December axis. When the UTC year changes, earlier rows show their last activity date with no bar until activity resumes. No extra commit history is fetched for those rows.
+
+| Setting | Earlier projects shown after filtering |
+| --- | --- |
+| Omit `keep_past_projects` | Projects ending in the previous calendar year, plus explicitly selected projects from any earlier year |
+| `"keep_past_projects": false` | None |
+| `"keep_past_projects": true` | All |
+
+Explicit selections include repositories in a nonempty `include` list or `--include`, entries in `projects`, and selected private projects. Exclusions always win. An exclusion list alone does not pin the remaining repositories.
+
+For example, a project last pushed in December 2026 remains visible in 2027. In 2028 it drops off unless selected or updated. A manually configured end date takes precedence over the last push.
+
+Fixed annual and multi-year periods still hide earlier rows unless you set `keep_past_projects` to `true`. The v1.5.0 action and the older pinned preview do not apply automatic rollover.
 
 ## Timeline periods
 
@@ -23,11 +39,33 @@ GitTimeline v1.5.0 reads the following period settings from `config.json`. Exist
 
 - **All-time** (`"period": "all-time"`) spans the earliest through the latest year among the selected project dates and the current UTC year. It ignores explicit year settings. With no project dates, it shows the current UTC year.
 
-Years must be integers from 100 to 9998; the start year cannot exceed the end year. Annual ranges use monthly labels; broader ranges use adaptive year labels. Projects and release markers outside the selected period are excluded, and Today appears only when the current date is inside the range. The selected range also limits default-branch commit activity queries.
+Years must be integers from 100 to 9998; the start year cannot exceed the end year. Annual ranges use monthly labels; broader ranges use adaptive year labels. By default, projects and release markers outside the selected period are excluded, and Today appears only when the current date is inside the range. The selected range also limits default-branch commit activity queries.
 
 Choose **Period** in the web configurator to preview and export these options. Reload activity details after changing the selected period. For local generation, pass the saved configuration to `python timeline.py YOUR_USERNAME --config config.json`. The [dark](assets/timeline-multi-year-dark.svg) and [light](assets/timeline-multi-year-light.svg) examples use fictional projects and can be regenerated with `python scripts/generate-multi-year-samples.py`.
 
 To upgrade an existing installation, change the GitTimeline step to `uses: gunmin20/git-timeline@v1.5.0` and commit the updated workflow. Keep `config.json` at the root of the repository that runs the workflow.
+
+## Keep earlier projects
+
+The example workflow and default web configurator export use **v1.5.0**, which ignores `keep_past_projects`. To try this feature before its first tagged release, make both changes below.
+
+1. In your workflow, replace only the GitTimeline `uses` line with the following [tested revision](https://github.com/gunmin20/git-timeline/commit/55a7ba698ed72702ccbb846bff4cb6333cb823f4). Keep the indentation and existing inputs.
+
+   ```yaml
+   uses: gunmin20/git-timeline@55a7ba698ed72702ccbb846bff4cb6333cb823f4
+   ```
+
+2. Add this setting to each existing `config.json` used by the workflow. Preserve your repository filters and other settings.
+
+   ```json
+   {
+     "keep_past_projects": true
+   }
+   ```
+
+Run the workflow again and check the generated SVG. Earlier projects show their last activity date and an empty bar area. The annual axis still runs from January through December. Excluded projects stay hidden. This pinned revision defaults to `false`.
+
+If you export the files again using the stable v1.5.0 workflow, reapply both changes. The stable preview hides earlier rows.
 
 ## Profile integration
 
@@ -38,6 +76,18 @@ Paste the Markdown exported by the configurator into your profile README, or ada
 ```
 
 Adjust the repository and branch if needed. The configurator stores unchecked public repositories in an exclusion list so newly created eligible repositories appear automatically. Private project preview dates are illustrative. The browser never requests a token and is subject to unauthenticated GitHub API limits.
+
+## Earlier projects in the web configurator
+
+Under **Appearance → Earlier projects**, choose how to handle a project whose last push predates the visible period.
+
+- **In this period only** uses stable v1.5.0. It hides earlier rows.
+- **Automatic** keeps the previous calendar year's projects on the current annual chart. In step 1, check **Keep across years** for older public projects you want to retain. Renamed public projects and selected private projects are retained automatically. Fixed periods hide earlier rows.
+- **Keep all selected** keeps all earlier selections, including in fixed periods.
+
+Both preview options export a workflow pinned to the development revision with rollover support. Download and commit both files each time you change modes. The automatic mode omits `keep_past_projects` and saves pinned public repositories as entries in `projects`. Clearing a repository selection still excludes it.
+
+Earlier rows show a date instead of a bar. Private dates in the browser are illustrative. The Action uses repository metadata for the actual dates.
 
 ## Run locally
 
@@ -51,6 +101,18 @@ python timeline.py YOUR_USERNAME --include project-one project-two --theme light
 Optional: set `GITHUB_TOKEN` in your environment to increase GitHub API limits. Never commit tokens.
 
 All project bars use the same theme-specific blue. Use `--releases` to include published release markers.
+
+## Validate a configuration locally (development version)
+
+From a checkout containing the validation command, run:
+
+```sh
+python timeline.py YOUR_USERNAME --config config.json --validate-config
+```
+
+This checks the file and any `TIMELINE_PRIVATE_PROJECTS` environment mapping without a token, GitHub requests or SVG writes. A valid configuration exits with code 0. Invalid settings exit with code 2. Repository access, existence and dates supplied by GitHub are checked only during generation.
+
+Generation performs the same checks before contacting GitHub. Unknown options, duplicate JSON keys, blank filter entries and invalid project overrides now stop generation, even for excluded repositories. Remove unused custom keys before upgrading. The optional `$schema` key and legacy project status and color fields are accepted.
 
 ## Configuration
 
@@ -81,7 +143,7 @@ The generated workflow runs daily at 03:17 UTC or on manual dispatch. It commits
 
 ## Reusable GitHub Action
 
-The [example workflow](../examples/use-gittimeline.example.yml) and the configurator both use `gunmin20/git-timeline@v1.5.0`. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
+The [example workflow](../examples/use-gittimeline.example.yml) and the default configurator export both use `gunmin20/git-timeline@v1.5.0`. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
 
 The [composite action](../action.yml) reads `config.json` when present and creates any missing directories for the output file. Use `contents: read` for generation alone. The commit step requires `contents: write`. The smoke test invokes the local action and checks its SVG output.
 
@@ -100,6 +162,20 @@ The configurator exports the mapping separately and enables the `private-token` 
 The configurator provides direct links to token creation and destination repository secrets, plus copy controls for both secret names. If a selected private repository API request fails, GitTimeline skips that entry and prints its selection number and HTTP status without its name or token. Other projects continue to render; inspect warnings because skipped rows disappear from the generated SVG. Invalid configuration and missing tokens still fail generation.
 
 Do not put confidential repository names in a public config file. Locally, the same JSON can be supplied through the environment or the private_projects config field. Include/exclude filters still apply.
+
+### Select private projects by alias
+
+**Development version only.** The v1.5.0 action accepts aliases in `exclude` but ignores them in `include` and `--include`. On v1.5.0, leave the allowlist empty and use exclusions if you need to keep private names out of public files.
+
+With the development version and the secret mapping above, you can select a public repository and a private alias in `config.json`:
+
+```json
+{"include": ["demo", "Upcoming Project"]}
+```
+
+The CLI equivalent is `--include demo "Upcoming Project"`. When both filters are present, a project must match both. Matching ignores case. Exclusions take priority, and existing repository-name filters still work.
+
+Give each private project a unique alias that differs from repository names. A conflicting alias triggers a warning when selected. Repository names take priority, and a shared alias alone selects none of the private projects.
 
 The public SVG reveals the selected alias, creation date and last push date. Private release tags, commit history and source code are not fetched. Removing a selection does not erase previously published SVGs from Git history. Never select a project whose metadata must remain confidential.
 

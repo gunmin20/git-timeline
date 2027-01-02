@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest an improvement to GitTimeline.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or Korean is welcome. 한국어로도 작성할 수 있습니다.
+        Use fictional projects. Keep credentials and private names out of this public form.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe a situation where the current timeline falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What should change?
+      description: Give an example of the result you want to see.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Impact on existing profiles
+      description: Should this be optional? Consider both themes, private aliases and existing configurations.

@@ -87,7 +87,7 @@
 
 ## 타임라인 기간
 
-`"keep_past_projects": true`를 설정하면 표시 기간 전에 활동이 끝난 프로젝트도 마지막 활동일과 함께 목록에 남습니다. 해당 기간의 활동 막대는 비워 둡니다. 기본값은 `false`이며 제외 설정은 그대로 적용됩니다.
+> **개발 버전 기능** — v1.5.0에서는 `keep_past_projects` 설정이 적용되지 않습니다. 연도가 바뀌어도 프로젝트 이름을 유지하려면 [워크플로 버전과 설정을 함께 변경하세요](guide.md#keep-earlier-projects).
 
 **Annual**은 기본적으로 현재 UTC 연도를 표시하며 특정 연도를 선택할 수도 있습니다. **Multi-year**는 시작 연도와 종료 연도를 모두 포함합니다. **All-time**은 선택한 프로젝트의 전체 기간과 현재 UTC 연도를 포함합니다.
 
@@ -154,7 +154,7 @@ python timeline.py YOUR_USERNAME --output timeline.svg --releases
 
 ## 기여
 
-버그 제보, 기능 제안 및 Pull Request를 환영합니다. [GitHub Issues](https://github.com/gunmin20/git-timeline/issues)를 통해 의견을 공유하거나 [Pull Request](https://github.com/gunmin20/git-timeline/pulls)를 제출할 수 있습니다. 코드 변경 사항을 제출하기 전에 [테스트](guide.md#tests)를 실행해 주세요.
+[기여 가이드](../CONTRIBUTING.md)에서 로컬 테스트와 PR 작성 방법을 확인하세요. [버그 신고와 기능 제안](https://github.com/gunmin20/git-timeline/issues/new/choose)은 한국어로도 작성할 수 있습니다. 보안 문제는 [보안 정책](../SECURITY.md)에 따라 비공개로 제보해 주세요. 버전별 변경 사항은 [변경 기록](../CHANGELOG.md)에서 확인하세요.
 
 ## 라이선스
 

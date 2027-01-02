@@ -87,7 +87,7 @@ Choose `soft` (45–100%), `balanced` (30–100%) or `strong` (15–100%) for `d
 
 ## Timeline periods
 
-Set `"keep_past_projects": true` to keep earlier projects in the list with their last activity date and an empty bar area. This defaults to `false` and respects exclusions.
+> **Preview feature** — v1.5.0 ignores `keep_past_projects`. To keep earlier rows on the annual chart, [use the pinned preview and enable the option](docs/guide.md#keep-earlier-projects).
 
 **Annual** defaults to the current UTC year. Choose a specific year or select **Multi-year** to include both start and end years. **All-time** spans the selected projects and always includes the current UTC year.
 
@@ -154,7 +154,7 @@ Check that Actions is enabled and the workflow has `contents: write` permission.
 
 ## Contributing
 
-Bug reports, feature suggestions and pull requests are welcome. Use [GitHub Issues](https://github.com/gunmin20/git-timeline/issues) to share feedback, or submit a [pull request](https://github.com/gunmin20/git-timeline/pulls). Run the [tests](docs/guide.md#tests) before submitting code changes.
+See the [contribution guide](CONTRIBUTING.md) for local tests, [bug reports and feature requests](https://github.com/gunmin20/git-timeline/issues/new/choose), and pull requests. Read the [security policy](SECURITY.md) before reporting sensitive issues. See the [changelog](CHANGELOG.md) for published changes.
 
 ## License
 

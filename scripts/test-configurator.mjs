@@ -156,6 +156,44 @@ try {
   assert.deepEqual(JSON.parse(await page.inputValue("#config")).exclude, ["public-demo"]);
   await page.fill("#owner", "bad: owner");
   assert.equal(await page.inputValue("#workflow"), "");
+  // Use a fresh page so earlier controls and secrets cannot affect these checks.
+  const rollover = await browser.newPage();
+  await rollover.route("https://api.github.com/**", route => route.fulfill({json: [
+    {name:"recent", size:1, created_at:(year-1)+"-01-01", pushed_at:(year-1)+"-12-31"},
+    {name:"older", size:1, created_at:(year-3)+"-01-01", pushed_at:(year-2)+"-02-10"}
+  ]}));
+  await rollover.goto(pathToFileURL("docs/index.html").href);
+  await rollover.fill("#owner", "example");
+  await rollover.click("#load");
+  await rollover.waitForSelector(".repo");
+  const settings = async () => JSON.parse(await rollover.inputValue("#config"));
+  const action = async () => parse(await rollover.inputValue("#workflow")).jobs.timeline.steps[1].uses;
+  const preview = async () => rollover.textContent("#preview");
+  const pin = rollover.getByLabel("Keep older across years");
+  assert.equal((await settings()).keep_past_projects, false);
+  assert.match(await preview(), /No matching repositories/);
+  await rollover.selectOption("#retention", "auto");
+  assert.equal(Object.hasOwn(await settings(), "keep_past_projects"), false);
+  assert.match(await action(), /^gunmin20\/git-timeline@[a-f0-9]{40}$/);
+  assert.ok((await preview()).includes("Last activity · "+(year-1)+"-12-31"));
+  assert.doesNotMatch(await preview(), /older/);
+  assert.doesNotMatch(await rollover.innerHTML("#preview"), /L196 /);
+  await pin.check();
+  assert.deepEqual((await settings()).projects.older, {});
+  assert.match(await preview(), /older/);
+  await rollover.getByLabel("Select older").uncheck();
+  assert.deepEqual((await settings()).exclude, ["older"]);
+  assert.doesNotMatch(await preview(), /older/);
+  await rollover.getByLabel("Select older").check();
+  await rollover.selectOption("#period", "multi-year");
+  assert.equal(await pin.isVisible(), false);
+  assert.match(await preview(), /No matching repositories/);
+  await rollover.selectOption("#retention", "all");
+  assert.equal((await settings()).keep_past_projects, true);
+  assert.match(await preview(), /older/);
+  await rollover.selectOption("#retention", "strict");
+  assert.equal(await action(), "gunmin20/git-timeline@v1.5.0");
+  assert.match(await preview(), /No matching repositories/);
   console.log("Configurator checks passed");
 } finally {
   await browser.close();
