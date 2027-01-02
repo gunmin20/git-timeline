@@ -31,7 +31,7 @@ To upgrade an existing installation, change the GitTimeline step to `uses: gunmi
 
 ## Keep earlier projects
 
-The example workflow and web configurator use **v1.5.0**, which ignores `keep_past_projects`. To try this feature before its first tagged release, make both changes below.
+The example workflow and default web configurator export use **v1.5.0**, which ignores `keep_past_projects`. To try this feature before its first tagged release, make both changes below.
 
 1. In your workflow, replace only the GitTimeline `uses` line with the following [tested revision](https://github.com/gunmin20/git-timeline/commit/55a7ba698ed72702ccbb846bff4cb6333cb823f4). Keep the indentation and existing inputs.
 
@@ -47,9 +47,9 @@ The example workflow and web configurator use **v1.5.0**, which ignores `keep_pa
    }
    ```
 
-Run the workflow again and check the generated SVG. Earlier projects show their last activity date and an empty bar area. The annual axis still runs from January through December. Excluded projects stay hidden. The default is `false`.
+Run the workflow again and check the generated SVG. Earlier projects show their last activity date and an empty bar area. The annual axis still runs from January through December. Excluded projects stay hidden. This pinned revision defaults to `false`.
 
-The web preview does not show these rows yet. If you export the files again, reapply both changes.
+If you export the files again using the stable v1.5.0 workflow, reapply both changes. The stable preview hides earlier rows.
 
 ## Profile integration
 
