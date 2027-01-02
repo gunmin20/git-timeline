@@ -5,6 +5,29 @@ from timeline import render, find_commit_gaps
 
 
 class AnnualTimelineTests(unittest.TestCase):
+    def test_keep_past_projects_without_inventing_january_activity(self):
+        bounds = date(2027, 1, 1), date(2028, 1, 1)
+        previous = dict(start=date(2026, 7, 28), end=date(2026, 12, 30))
+        projects = [dict(previous, name="Camera", private=True),
+                    dict(previous, name="Timeline"),
+                    dict(name="Future", start=bounds[1], end=bounds[1])]
+        self.assertNotIn("Camera", render(projects, bounds=bounds))
+        for theme in ("dark", "light"):
+            svg = render(projects, theme, bounds=bounds, keep_past_projects=True,
+                         show_private_badge=True, show_commit_gaps=False)
+            ET.fromstring(svg)
+            self.assertIn("Camera", svg)
+            self.assertIn("Timeline", svg)
+            self.assertIn("Private", svg)
+            self.assertIn(">Jan<", svg)
+            self.assertNotIn("Future", svg)
+            self.assertEqual(svg.count("Last activity · 2026-12-30"), 2)
+            self.assertNotIn("2026-07-28 to", svg)
+            active = [dict(previous, name="Timeline", end=bounds[0])]
+            svg = render(active, theme, bounds=bounds, keep_past_projects=True)
+            self.assertIn("2026-07-28 to 2027-01-01", svg)
+            self.assertNotIn("Last activity", svg)
+
     def setUp(self):
         self.year = datetime.now(timezone.utc).year
         self.start = date(self.year, 1, 1)
