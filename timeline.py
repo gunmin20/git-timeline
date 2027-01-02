@@ -254,7 +254,8 @@ def is_major(r):
 
 def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
            show_commit_density=False, show_archived=False, show_private_badge=False, highlight_major_releases=False,
-           show_commit_gaps=True, density_style="balanced", show_release_markers=True):
+           show_commit_gaps=True, density_style="balanced", show_release_markers=True,
+           keep_past_projects=False):
     bg, fg, muted, grid, blue, gold = ("#0d1117", "#e6edf3", "#9198a1", "#30363d", "#58a6ff", "#e3b341") if theme == "dark" else ("#ffffff", "#1f2328", "#59636e", "#d1d9e0", "#0969da", "#b58a00")
     major_fill = gold if theme == "dark" else "#ffcc24"
     gold_text = gold if theme == "dark" else "#374151"
@@ -274,7 +275,7 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
     tx = x(today)
     def text_width(label):
         return sum(12 if ord(c) > 127 else 7 for c in label)
-    projects = sorted((p for p in projects if (p.get("end") or p.get("start") or start) >= start
+    projects = sorted((p for p in projects if (keep_past_projects or (p.get("end") or p.get("start") or start) >= start)
                        and (p.get("start") or p.get("end") or start) < end),
                       key=lambda p: (p.get("start") or start, p["name"]))
     rows = []
@@ -336,6 +337,8 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
                     lanes[lane].append((left, right))
                     labels.append((xx, direction, lane, label, gold if major else fg))
                     break
+        if (p.get("end") or p.get("start") or start) < start and not summary:
+            summary = f"Last activity · {p.get('end') or p['start']}"
         wrapped = len(wrap_project_name(p["name"])) > 1
         y = cursor + (20 if lanes[0] else 6)
         sep = y + max(37 if lanes[1] else 18, 18 + 7*wrapped + 14*bool(summary))
@@ -385,7 +388,10 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
         if summary:
             out.append(f'<text x="24" y="{y+(31 if len(lines)>1 else 24)}" font-size="11" fill="{muted}">{escape(summary)}</text>')
         first, last = p.get("start"), p.get("end")
-        if first is None and last is None:
+        if (last or first or start) < start:
+            # Retain the label without drawing a false continuation in January.
+            pass
+        elif first is None and last is None:
             out.append(f'<text x="224" y="{y+10}" font-size="11" fill="{muted}">Dates unavailable</text>')
         else:
             left = min(787, x(first or last))
@@ -511,7 +517,8 @@ def main():
             raise ValueError("show_commit_gaps must be a boolean")
         bounds = timeline_bounds(projects, config, datetime.now(timezone.utc).date())
         options = {key: config.get(key, False) for key in
-                   ("show_commit_density", "show_archived", "show_private_badge", "highlight_major_releases")}
+                   ("show_commit_density", "show_archived", "show_private_badge", "highlight_major_releases",
+                    "keep_past_projects")}
         for key, value in options.items():
             if not isinstance(value, bool):
                 raise ValueError(f"{key} must be a boolean")
