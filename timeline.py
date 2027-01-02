@@ -252,10 +252,30 @@ def is_major(r):
     return not r.get("prerelease") and re.fullmatch(r"[vV]?[1-9][0-9]*[.]0[.]0", r["tag"])
 
 
+def annual_carryover(projects, config, start, cli_include):
+    """Return repository IDs to retain after filtering, without extending their dates."""
+    if ("keep_past_projects" in config or "start_year" in config
+            or config.get("period", "annual") != "annual"):
+        return set()
+    # configure() has already applied both allowlists and all exclusions.
+    selected = bool(config.get("include") or cli_include)
+    overrides = {key.lower() for key in config.get("projects", {})}
+    retained = set()
+    for project in projects:
+        key = project["repository"]
+        last = project.get("end") or project.get("start")
+        if last and last < start and (
+            selected or project.get("private") or key.lower() in overrides
+            or last.year == start.year - 1
+        ):
+            retained.add(key)
+    return retained
+
+
 def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
            show_commit_density=False, show_archived=False, show_private_badge=False, highlight_major_releases=False,
            show_commit_gaps=True, density_style="balanced", show_release_markers=True,
-           keep_past_projects=False):
+           keep_past_projects=False, retained_repositories=frozenset()):
     bg, fg, muted, grid, blue, gold = ("#0d1117", "#e6edf3", "#9198a1", "#30363d", "#58a6ff", "#e3b341") if theme == "dark" else ("#ffffff", "#1f2328", "#59636e", "#d1d9e0", "#0969da", "#b58a00")
     major_fill = gold if theme == "dark" else "#ffcc24"
     gold_text = gold if theme == "dark" else "#374151"
@@ -275,9 +295,13 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
     tx = x(today)
     def text_width(label):
         return sum(12 if ord(c) > 127 else 7 for c in label)
-    projects = sorted((p for p in projects if (keep_past_projects or (p.get("end") or p.get("start") or start) >= start)
-                       and (p.get("start") or p.get("end") or start) < end),
-                      key=lambda p: (p.get("start") or start, p["name"]))
+    def visible(project):
+        first = project.get("start") or project.get("end") or start
+        last = project.get("end") or first
+        return first < end and (last >= start or keep_past_projects
+                                or project.get("repository") in retained_repositories)
+
+    projects = sorted(filter(visible, projects), key=lambda p: (p.get("start") or start, p["name"]))
     rows = []
     cursor = 76
     for p in projects:
@@ -526,6 +550,7 @@ def main():
         if not isinstance(style, str) or style not in DENSITY_MIN:
             raise ValueError("density_style must be soft, balanced or strong")
         options["density_style"] = style
+        options["retained_repositories"] = annual_carryover(projects, config, bounds[0], args.include)
         if show_gaps or options["show_commit_density"]:
             projects = add_commit_gaps(args.owner, projects, threshold, bounds)
     except (ValueError, OSError, RuntimeError) as exc:
