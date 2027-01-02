@@ -1,0 +1,51 @@
+name: Bug report
+description: Report an unexpected result in GitTimeline.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or Korean is welcome. 한국어로도 작성할 수 있습니다.
+        This issue is public. Use fictional names and remove credentials, secret mappings and private URLs.
+        For suspected leaks, follow the [security policy](https://github.com/gunmin20/git-timeline/blob/main/SECURITY.md).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did you see the problem?
+      options:
+        - GitHub Action
+        - Web configurator
+        - Local Python command
+        - Profile SVG or README
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version, commit or date observed
+      placeholder: "v1.5.0 or the date you used the configurator"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the theme, period and example dates when relevant.
+      placeholder: "Select the annual view for a project last updated on December 31. Open the chart on January 1."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+      description: Explain what you expected and what appeared instead. Check screenshots for private data.
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Minimal public configuration
+      description: Optional. Replace all names with examples and omit private mappings.
+      render: json
