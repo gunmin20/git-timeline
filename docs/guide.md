@@ -23,11 +23,33 @@ GitTimeline v1.5.0 reads the following period settings from `config.json`. Exist
 
 - **All-time** (`"period": "all-time"`) spans the earliest through the latest year among the selected project dates and the current UTC year. It ignores explicit year settings. With no project dates, it shows the current UTC year.
 
-Years must be integers from 100 to 9998; the start year cannot exceed the end year. Annual ranges use monthly labels; broader ranges use adaptive year labels. Projects and release markers outside the selected period are excluded, and Today appears only when the current date is inside the range. The selected range also limits default-branch commit activity queries.
+Years must be integers from 100 to 9998; the start year cannot exceed the end year. Annual ranges use monthly labels; broader ranges use adaptive year labels. By default, projects and release markers outside the selected period are excluded, and Today appears only when the current date is inside the range. The selected range also limits default-branch commit activity queries.
 
 Choose **Period** in the web configurator to preview and export these options. Reload activity details after changing the selected period. For local generation, pass the saved configuration to `python timeline.py YOUR_USERNAME --config config.json`. The [dark](assets/timeline-multi-year-dark.svg) and [light](assets/timeline-multi-year-light.svg) examples use fictional projects and can be regenerated with `python scripts/generate-multi-year-samples.py`.
 
 To upgrade an existing installation, change the GitTimeline step to `uses: gunmin20/git-timeline@v1.5.0` and commit the updated workflow. Keep `config.json` at the root of the repository that runs the workflow.
+
+## Keep earlier projects
+
+The example workflow and web configurator use **v1.5.0**, which ignores `keep_past_projects`. To try this feature before its first tagged release, make both changes below.
+
+1. In your workflow, replace only the GitTimeline `uses` line with the following [tested revision](https://github.com/gunmin20/git-timeline/commit/55a7ba698ed72702ccbb846bff4cb6333cb823f4). Keep the indentation and existing inputs.
+
+   ```yaml
+   uses: gunmin20/git-timeline@55a7ba698ed72702ccbb846bff4cb6333cb823f4
+   ```
+
+2. Add this setting to each existing `config.json` used by the workflow. Preserve your repository filters and other settings.
+
+   ```json
+   {
+     "keep_past_projects": true
+   }
+   ```
+
+Run the workflow again and check the generated SVG. Earlier projects show their last activity date and an empty bar area. The annual axis still runs from January through December. Excluded projects stay hidden. The default is `false`.
+
+The web preview does not show these rows yet. If you export the files again, reapply both changes.
 
 ## Profile integration
 
