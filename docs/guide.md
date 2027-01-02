@@ -39,6 +39,18 @@ Paste the Markdown exported by the configurator into your profile README, or ada
 
 Adjust the repository and branch if needed. The configurator stores unchecked public repositories in an exclusion list so newly created eligible repositories appear automatically. Private project preview dates are illustrative. The browser never requests a token and is subject to unauthenticated GitHub API limits.
 
+## Earlier projects in the web configurator
+
+Under **Appearance → Earlier projects**, choose how to handle a project whose last push predates the visible period.
+
+- **In this period only** uses stable v1.5.0. It hides earlier rows.
+- **Automatic** keeps the previous calendar year's projects on the current annual chart. In step 1, check **Keep across years** for older public projects you want to retain. Renamed public projects and selected private projects are retained automatically. Fixed periods hide earlier rows.
+- **Keep all selected** keeps all earlier selections, including in fixed periods.
+
+Both preview options export a workflow pinned to the development revision with rollover support. Download and commit both files each time you change modes. The automatic mode omits `keep_past_projects` and saves pinned public repositories as entries in `projects`. Clearing a repository selection still excludes it.
+
+Earlier rows show a date instead of a bar. Private dates in the browser are illustrative. The Action uses repository metadata for the actual dates.
+
 ## Run locally
 
 Requires Python 3.10+.
@@ -81,7 +93,7 @@ The generated workflow runs daily at 03:17 UTC or on manual dispatch. It commits
 
 ## Reusable GitHub Action
 
-The [example workflow](../examples/use-gittimeline.example.yml) and the configurator both use `gunmin20/git-timeline@v1.5.0`. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
+The [example workflow](../examples/use-gittimeline.example.yml) and the default configurator export both use `gunmin20/git-timeline@v1.5.0`. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
 
 The [composite action](../action.yml) reads `config.json` when present and creates any missing directories for the output file. Use `contents: read` for generation alone. The commit step requires `contents: write`. The smoke test invokes the local action and checks its SVG output.
 
