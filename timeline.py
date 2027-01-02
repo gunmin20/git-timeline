@@ -1,5 +1,6 @@
 """Generate an SVG timeline of public GitHub repositories."""
 import argparse
+from difflib import get_close_matches
 from collections import Counter
 import json
 import os
@@ -46,22 +47,26 @@ def collect(owner):
             return projects
     raise RuntimeError("Repository pagination limit exceeded")
 
-def collect_selected_private(owner, config):
+def private_selection(config):
     selected = config.get("private_projects", {})
     if not isinstance(selected, dict):
         raise ValueError("private_projects must be an object")
-    if not selected:
-        return []
-    if not os.getenv("TIMELINE_PRIVATE_TOKEN"):
-        raise ValueError("TIMELINE_PRIVATE_TOKEN is required for selected private projects")
-    projects = []
     seen = set()
-    for index, (name, alias) in enumerate(selected.items(), 1):
+    for name, alias in selected.items():
         if name in (".", "..") or not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or not valid_label(alias):
             raise ValueError("Invalid private project name or display alias")
         if name.lower() in seen:
             raise ValueError("Duplicate private repository selection")
         seen.add(name.lower())
+    return selected
+
+
+def collect_selected_private(owner, config):
+    selected = private_selection(config)
+    if selected and not os.getenv("TIMELINE_PRIVATE_TOKEN"):
+        raise ValueError("TIMELINE_PRIVATE_TOKEN is required for selected private projects")
+    projects = []
+    for index, (name, alias) in enumerate(selected.items(), 1):
         try:
             repo = api(f"repos/{quote(owner, safe='')}/{quote(name, safe='')}", private=True)
         except RuntimeError as exc:
@@ -75,53 +80,79 @@ def collect_selected_private(owner, config):
                          "start": day(repo["created_at"]), "end": day(repo.get("pushed_at") or repo["created_at"]), "archived": repo["archived"]})
     return projects
 
+def project_settings(p, settings):
+    """Check overrides both offline and against actual repository dates."""
+    if not isinstance(settings, dict):
+        raise ValueError("Project settings must be objects")
+    name = p.get("private_alias", settings.get("name", p["name"]))
+    status = settings.get("status", "archived" if p.get("archived") else "development")
+    if not valid_label(name):
+        raise ValueError("Project name must be nonempty XML-compatible text")
+    if not isinstance(status, str) or status not in STATUS_COLORS:
+        raise ValueError("Invalid project status")
+    color = settings.get("color", STATUS_COLORS[status])
+    if not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+        raise ValueError("Color must be #RRGGBB")
+    date_values = {field: p.get(field) for field in ("start", "end")}
+    for field in ("start", "end"):
+        if field in settings:
+            value = settings[field]
+            if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+                raise ValueError(f"Project {field} date must use YYYY-MM-DD")
+            try:
+                date_values[field] = date.fromisoformat(value)
+            except ValueError as exc:
+                raise ValueError(f"Invalid project {field} date") from exc
+    if date_values["start"] is not None and date_values["end"] is not None and date_values["end"] < date_values["start"]:
+        raise ValueError("Project end date cannot be earlier than start date")
+    return name, status, color, date_values
+
+
 STATUS_COLORS = {"development": "#58a6ff", "pre-release": "#a371f7", "released": "#3fb950", "paused": "#d29922", "archived": "#8b949e"}
 
-def configure(projects, config):
+def private_alias(project):
+    if project.get("private"):
+        return project.get("private_alias", "").strip().lower()
+    return ""
+
+
+def configure(projects, config, *, cli_include=None):
     if not isinstance(config, dict):
         raise ValueError("Configuration must be an object")
     include = config.get("include", [])
     exclude = config.get("exclude", [])
     overrides = config.get("projects", {})
     for names in (include, exclude):
-        if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
-            raise ValueError("include/exclude must be lists of repository names")
+        if not isinstance(names, list) or not all(valid_label(n) for n in names):
+            raise ValueError("include/exclude must be lists of nonempty names")
     if not isinstance(overrides, dict):
         raise ValueError("projects must be an object")
-    include, exclude = set(map(str.lower, include)), set(map(str.lower, exclude))
+    exclude = {name.strip().lower() for name in exclude}
+    filters = [{name.strip().lower() for name in names}
+               for names in (include, cli_include) if names]
+    # Resolve both filters against the original selection. A narrower filter
+    # must not turn a conflicting alias into a match for a different project.
+    projects = list(projects)
+    names = {p["name"].lower() for p in projects}
+    aliases = Counter(private_alias(p) for p in projects if p.get("private"))
+    for alias, count in aliases.items():
+        if alias and (count > 1 or alias in names) and any(alias in f for f in filters):
+            print("Warning: ambiguous private alias ignored. Use unique aliases "
+                  "that differ from repository names.", file=sys.stderr)
     overrides = {k.lower(): v for k, v in overrides.items()}
     result = []
     for p in projects:
         key = p["name"].lower()
-        if (include and key not in include) or key in exclude:
+        alias = private_alias(p)
+        if key in exclude or (alias and alias in exclude):
             continue
-        # Let public configurations hide a private row without naming its repository.
-        if p.get("private") and str(p.get("private_alias", "")).strip().lower() in exclude:
+        identifiers = {key}
+        if alias and aliases[alias] == 1 and alias not in names:
+            identifiers.add(alias)
+        if any(identifiers.isdisjoint(selection) for selection in filters):
             continue
         settings = overrides.get(key, {})
-        if not isinstance(settings, dict):
-            raise ValueError("Project settings must be objects")
-        name = p.get("private_alias", settings.get("name", p["name"]))
-        status = settings.get("status", "archived" if p.get("archived") else "development")
-        if not valid_label(name):
-            raise ValueError("Project name must be nonempty XML-compatible text")
-        if not isinstance(status, str) or status not in STATUS_COLORS:
-            raise ValueError("Invalid project status")
-        color = settings.get("color", STATUS_COLORS[status])
-        if not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
-            raise ValueError("Color must be #RRGGBB")
-        date_values = {field: p.get(field) for field in ("start", "end")}
-        for field in ("start", "end"):
-            if field in settings:
-                value = settings[field]
-                if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
-                    raise ValueError(f"Project {field} date must use YYYY-MM-DD")
-                try:
-                    date_values[field] = date.fromisoformat(value)
-                except ValueError as exc:
-                    raise ValueError(f"Invalid project {field} date") from exc
-        if date_values["start"] is not None and date_values["end"] is not None and date_values["end"] < date_values["start"]:
-            raise ValueError("Project end date cannot be earlier than start date")
+        name, status, color, date_values = project_settings(p, settings)
         configured = dict(p, repository=p["name"], name=name, status=status, color=color,
                           manual_status="status" in settings, manual_color="color" in settings,
                           manual_dates=any(k in settings for k in ("start", "end")))
@@ -252,10 +283,30 @@ def is_major(r):
     return not r.get("prerelease") and re.fullmatch(r"[vV]?[1-9][0-9]*[.]0[.]0", r["tag"])
 
 
+def annual_carryover(projects, config, start, cli_include):
+    """Return repository IDs to retain after filtering, without extending their dates."""
+    if ("keep_past_projects" in config or "start_year" in config
+            or config.get("period", "annual") != "annual"):
+        return set()
+    # configure() has already applied both allowlists and all exclusions.
+    selected = bool(config.get("include") or cli_include)
+    overrides = {key.lower() for key in config.get("projects", {})}
+    retained = set()
+    for project in projects:
+        key = project["repository"]
+        last = project.get("end") or project.get("start")
+        if last and last < start and (
+            selected or project.get("private") or key.lower() in overrides
+            or last.year == start.year - 1
+        ):
+            retained.add(key)
+    return retained
+
+
 def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
            show_commit_density=False, show_archived=False, show_private_badge=False, highlight_major_releases=False,
            show_commit_gaps=True, density_style="balanced", show_release_markers=True,
-           keep_past_projects=False):
+           keep_past_projects=False, retained_repositories=frozenset()):
     bg, fg, muted, grid, blue, gold = ("#0d1117", "#e6edf3", "#9198a1", "#30363d", "#58a6ff", "#e3b341") if theme == "dark" else ("#ffffff", "#1f2328", "#59636e", "#d1d9e0", "#0969da", "#b58a00")
     major_fill = gold if theme == "dark" else "#ffcc24"
     gold_text = gold if theme == "dark" else "#374151"
@@ -275,9 +326,13 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
     tx = x(today)
     def text_width(label):
         return sum(12 if ord(c) > 127 else 7 for c in label)
-    projects = sorted((p for p in projects if (keep_past_projects or (p.get("end") or p.get("start") or start) >= start)
-                       and (p.get("start") or p.get("end") or start) < end),
-                      key=lambda p: (p.get("start") or start, p["name"]))
+    def visible(project):
+        first = project.get("start") or project.get("end") or start
+        last = project.get("end") or first
+        return first < end and (last >= start or keep_past_projects
+                                or project.get("repository") in retained_repositories)
+
+    projects = sorted(filter(visible, projects), key=lambda p: (p.get("start") or start, p["name"]))
     rows = []
     cursor = 76
     for p in projects:
@@ -475,34 +530,100 @@ def render(projects, theme="dark", show_version_labels=True, bounds=None, *,
     out.append('</g>')
     return "\n".join(out + ["</g></svg>"]) + "\n"
 
+RENDER_FLAGS = ("show_commit_density", "show_archived", "show_private_badge",
+                "highlight_major_releases", "keep_past_projects")
+FLAGS = (*RENDER_FLAGS, "show_release_markers", "show_version_labels",
+         "include_prereleases", "show_commit_gaps")
+CONFIG_KEYS = {*FLAGS, "theme", "density_style", "inactivity_days", "period",
+               "start_year", "end_year", "projects", "private_projects",
+               "include", "exclude", "$schema"}
+
+
+def read_config_json(raw, source):
+    def unique_object(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise ValueError(f"{source}: duplicate JSON key")
+            obj[key] = value
+        return obj
+
+    try:
+        return json.loads(raw, object_pairs_hook=unique_object)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{source}: invalid JSON at line {exc.lineno}, column {exc.colno}") from exc
+
+
+def check_keys(settings, allowed, scope):
+    for index, key in enumerate(settings, 1):
+        if key not in allowed:
+            # Suggest only known keys. Never write arbitrary secret fields into logs.
+            match = get_close_matches(key, allowed, n=1)
+            hint = f" Did you mean '{match[0]}'?" if match else ""
+            raise ValueError(f"{scope}: unknown setting #{index}.{hint}")
+
+
+def validate_config(config, today):
+    configure([], config)  # Check the filter and override containers before discovery.
+    overrides = config.get("projects", {})
+    check_keys(config, CONFIG_KEYS, "config")
+    private_selection(config)
+    if config.get("theme", "dark") not in ("dark", "light"):
+        raise ValueError("theme must be dark or light")
+    for key in FLAGS:
+        if key in config and not isinstance(config[key], bool):
+            raise ValueError(f"{key} must be a boolean")
+    threshold = config.get("inactivity_days", 30)
+    if type(threshold) is not int or not 1 <= threshold <= 366:
+        raise ValueError("inactivity_days must be an integer from 1 to 366")
+    style = config.get("density_style", "balanced")
+    if not isinstance(style, str) or style not in DENSITY_MIN:
+        raise ValueError("density_style must be soft, balanced or strong")
+    timeline_bounds([], config, today)
+    seen = set()
+    for index, (repo, settings) in enumerate(overrides.items(), 1):
+        if not valid_label(repo) or repo.lower() in seen:
+            raise ValueError(f"projects entry #{index}: empty or duplicate repository name")
+        seen.add(repo.lower())
+        try:
+            if isinstance(settings, dict):
+                check_keys(settings, {"name", "start", "end", "status", "color"}, "override")
+            project_settings({"name": repo}, settings)
+        except ValueError as exc:
+            raise ValueError(f"projects entry #{index}: {exc}") from exc
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("owner")
-    parser.add_argument("--include", nargs="+", help="Only include these repository names")
+    parser.add_argument("--include", nargs="+", help="Only include these repository names or unique private aliases")
     parser.add_argument("--theme", choices=["dark", "light"])
     parser.add_argument("--output", default="timeline.svg")
     parser.add_argument("--config", type=Path)
+    parser.add_argument("--validate-config", action="store_true",
+                        help="Check --config locally without GitHub access or SVG output")
     parser.add_argument("--releases", action="store_true", help="Fetch release markers and infer status")
     args = parser.parse_args()
+    if args.validate_config and args.config is None:
+        parser.error("--validate-config requires --config")
     if not re.fullmatch(r"[A-Za-z0-9-]+", args.owner):
         parser.error("Invalid GitHub username")
     try:
-        config = json.loads(args.config.read_text(encoding="utf-8")) if args.config else {}
+        config = read_config_json(args.config.read_text(encoding="utf-8"), "config") if args.config else {}
         if not isinstance(config, dict):
             raise ValueError("Configuration must be an object")
         private_config = os.getenv("TIMELINE_PRIVATE_PROJECTS")
+        today = datetime.now(timezone.utc).date()
+        validate_config(config, today)
         if private_config:
-            config["private_projects"] = json.loads(private_config)
+            config["private_projects"] = read_config_json(private_config, "TIMELINE_PRIVATE_PROJECTS")
+            private_selection(config)
+        if args.validate_config:
+            print("Configuration valid. Repository access and dates were not queried.")
+            return
         projects = collect(args.owner) + collect_selected_private(args.owner, config)
-        if args.include:
-            projects = [p for p in projects if p["name"].lower() in {n.lower() for n in args.include}]
-        projects = configure(projects, config)
+        projects = configure(projects, config, cli_include=args.include)
         theme = args.theme or config.get("theme", "dark")
-        if theme not in ("dark", "light"):
-            raise ValueError("Invalid theme")
-        for option in ("show_release_markers", "show_version_labels", "include_prereleases"):
-            if not isinstance(config.get(option, True), bool):
-                raise ValueError(f"{option} must be a boolean")
         markers = args.releases and config.get("show_release_markers", True)
         if markers:
             projects = add_releases(args.owner, projects)
@@ -510,22 +631,12 @@ def main():
                 for project in projects:
                     project["releases"] = [r for r in project.get("releases", []) if not r["prerelease"]]
         threshold = config.get("inactivity_days", 30)
-        if type(threshold) is not int or not 1 <= threshold <= 366:
-            raise ValueError("inactivity_days must be an integer from 1 to 366")
         show_gaps = config.get("show_commit_gaps", True)
-        if not isinstance(show_gaps, bool):
-            raise ValueError("show_commit_gaps must be a boolean")
-        bounds = timeline_bounds(projects, config, datetime.now(timezone.utc).date())
-        options = {key: config.get(key, False) for key in
-                   ("show_commit_density", "show_archived", "show_private_badge", "highlight_major_releases",
-                    "keep_past_projects")}
-        for key, value in options.items():
-            if not isinstance(value, bool):
-                raise ValueError(f"{key} must be a boolean")
+        bounds = timeline_bounds(projects, config, today)
+        options = {key: config.get(key, False) for key in RENDER_FLAGS}
         style = config.get("density_style", "balanced")
-        if not isinstance(style, str) or style not in DENSITY_MIN:
-            raise ValueError("density_style must be soft, balanced or strong")
         options["density_style"] = style
+        options["retained_repositories"] = annual_carryover(projects, config, bounds[0], args.include)
         if show_gaps or options["show_commit_density"]:
             projects = add_commit_gaps(args.owner, projects, threshold, bounds)
     except (ValueError, OSError, RuntimeError) as exc:

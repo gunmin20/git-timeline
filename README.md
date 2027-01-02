@@ -52,6 +52,8 @@ For private projects, [configure both Actions secrets](docs/guide.md#selected-pr
 
 Change the action reference to `gunmin20/git-timeline@v1.5.0`. Existing configurations work as they are. For automatic image URL updates, also copy the commit step from the [example workflow](examples/use-gittimeline.example.yml) and replace the old image line with the one from the configurator. Preserve any custom inputs and secrets.
 
+**Testing the next release?** [Use the candidate workflow](docs/guide.md#keep-earlier-projects) and keep a copy of your current configuration. The annual chart now retains recent and selected projects by default. Set `keep_past_projects` to `false` for the old behavior. [Check your configuration locally](docs/guide.md#validate-a-configuration-locally-development-version) before upgrading.
+
 ## Reading the timeline
 
 The default view includes non-empty public repositories you own, excluding forks. Each bar spans repository creation to the latest push. A solid bar can include weeks without commits.
@@ -87,7 +89,7 @@ Choose `soft` (45–100%), `balanced` (30–100%) or `strong` (15–100%) for `d
 
 ## Timeline periods
 
-Set `"keep_past_projects": true` to keep earlier projects in the list with their last activity date and an empty bar area. This defaults to `false` and respects exclusions.
+> **Preview feature** — v1.5.0 ignores `keep_past_projects`. To keep earlier rows on the annual chart, [use the pinned preview and enable the option](docs/guide.md#keep-earlier-projects).
 
 **Annual** defaults to the current UTC year. Choose a specific year or select **Multi-year** to include both start and end years. **All-time** spans the selected projects and always includes the current UTC year.
 
@@ -154,7 +156,7 @@ Check that Actions is enabled and the workflow has `contents: write` permission.
 
 ## Contributing
 
-Bug reports, feature suggestions and pull requests are welcome. Use [GitHub Issues](https://github.com/gunmin20/git-timeline/issues) to share feedback, or submit a [pull request](https://github.com/gunmin20/git-timeline/pulls). Run the [tests](docs/guide.md#tests) before submitting code changes.
+See the [contribution guide](CONTRIBUTING.md) for local tests, [bug reports and feature requests](https://github.com/gunmin20/git-timeline/issues/new/choose), and pull requests. Read the [security policy](SECURITY.md) before reporting sensitive issues. See the [changelog](CHANGELOG.md) for published changes.
 
 ## License
 
