@@ -20,7 +20,7 @@ Explicit selections include repositories in a nonempty `include` list or `--incl
 
 For example, a project last pushed in December 2026 remains visible in 2027. In 2028 it drops off unless selected or updated. A manually configured end date takes precedence over the last push.
 
-Fixed annual and multi-year periods still hide earlier rows unless you set `keep_past_projects` to `true`. The v1.5.0 action and the older pinned preview do not apply automatic rollover.
+Fixed annual and multi-year periods still hide earlier rows unless you set `keep_past_projects` to `true`. The v1.5.0 action does not apply automatic rollover.
 
 ## Timeline periods
 
@@ -47,12 +47,12 @@ To upgrade an existing installation, change the GitTimeline step to `uses: gunmi
 
 ## Keep earlier projects
 
-The example workflow and default web configurator export use **v1.5.0**, which ignores `keep_past_projects`. To try this feature before its first tagged release, make both changes below.
+The example workflow and default web configurator export use **v1.5.0**, which ignores `keep_past_projects`. To keep every selected project, use **Keep all selected** in the configurator and save both files, or follow these steps.
 
-1. In your workflow, replace only the GitTimeline `uses` line with the following [tested revision](https://github.com/gunmin20/git-timeline/commit/55a7ba698ed72702ccbb846bff4cb6333cb823f4). Keep the indentation and existing inputs.
+1. In your workflow, replace only the GitTimeline `uses` line with the following [tested revision](https://github.com/gunmin20/git-timeline/commit/c831b916456a44d34b3fbd0688c787dd80ad3139). Keep the indentation and existing inputs.
 
    ```yaml
-   uses: gunmin20/git-timeline@55a7ba698ed72702ccbb846bff4cb6333cb823f4
+   uses: gunmin20/git-timeline@c831b916456a44d34b3fbd0688c787dd80ad3139
    ```
 
 2. Add this setting to each existing `config.json` used by the workflow. Preserve your repository filters and other settings.
@@ -63,7 +63,7 @@ The example workflow and default web configurator export use **v1.5.0**, which i
    }
    ```
 
-Run the workflow again and check the generated SVG. Earlier projects show their last activity date and an empty bar area. The annual axis still runs from January through December. Excluded projects stay hidden. This pinned revision defaults to `false`.
+Run the workflow again and check the generated SVG. Earlier projects show their last activity date and an empty bar area. The annual axis still runs from January through December. Excluded projects stay hidden. To use automatic rollover instead, remove the setting entirely. Set it to `false` to preserve the v1.5.0 period filter.
 
 If you export the files again using the stable v1.5.0 workflow, reapply both changes. The stable preview hides earlier rows.
 

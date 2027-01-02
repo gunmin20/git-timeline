@@ -27,6 +27,15 @@ class InstallationTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(references(path), stable)
 
+    def test_candidate_workflow_matches_guide(self):
+        def pins(path):
+            text = (ROOT / path).read_text(encoding="utf-8")
+            return set(re.findall(r"gunmin20/git-timeline@([a-f0-9]{40})\b", text))
+
+        guide = pins("docs/guide.md")
+        self.assertEqual(len(guide), 1)
+        self.assertEqual(pins("docs/index.html"), guide)
+
     def test_earlier_project_guide_config_through_cli(self):
         guide = (ROOT / "docs/guide.md").read_text(encoding="utf-8")
         section = guide.split("## Keep earlier projects\n", 1)[1].split("\n## ", 1)[0]

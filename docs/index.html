@@ -80,7 +80,7 @@ function update(){
   const policy=$('retention').value;
   const automatic=policy==='auto'&&automaticAnnual(pc);
   const action=policy==='strict'?'gunmin20/git-timeline@v1.5.0':
-    'gunmin20/git-timeline@e7d327496fd28a3ec5e65b51080d6a6719a072f1';
+    'gunmin20/git-timeline@c831b916456a44d34b3fbd0688c787dd80ad3139';
   const note=policy==='strict'?'Stable v1.5.0. Hide projects that ended before this period.':
     policy==='all'?'Keep all earlier selections with their last activity date and no bar.':
     automatic?'Keep last year’s projects, selected private projects and renamed public projects. Use Keep across years in step 1 to retain other projects indefinitely.':
