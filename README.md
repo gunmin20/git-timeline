@@ -52,6 +52,8 @@ For private projects, [configure both Actions secrets](docs/guide.md#selected-pr
 
 Change the action reference to `gunmin20/git-timeline@v1.5.0`. Existing configurations work as they are. For automatic image URL updates, also copy the commit step from the [example workflow](examples/use-gittimeline.example.yml) and replace the old image line with the one from the configurator. Preserve any custom inputs and secrets.
 
+**Testing the next release?** [Use the candidate workflow](docs/guide.md#keep-earlier-projects) and keep a copy of your current configuration. The annual chart now retains recent and selected projects by default. Set `keep_past_projects` to `false` for the old behavior. [Check your configuration locally](docs/guide.md#validate-a-configuration-locally-development-version) before upgrading.
+
 ## Reading the timeline
 
 The default view includes non-empty public repositories you own, excluding forks. Each bar spans repository creation to the latest push. A solid bar can include weeks without commits.
