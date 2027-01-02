@@ -11,8 +11,8 @@
 <section><h2>2. Appearance</h2><label>Period <select id="period"><option value="annual">Annual</option><option value="multi-year">Multi-year</option><option value="all-time">All-time</option></select></label><label id="firstYearLabel">Start year <input id="firstYear" type="number" min="100" max="9998"></label><label id="lastYearLabel">End year <input id="lastYear" type="number" min="100" max="9998"></label><div>
 <label>Earlier projects <select id="retention" aria-describedby="retentionNote">
   <option value="strict">In this period only</option>
-  <option value="auto">Automatic · preview</option>
-  <option value="all">Keep all selected · preview</option>
+  <option value="auto" selected>Automatic</option>
+  <option value="all">Keep all selected</option>
 </select></label>
 <p id="retentionNote" role="status"></p>
 </div><label>Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label><label><input type="checkbox" id="showGaps" checked> Show commit inactivity gaps</label><label><input type="checkbox" id="density"> Show weekly commit density</label>
@@ -79,13 +79,12 @@ function update(){
   const pc=periodConfig();let invalidPeriod=false;try{bounds(selected,pc)}catch{invalidPeriod=true}
   const policy=$('retention').value;
   const automatic=policy==='auto'&&automaticAnnual(pc);
-  const action=policy==='strict'?'gunmin20/git-timeline@v1.5.0':
-    'gunmin20/git-timeline@c831b916456a44d34b3fbd0688c787dd80ad3139';
-  const note=policy==='strict'?'Stable v1.5.0. Hide projects that ended before this period.':
+  const action='gunmin20/git-timeline@v1.6.0';
+  const note=policy==='strict'?'Hide projects that ended before this period.':
     policy==='all'?'Keep all earlier selections with their last activity date and no bar.':
     automatic?'Keep last year’s projects, selected private projects and renamed public projects. Use Keep across years in step 1 to retain other projects indefinitely.':
     'Automatic retention applies only to the current annual view. Earlier projects are hidden for fixed periods.';
-  $('retentionNote').textContent=note+(policy==='strict'?'':' This preview uses a pinned development build. Save both the workflow and config.json.');
+  $('retentionNote').textContent=note;
   for(const r of pub)r.pinLabel.hidden=!automatic||!r.selected||!!(r.alias.trim()&&r.alias!==r.name);
   $('firstYearLabel').hidden=pc.period==='all-time';$('lastYearLabel').hidden=pc.period!=='multi-year';
   $('periodCompatibility').hidden=pc.period==='annual'&&pc.start_year===undefined;
