@@ -2,10 +2,10 @@
 
 Release dates use UTC. Each published version links to its release notes.
 
-## Unreleased
+## [v1.6.0](https://github.com/gunmin20/git-timeline/releases/tag/v1.6.0)
 
 - Automatic annual charts retain projects active in the previous calendar year. Explicitly selected projects remain visible with their last activity date and no invented January activity. Set `keep_past_projects` to `false` to keep the earlier filtering behavior or `true` to retain all selected projects.
-- Choose a retention mode in the web configurator and pin individual public projects. Save both the workflow and configuration after changing modes.
+- Choose a retention mode in the web configurator and pin individual public projects. Upgrade the workflow once, then save the configuration after changing modes.
 - Select private repositories by unique public alias in `include` and `--include`. Exclusions take precedence.
 - Check settings before generation with `python timeline.py YOUR_USERNAME --config config.json --validate-config`. Unknown keys, duplicate JSON fields, blank filter entries and invalid project overrides can now stop an upgrade.
 - Added contributor and security guides, issue forms and a pull request template.

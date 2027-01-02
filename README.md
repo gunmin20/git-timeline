@@ -48,11 +48,11 @@ You can set up a public timeline in your browser without a fork, a local Python 
 
 For private projects, [configure both Actions secrets](docs/guide.md#selected-private-projects) before the first run. Keep the private selection JSON out of public files.
 
-## Upgrading to [v1.5.0](https://github.com/gunmin20/git-timeline/releases/tag/v1.5.0)
+## Upgrading to [v1.6.0](https://github.com/gunmin20/git-timeline/releases/tag/v1.6.0)
 
-Change the action reference to `gunmin20/git-timeline@v1.5.0`. Existing configurations work as they are. For automatic image URL updates, also copy the commit step from the [example workflow](examples/use-gittimeline.example.yml) and replace the old image line with the one from the configurator. Preserve any custom inputs and secrets.
+Change the action reference to `gunmin20/git-timeline@v1.6.0`. For automatic image URL updates, also copy the commit step from the [example workflow](examples/use-gittimeline.example.yml) and replace the old image line with the one from the configurator. Preserve any custom inputs and secrets.
 
-**Testing the next release?** [Use the candidate workflow](docs/guide.md#keep-earlier-projects) and keep a copy of your current configuration. The annual chart now retains recent and selected projects by default. Set `keep_past_projects` to `false` for the old behavior. [Check your configuration locally](docs/guide.md#validate-a-configuration-locally-development-version) before upgrading.
+[Check your configuration locally](docs/guide.md#validate-a-configuration-locally) before upgrading. Unknown keys, duplicate keys and invalid project settings now stop generation. Set `keep_past_projects` to `false` to preserve the old annual filter.
 
 ## Reading the timeline
 
@@ -89,7 +89,7 @@ Choose `soft` (45–100%), `balanced` (30–100%) or `strong` (15–100%) for `d
 
 ## Timeline periods
 
-> **Preview feature** — v1.5.0 ignores `keep_past_projects`. To keep earlier rows on the annual chart, [use the pinned preview and enable the option](docs/guide.md#keep-earlier-projects).
+Automatic annual charts retain projects active last year and explicitly selected projects. [Choose which earlier projects to keep](docs/guide.md#keep-earlier-projects).
 
 **Annual** defaults to the current UTC year. Choose a specific year or select **Multi-year** to include both start and end years. **All-time** spans the selected projects and always includes the current UTC year.
 
@@ -125,7 +125,7 @@ GitTimeline in use on [gunmin20's GitHub profile](https://github.com/gunmin20).
 Use Python 3.10 or later. The renderer uses the standard library.
 
 ```bash
-git clone --branch v1.5.0 https://github.com/gunmin20/git-timeline.git
+git clone --branch v1.6.0 https://github.com/gunmin20/git-timeline.git
 cd git-timeline
 python timeline.py YOUR_USERNAME --output timeline.svg --releases
 ```

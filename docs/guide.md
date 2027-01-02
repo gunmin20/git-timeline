@@ -4,11 +4,11 @@
 
 ## How the timeline works
 
-By default, GitTimeline shows public, non-empty repositories that are not forks. You can opt in to [selected private projects](#selected-private-projects) using public aliases. Bars run from repository creation to the last push in UTC unless you [override the dates](#manual-project-dates). The annual view uses January–December of the current UTC year. In v1.5.0, projects ending before January are hidden. Continuing projects have a left arrow. Bars indicate repository lifetime, not continuous activity.
+By default, GitTimeline shows public, non-empty repositories that are not forks. You can opt in to [selected private projects](#selected-private-projects) using public aliases. Bars run from repository creation to the last push in UTC unless you [override the dates](#manual-project-dates). The annual view uses January–December of the current UTC year. The [rollover policy](#automatic-year-rollover) controls which earlier projects remain visible. Continuing projects have a left arrow. Bars indicate repository lifetime, not continuous activity.
 
-## Automatic year rollover (development version)
+## Automatic year rollover
 
-In the development version, the annual view with no fixed `start_year` keeps the January–December axis. When the UTC year changes, earlier rows show their last activity date with no bar until activity resumes. No extra commit history is fetched for those rows.
+The annual view with no fixed `start_year` keeps the January–December axis. When the UTC year changes, earlier rows show their last activity date with no bar until activity resumes. No extra commit history is fetched for those rows.
 
 | Setting | Earlier projects shown after filtering |
 | --- | --- |
@@ -20,11 +20,11 @@ Explicit selections include repositories in a nonempty `include` list or `--incl
 
 For example, a project last pushed in December 2026 remains visible in 2027. In 2028 it drops off unless selected or updated. A manually configured end date takes precedence over the last push.
 
-Fixed annual and multi-year periods still hide earlier rows unless you set `keep_past_projects` to `true`. The v1.5.0 action does not apply automatic rollover.
+Fixed annual and multi-year periods still hide earlier rows unless you set `keep_past_projects` to `true`.
 
 ## Timeline periods
 
-GitTimeline v1.5.0 reads the following period settings from `config.json`. Existing configurations with no period or year settings continue to show the current UTC year.
+GitTimeline v1.6.0 reads the following period settings from `config.json`. Existing configurations with no period or year settings continue to show the current UTC year.
 
 - **Annual** (`"period": "annual"`) is the default. Set `start_year` to display a specific year. The action ignores `end_year`. The configurator omits `start_year` for the current UTC year so the timeline advances each January.
 - **Multi-year** (`"period": "multi-year"`) includes both `start_year` and `end_year`. The configurator exports both values. In a hand-written configuration, each missing year defaults to the current UTC year.
@@ -39,33 +39,23 @@ GitTimeline v1.5.0 reads the following period settings from `config.json`. Exist
 
 - **All-time** (`"period": "all-time"`) spans the earliest through the latest year among the selected project dates and the current UTC year. It ignores explicit year settings. With no project dates, it shows the current UTC year.
 
-Years must be integers from 100 to 9998; the start year cannot exceed the end year. Annual ranges use monthly labels; broader ranges use adaptive year labels. By default, projects and release markers outside the selected period are excluded, and Today appears only when the current date is inside the range. The selected range also limits default-branch commit activity queries.
+Years must be integers from 100 to 9998; the start year cannot exceed the end year. Annual ranges use monthly labels; broader ranges use adaptive year labels. Release markers outside the selected period are excluded, and Today appears only when the current date is inside the range. The selected range also limits default-branch commit activity queries.
 
 Choose **Period** in the web configurator to preview and export these options. Reload activity details after changing the selected period. For local generation, pass the saved configuration to `python timeline.py YOUR_USERNAME --config config.json`. The [dark](assets/timeline-multi-year-dark.svg) and [light](assets/timeline-multi-year-light.svg) examples use fictional projects and can be regenerated with `python scripts/generate-multi-year-samples.py`.
 
-To upgrade an existing installation, change the GitTimeline step to `uses: gunmin20/git-timeline@v1.5.0` and commit the updated workflow. Keep `config.json` at the root of the repository that runs the workflow.
+To upgrade an existing installation, change the GitTimeline step to `uses: gunmin20/git-timeline@v1.6.0` and commit the updated workflow. Keep `config.json` at the root of the repository that runs the workflow.
 
 ## Keep earlier projects
 
-The example workflow and default web configurator export use **v1.5.0**, which ignores `keep_past_projects`. To keep every selected project, use **Keep all selected** in the configurator and save both files, or follow these steps.
+With v1.6.0, choose **Keep all selected** in the web configurator or add the following setting to your existing `config.json`. Preserve your filters and other options.
 
-1. In your workflow, replace only the GitTimeline `uses` line with the following [tested revision](https://github.com/gunmin20/git-timeline/commit/c831b916456a44d34b3fbd0688c787dd80ad3139). Keep the indentation and existing inputs.
-
-   ```yaml
-   uses: gunmin20/git-timeline@c831b916456a44d34b3fbd0688c787dd80ad3139
-   ```
-
-2. Add this setting to each existing `config.json` used by the workflow. Preserve your repository filters and other settings.
-
-   ```json
-   {
-     "keep_past_projects": true
-   }
-   ```
+```json
+{
+  "keep_past_projects": true
+}
+```
 
 Run the workflow again and check the generated SVG. Earlier projects show their last activity date and an empty bar area. The annual axis still runs from January through December. Excluded projects stay hidden. To use automatic rollover instead, remove the setting entirely. Set it to `false` to preserve the v1.5.0 period filter.
-
-If you export the files again using the stable v1.5.0 workflow, reapply both changes. The stable preview hides earlier rows.
 
 ## Profile integration
 
@@ -81,11 +71,11 @@ Adjust the repository and branch if needed. The configurator stores unchecked pu
 
 Under **Appearance → Earlier projects**, choose how to handle a project whose last push predates the visible period.
 
-- **In this period only** uses stable v1.5.0. It hides earlier rows.
-- **Automatic** keeps the previous calendar year's projects on the current annual chart. In step 1, check **Keep across years** for older public projects you want to retain. Renamed public projects and selected private projects are retained automatically. Fixed periods hide earlier rows.
+- **In this period only** hides earlier rows.
+- **Automatic** (default) keeps the previous calendar year's projects on the current annual chart. In step 1, check **Keep across years** for older public projects you want to retain. Renamed public projects and selected private projects are retained automatically. Fixed periods hide earlier rows.
 - **Keep all selected** keeps all earlier selections, including in fixed periods.
 
-Both preview options export a workflow pinned to the development revision with rollover support. Download and commit both files each time you change modes. The automatic mode omits `keep_past_projects` and saves pinned public repositories as entries in `projects`. Clearing a repository selection still excludes it.
+All three modes use the same v1.6.0 workflow. After upgrading the workflow, change modes by updating `config.json`. The automatic mode omits `keep_past_projects` and saves pinned public repositories as entries in `projects`. Clearing a repository selection still excludes it.
 
 Earlier rows show a date instead of a bar. Private dates in the browser are illustrative. The Action uses repository metadata for the actual dates.
 
@@ -102,7 +92,7 @@ Optional: set `GITHUB_TOKEN` in your environment to increase GitHub API limits. 
 
 All project bars use the same theme-specific blue. Use `--releases` to include published release markers.
 
-## Validate a configuration locally (development version)
+## Validate a configuration locally
 
 From a checkout containing the validation command, run:
 
@@ -143,7 +133,7 @@ The generated workflow runs daily at 03:17 UTC or on manual dispatch. It commits
 
 ## Reusable GitHub Action
 
-The [example workflow](../examples/use-gittimeline.example.yml) and the default configurator export both use `gunmin20/git-timeline@v1.5.0`. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
+The [example workflow](../examples/use-gittimeline.example.yml) and the default configurator export both use `gunmin20/git-timeline@v1.6.0`. To install manually, copy the example into the destination repository's `.github/workflows/` directory. The example is named **Generate profile timeline** and defaults to the repository owner.
 
 The [composite action](../action.yml) reads `config.json` when present and creates any missing directories for the output file. Use `contents: read` for generation alone. The commit step requires `contents: write`. The smoke test invokes the local action and checks its SVG output.
 
@@ -165,9 +155,7 @@ Do not put confidential repository names in a public config file. Locally, the s
 
 ### Select private projects by alias
 
-**Development version only.** The v1.5.0 action accepts aliases in `exclude` but ignores them in `include` and `--include`. On v1.5.0, leave the allowlist empty and use exclusions if you need to keep private names out of public files.
-
-With the development version and the secret mapping above, you can select a public repository and a private alias in `config.json`:
+With the secret mapping above, you can select a public repository and a private alias in `config.json`:
 
 ```json
 {"include": ["demo", "Upcoming Project"]}
