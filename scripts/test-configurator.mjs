@@ -118,7 +118,7 @@ try {
   assert.equal(workflow.jobs.timeline.steps[0].uses, example.jobs.timeline.steps[0].uses);
   assert.equal(workflow.jobs.timeline.steps[2].run, example.jobs.timeline.steps[2].run);
   for (const installer of [workflow, example]) {
-    assert.equal(installer.jobs.timeline.steps[1].uses, "gunmin20/git-timeline@v1.5.0");
+    assert.equal(installer.jobs.timeline.steps[1].uses, "gunmin20/git-timeline@v1.6.0");
   }
   assert.ok(Object.hasOwn(workflow.on, "workflow_dispatch"));
   assert.equal(workflow.permissions.contents, "write");
@@ -133,7 +133,7 @@ try {
   assert.deepEqual(JSON.parse(await page.inputValue("#secret")), {"hidden-fixture":"Alias"});
   assert.doesNotMatch(await legendText(), /Private/);
   await page.check("#privateBadge");
-  assert.match(await page.inputValue("#workflow"), /git-timeline@v1[.]5[.]0/);
+  assert.match(await page.inputValue("#workflow"), /git-timeline@v1[.]6[.]0/);
   assert.equal(JSON.parse(await page.inputValue("#config")).show_private_badge, true);
   assert.match(await legendText(), /Private/);
   assert.equal(await page.locator('#preview path[d^="M3 5V3.7"]').count(), 2);
@@ -170,11 +170,14 @@ try {
   const action = async () => parse(await rollover.inputValue("#workflow")).jobs.timeline.steps[1].uses;
   const preview = async () => rollover.textContent("#preview");
   const pin = rollover.getByLabel("Keep older across years");
+  assert.equal(await rollover.inputValue("#retention"), "auto");
+  assert.ok((await preview()).includes("Last activity"));
+  await rollover.selectOption("#retention", "strict");
   assert.equal((await settings()).keep_past_projects, false);
   assert.match(await preview(), /No matching repositories/);
   await rollover.selectOption("#retention", "auto");
   assert.equal(Object.hasOwn(await settings(), "keep_past_projects"), false);
-  assert.match(await action(), /^gunmin20\/git-timeline@[a-f0-9]{40}$/);
+  assert.equal(await action(), "gunmin20/git-timeline@v1.6.0");
   assert.ok((await preview()).includes("Last activity · "+(year-1)+"-12-31"));
   assert.doesNotMatch(await preview(), /older/);
   assert.doesNotMatch(await rollover.innerHTML("#preview"), /L196 /);
@@ -190,9 +193,10 @@ try {
   assert.match(await preview(), /No matching repositories/);
   await rollover.selectOption("#retention", "all");
   assert.equal((await settings()).keep_past_projects, true);
+  assert.equal(await action(), "gunmin20/git-timeline@v1.6.0");
   assert.match(await preview(), /older/);
   await rollover.selectOption("#retention", "strict");
-  assert.equal(await action(), "gunmin20/git-timeline@v1.5.0");
+  assert.equal(await action(), "gunmin20/git-timeline@v1.6.0");
   assert.match(await preview(), /No matching repositories/);
   console.log("Configurator checks passed");
 } finally {

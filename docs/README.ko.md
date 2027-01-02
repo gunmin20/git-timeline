@@ -48,11 +48,11 @@
 
 비공개 프로젝트도 표시하려면 처음 실행하기 전에 [Actions 비밀값 두 개를 설정하세요](guide.md#selected-private-projects). 비공개 저장소 목록이 담긴 JSON은 공개 파일에 넣지 마세요.
 
-## [v1.5.0](https://github.com/gunmin20/git-timeline/releases/tag/v1.5.0)으로 업그레이드하기
+## [v1.6.0](https://github.com/gunmin20/git-timeline/releases/tag/v1.6.0)으로 업그레이드하기
 
-기존 설정은 유지하고 워크플로의 액션 버전을 `gunmin20/git-timeline@v1.5.0`으로 바꾸세요. 이미지 주소도 자동으로 갱신하려면 [예제 워크플로](../examples/use-gittimeline.example.yml)의 마지막 커밋 단계까지 반영하고 기존 이미지 줄을 웹 설정 도구에서 복사한 줄로 교체하세요. 직접 추가한 입력값과 비밀값 설정은 유지하세요.
+워크플로의 액션 버전을 `gunmin20/git-timeline@v1.6.0`으로 바꾸세요. 이미지 주소도 자동으로 갱신하려면 [예제 워크플로](../examples/use-gittimeline.example.yml)의 마지막 커밋 단계까지 반영하고 기존 이미지 줄을 웹 설정 도구에서 복사한 줄로 교체하세요. 직접 추가한 입력값과 비밀값 설정은 유지하세요.
 
-**다음 버전을 미리 사용하려면** 기존 설정을 백업하고 [후보 버전 워크플로](guide.md#keep-earlier-projects)를 적용하세요. 기본 연간 차트는 전년도 활동과 직접 지정한 프로젝트를 유지합니다. 기존처럼 표시 기간에 해당하는 프로젝트만 보려면 `keep_past_projects`를 `false`로 설정하세요. 업그레이드 전에 [로컬에서 설정을 검사](guide.md#validate-a-configuration-locally-development-version)할 수 있습니다.
+업그레이드 전에 [로컬에서 설정을 검사하세요](guide.md#validate-a-configuration-locally). 알 수 없는 설정 키, 중복 키, 잘못된 프로젝트 설정은 실행을 중단시킵니다. 기존 연간 차트의 표시 범위를 유지하려면 `keep_past_projects`를 `false`로 설정하세요.
 
 ## 타임라인 읽는 법
 
@@ -89,7 +89,7 @@
 
 ## 타임라인 기간
 
-> **개발 버전 기능** — v1.5.0에서는 `keep_past_projects` 설정이 적용되지 않습니다. 연도가 바뀌어도 프로젝트 이름을 유지하려면 [워크플로 버전과 설정을 함께 변경하세요](guide.md#keep-earlier-projects).
+기본 연간 보기에서는 전년도에 활동한 프로젝트와 직접 지정한 프로젝트가 남습니다. [이전 프로젝트 표시 설정](guide.md#keep-earlier-projects)에서 원하는 범위를 선택하세요.
 
 **Annual**은 기본적으로 현재 UTC 연도를 표시하며 특정 연도를 선택할 수도 있습니다. **Multi-year**는 시작 연도와 종료 연도를 모두 포함합니다. **All-time**은 선택한 프로젝트의 전체 기간과 현재 UTC 연도를 포함합니다.
 
@@ -125,7 +125,7 @@
 Python 3.10 이상에서 실행하세요. 렌더러는 표준 라이브러리만 사용합니다.
 
 ```bash
-git clone --branch v1.5.0 https://github.com/gunmin20/git-timeline.git
+git clone --branch v1.6.0 https://github.com/gunmin20/git-timeline.git
 cd git-timeline
 python timeline.py YOUR_USERNAME --output timeline.svg --releases
 ```
